@@ -90,9 +90,9 @@ const games = [
 
 
 const gameChoices = {
-    box: ["🎁", "🎁", "🎁", "🎁"],
-    scratch: ["🎫", "🎫", "🎫"],
-    envelope: ["🧧", "🧧", "🧧", "🧧", "🧧"],
+    box: ["🎁", "🎁", "🎁", "🎁","🎁","🎁"],
+    scratch: ["🎫", "🎫", "🎫","🎫","🎫","🎫"],
+    envelope: ["🧧", "🧧", "🧧", "🧧", "🧧","🧧"],
     number: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
     tree: ["🌸", "🌸", "🌸", "🌸", "🌸"]
 };
@@ -1052,7 +1052,7 @@ async function loadSettings() {
                     value="${setting.weight}"
                     min="0"
                     max="100"
-                    step="0.01"
+                    step="1"
                     aria-label="Tỷ lệ ${escapeHTML(prize.name)}"
                 >
 
