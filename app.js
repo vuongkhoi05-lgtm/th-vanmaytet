@@ -256,7 +256,12 @@ document.getElementById("authForm").addEventListener(
             }
 
             message.style.color = "#72ff9c";
-            message.textContent = "Đăng nhập thành công!";
+message.style.fontSize = "24px";
+message.style.fontWeight = "900";
+message.style.lineHeight = "1.5";
+message.style.marginTop = "16px";
+message.style.textShadow = "0 0 12px rgba(114, 255, 156, 0.65)";
+message.textContent = "🎉 ĐĂNG NHẬP THÀNH CÔNG!";
 
             await loadSession();
 
