@@ -1008,14 +1008,36 @@ async function loadAdmin() {
     document.getElementById("totalPrize").textContent =
         money(totalPrize);
 
-    document.getElementById("usersBody").innerHTML =
-        users.map(user => `
-            <tr>
-                <td>${escapeHTML(user.email)}</td>
-                <td>${user.role === "admin" ? "👑 Admin" : "Người dùng"}</td>
-                <td>${new Date(user.created_at).toLocaleDateString("vi-VN")}</td>
-            </tr>
-        `).join("");
+   
+document.getElementById("usersBody").innerHTML =
+    users.map(user => `
+        <tr>
+            <td>${escapeHTML(user.email || "Không có email")}</td>
+
+            <td>
+                ${user.role === "admin" ? "👑 Admin" : "Người dùng"}
+            </td>
+
+            <td>
+                ${new Date(user.created_at).toLocaleDateString("vi-VN")}
+            </td>
+
+            <td>
+                ${
+                    user.role === "user"
+                    ? `
+                        <button
+                            class="danger-button"
+                            onclick="deletePlayerAccount('${user.id}')">
+                            🗑️ Xóa tài khoản
+                        </button>
+                    `
+                    : "Không thể xóa"
+                }
+            </td>
+        </tr>
+    `).join("");
+
 
     const userMap = new Map(
         users.map(user => [user.id, user.email])
@@ -1050,13 +1072,21 @@ async function loadAdmin() {
 // =====================================================
 // 24. ADMIN DELETE ONE HISTORY
 // =====================================================
+// =====================================================
+// ADMIN DELETE ONE HISTORY
+// =====================================================
 
 async function deleteHistory(id) {
-    if (currentRole !== "admin") return;
-
-    if (!confirm("Bạn có chắc muốn xóa lịch sử này?")) {
+    if (currentRole !== "admin") {
+        notify("Bạn không có quyền Admin!");
         return;
     }
+
+    const confirmed = confirm(
+        "Bạn có chắc chắn muốn xóa lượt chơi này?"
+    );
+
+    if (!confirmed) return;
 
     const { error } = await db
         .from("game_history")
@@ -1068,9 +1098,56 @@ async function deleteHistory(id) {
         return;
     }
 
-    notify("Đã xóa lịch sử.");
-
+    notify("Đã xóa lịch sử!");
     await loadAdmin();
+}
+
+// =====================================================
+// ADMIN DELETE PLAYER ACCOUNT
+// =====================================================
+
+async function deletePlayerAccount(userId) {
+    if (currentRole !== "admin" || !currentUser) {
+        notify("Bạn không có quyền Admin!");
+        return;
+    }
+
+    if (userId === currentUser.id) {
+        notify("Không thể xóa tài khoản của chính mình!");
+        return;
+    }
+
+    const confirmed = confirm(
+        "CẢNH BÁO: Bạn có chắc muốn xóa tài khoản người chơi này?\n\n" +
+        "Hồ sơ, lịch sử chơi và cài đặt phần thưởng sẽ bị xóa vĩnh viễn."
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const { data, error } = await db.functions.invoke(
+            "admin-delete-user",
+            {
+                body: { userId }
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                data?.error || "Không thể xóa tài khoản"
+            );
+        }
+
+        notify("Đã xóa tài khoản người chơi!");
+
+        await loadAdmin();
+
+    } catch (error) {
+        console.error("Lỗi xóa tài khoản:", error);
+        notify(error.message || "Không thể xóa tài khoản!");
+    }
 }
 
 // =====================================================
