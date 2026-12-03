@@ -965,3 +965,48 @@ footer small {
         font-size: 23px;
     }
 }
+/* Ô mật khẩu và nút con mắt */
+.password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-wrapper input {
+    width: 100%;
+    padding-right: 55px;
+    box-sizing: border-box;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 20px;
+    padding: 5px;
+    z-index: 2;
+}
+
+/* Ghi nhớ email */
+.remember-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    margin-top: 12px;
+    margin-bottom: 20px;
+}
+
+.remember-row label {
+    cursor: pointer;
+    margin: 0;
+}
+
+.remember-row input {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
