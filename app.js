@@ -26,6 +26,109 @@ let selectedChoice = null;
 let drawing = false;
 let ignoreAuthEvents = false;
 
+
+// ============================================
+// 24 Ô VÒNG QUAY MAY MẮN
+// ============================================
+
+let wheelRotation = 0;
+
+const wheelSegments = [
+    { code: "p1", label: "1.000đ" },
+    { code: "p2", label: "5.000đ" },
+    { code: "wheel_plus_1", label: "+1 LƯỢT" },
+    { code: "p3", label: "10.000đ" },
+    { code: "p4", label: "20.000đ" },
+    { code: "wheel_double", label: "X2 TIỀN" },
+    { code: "p5", label: "50.000đ" },
+    { code: "p6", label: "100.000đ" },
+    { code: "wheel_plus_2", label: "+2 LƯỢT" },
+    { code: "p7", label: "200.000đ" },
+    { code: "p8", label: "May mắn" },
+    { code: "wheel_lucky_wish", label: "+1 LƯỢT + CHÚC TẾT" },
+    { code: "p9", label: "500.000đ" },
+    { code: "p2", label: "5.000đ" },
+    { code: "p3", label: "10.000đ" },
+    { code: "wheel_plus_1", label: "+1 LƯỢT" },
+    { code: "p4", label: "20.000đ" },
+    { code: "p5", label: "50.000đ" },
+    { code: "wheel_double", label: "X2 TIỀN" },
+    { code: "p6", label: "100.000đ" },
+    { code: "wheel_plus_2", label: "+2 LƯỢT" },
+    { code: "p7", label: "200.000đ" },
+    { code: "wheel_lucky_wish", label: "+1 LƯỢT + CHÚC TẾT" },
+    { code: "p9", label: "500.000đ" }
+];
+
+function renderWheelSegments() {
+    const wheel = document.getElementById("wheel");
+    if (!wheel) return;
+
+    const colors = [
+        "#a90020", "#e5a52d", "#780014", "#f5d36b"
+    ];
+
+    const angle = 360 / wheelSegments.length;
+
+    const gradient = wheelSegments.map((item, index) => {
+        const start = index * angle;
+        const end = (index + 1) * angle;
+        return `${colors[index % colors.length]} ${start}deg ${end}deg`;
+    }).join(", ");
+
+    wheel.style.background = `conic-gradient(${gradient})`;
+
+    const labels = wheelSegments.map((item, index) => `
+        <div class="wheel-label"
+             style="--angle:${index * angle + angle / 2}deg">
+            ${item.label}
+        </div>
+    `).join("");
+
+    wheel.insertAdjacentHTML("beforeend", labels);
+}
+
+async function spinWheelToResult(result) {
+    const wheel = document.getElementById("wheel");
+    if (!wheel) return;
+
+    const matchingIndexes = wheelSegments
+        .map((item, index) =>
+            item.code === result.prize_code ? index : -1
+        )
+        .filter(index => index !== -1);
+
+    if (!matchingIndexes.length) {
+        throw new Error(
+            "Không tìm thấy phần thưởng trên vòng quay: " +
+            result.prize_code
+        );
+    }
+
+    // Nếu phần thưởng lặp lại, chọn ngẫu nhiên một ô cùng mã.
+    const selectedIndex = matchingIndexes[
+        Math.floor(Math.random() * matchingIndexes.length)
+    ];
+
+    const sectorAngle = 360 / wheelSegments.length;
+    const centerAngle = selectedIndex * sectorAngle + sectorAngle / 2;
+
+    const currentAngle = ((wheelRotation % 360) + 360) % 360;
+
+    const targetOffset =
+        (360 - centerAngle - currentAngle + 360) % 360;
+
+    wheelRotation += 360 * 6 + targetOffset;
+
+    wheel.style.transition =
+        "transform 5.5s cubic-bezier(.12,.75,.12,1)";
+
+    wheel.style.transform = `rotate(${wheelRotation}deg)`;
+
+    await new Promise(resolve => setTimeout(resolve, 5600));
+}
+
+
 // =====================================================
 // 3. GAME DATA
 // =====================================================
@@ -509,9 +612,19 @@ function renderGameVisual(type) {
     choices.innerHTML = "";
     visual.innerHTML = "";
 
-    if (type === "wheel") {
-        visual.innerHTML =
-            `<div class="wheel" id="wheel">🧧</div>`;
+ if (type === "wheel") {
+    wheelRotation = 0;
+
+    visual.innerHTML = `
+        <div class="wheel-wrap">
+            <div class="wheel-pointer"></div>
+            <div class="wheel" id="wheel">
+                <div class="wheel-center">🧧</div>
+            </div>
+        </div>
+    `;
+
+    renderWheelSegments();
 
     } else if (type === "dice") {
         visual.innerHTML =
@@ -578,15 +691,12 @@ function backToGames() {
 // 15. PLAY GAME
 // =====================================================
 
+
 async function playSelectedGame() {
     if (!currentUser || !selectedGame || drawing) return;
 
     const requiresChoice = [
-        "box",
-        "scratch",
-        "envelope",
-        "number",
-        "tree"
+        "box", "scratch", "envelope", "number", "tree"
     ].includes(selectedGame);
 
     if (requiresChoice && !selectedChoice) {
@@ -598,44 +708,44 @@ async function playSelectedGame() {
 
     const button = document.getElementById("playGameBtn");
     const status = document.getElementById("gameStatus");
+    const wheel = document.getElementById("wheel");
+    const dice = document.getElementById("dice");
+    const slot = document.getElementById("slot");
 
     button.disabled = true;
     button.textContent = "ĐANG THỬ VẬN MAY...";
     status.textContent = "✨ Đang khám phá phần thưởng...";
 
-    const wheel = document.getElementById("wheel");
-    const dice = document.getElementById("dice");
-    const slot = document.getElementById("slot");
-
-    if (wheel) wheel.classList.add("spinning");
-    if (slot) slot.classList.add("spinning");
-
-    if (dice) {
-        dice.style.animation = "diceRoll .1s infinite";
-    }
-
-    const symbols = ["🧧", "🌸", "💰", "🎊", "✨"];
-
-    const interval = setInterval(() => {
-        if (slot) {
-            slot.querySelectorAll("span").forEach(item => {
-                item.textContent =
-                    symbols[Math.floor(Math.random() * symbols.length)];
-            });
-        }
-
-        if (dice) {
-            dice.textContent = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][
-                Math.floor(Math.random() * 6)
-            ];
-        }
-    }, 100);
-
+    let interval = null;
     let result = null;
 
     try {
-        await new Promise(resolve => setTimeout(resolve, 1800));
+        if (slot || dice) {
+            const symbols = ["🧧", "🌸", "💰", "🎊", "✨"];
 
+            interval = setInterval(() => {
+                if (slot) {
+                    slot.querySelectorAll("span").forEach(item => {
+                        item.textContent =
+                            symbols[Math.floor(Math.random() * symbols.length)];
+                    });
+                }
+
+                if (dice) {
+                    dice.textContent = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][
+                        Math.floor(Math.random() * 6)
+                    ];
+                }
+            }, 100);
+
+            if (dice) {
+                dice.style.animation = "diceRoll .1s infinite";
+            }
+
+            if (slot) slot.classList.add("spinning");
+        }
+
+        // Lấy kết quả chính thức từ Supabase
         const { data, error } = await db.rpc("draw_game", {
             p_game_type: selectedGame
         });
@@ -644,14 +754,21 @@ async function playSelectedGame() {
 
         result = data;
 
+        // Vòng quay dừng chính xác tại ô có mã phần thưởng.
+        if (selectedGame === "wheel") {
+            await spinWheelToResult(result);
+        } else {
+            await new Promise(resolve => setTimeout(resolve, 1800));
+        }
+
     } catch (error) {
+        console.error("Lỗi chơi game:", error);
         status.textContent = error.message;
         notify(error.message);
 
     } finally {
-        clearInterval(interval);
+        if (interval) clearInterval(interval);
 
-        if (wheel) wheel.classList.remove("spinning");
         if (slot) slot.classList.remove("spinning");
         if (dice) dice.style.animation = "none";
 
@@ -664,7 +781,12 @@ async function playSelectedGame() {
     if (!result) return;
 
     showResult(result);
+
+    if (result.message) {
+        notify(result.message);
+    }
 }
+
 
 // =====================================================
 // 16. RESULT
