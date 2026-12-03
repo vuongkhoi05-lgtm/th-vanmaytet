@@ -1124,16 +1124,17 @@ initializeApp();
 
 console.log("TẾT 2027 - LỄ HỘI MAY MẮN READY!");
 // Hiện / ẩn mật khẩu
-const togglePassword = document.getElementById("togglePassword");
 const passwordInput = document.getElementById("password");
+const togglePassword = document.getElementById("togglePassword");
 
-if (togglePassword && passwordInput) {
+if (passwordInput && togglePassword) {
     togglePassword.addEventListener("click", () => {
         const isHidden = passwordInput.type === "password";
 
         passwordInput.type = isHidden ? "text" : "password";
 
         togglePassword.textContent = isHidden ? "🙈" : "👁️";
+
         togglePassword.setAttribute(
             "aria-label",
             isHidden ? "Ẩn mật khẩu" : "Hiện mật khẩu"
