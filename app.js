@@ -831,25 +831,28 @@ async function loadSettings() {
 
         if (!prize || !prize.active) return "";
 
-        return `
-            <div class="setting-row">
-                <div>
-                    <strong>${escapeHTML(prize.name)}</strong>
-                    <small>- ${money(prize.amount)}</small>
-                </div>
+       return `
+    <div class="setting-row">
+        <div>
+            <strong>${escapeHTML(prize.name)}</strong>
+            <small>${money(prize.amount)}</small>
+        </div>
 
-                <input
-                    type="number"
-                    class="weight-input"
-                    data-id="${setting.id}"
-                    value="${setting.weight}"
-                    min="0"
-                    max="100"
-                    step="1"
-                    aria-label="Trọng số ${escapeHTML(prize.name)}"
-                >
-            </div>
-        `;
+        <div class="weight-control">
+            <label>Tỷ lệ riêng (%)</label>
+            <input
+                type="number"
+                class="weight-input"
+                data-id="${setting.id}"
+                value="${setting.weight}"
+                min="0"
+                max="100"
+                step="0.1"
+                aria-label="Tỷ lệ ${escapeHTML(prize.name)}"
+            >
+        </div>
+    </div>
+`;
     }).join("");
 
     document.querySelectorAll(".weight-input").forEach(input => {
@@ -907,8 +910,8 @@ async function saveSettings() {
     if (values.some(value =>
         !Number.isFinite(value) || value < 0 || value > 100
     )) {
-        message.textContent =
-            "Trọng số phải nằm trong khoảng từ 0 đến 100.";
+       message.textContent =
+    "Tỷ lệ mỗi phần thưởng phải từ 0 đến 100%.";
         return;
     }
 
@@ -918,10 +921,10 @@ async function saveSettings() {
     );
 
     if (total <= 0) {
-        message.textContent =
-            "Hãy đặt trọng số lớn hơn 0 cho ít nhất một phần thưởng.";
-        return;
-    }
+    message.textContent =
+        "Hãy đặt tỷ lệ lớn hơn 0 cho ít nhất một phần thưởng.";
+    return;
+}
 
     button.disabled = true;
     message.textContent = "Đang lưu...";
