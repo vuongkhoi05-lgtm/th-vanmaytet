@@ -1,4 +1,3 @@
-
 // =====================================================
 // TẾT 2027 - LỄ HỘI MAY MẮN
 // APP.JS - COMPLETE VERSION
@@ -105,7 +104,6 @@ async function spinWheelToResult(result) {
         );
     }
 
-    // Nếu phần thưởng lặp lại, chọn ngẫu nhiên một ô cùng mã.
     const selectedIndex = matchingIndexes[
         Math.floor(Math.random() * matchingIndexes.length)
     ];
@@ -359,12 +357,13 @@ document.getElementById("authForm").addEventListener(
             }
 
             message.style.color = "#72ff9c";
-message.style.fontSize = "24px";
-message.style.fontWeight = "900";
-message.style.lineHeight = "1.5";
-message.style.marginTop = "16px";
-message.style.textShadow = "0 0 12px rgba(114, 255, 156, 0.65)";
-message.textContent = "🎉 ĐĂNG NHẬP THÀNH CÔNG!";
+            message.style.fontSize = "24px";
+            message.style.fontWeight = "900";
+            message.style.lineHeight = "1.5";
+            message.style.marginTop = "16px";
+            message.style.textShadow =
+                "0 0 12px rgba(114, 255, 156, 0.65)";
+            message.textContent = "🎉 ĐĂNG NHẬP THÀNH CÔNG!";
 
             await loadSession();
 
@@ -478,7 +477,6 @@ async function logout() {
 
     notify("Đã đăng xuất thành công.");
 }
-
 // =====================================================
 // 9. NAVIGATION
 // =====================================================
@@ -550,7 +548,6 @@ function renderHomeGames() {
 // 11. START GAME
 // =====================================================
 
-
 async function startGame(type) {
 
     if (!currentUser) {
@@ -564,13 +561,11 @@ async function startGame(type) {
 
     if (!game) return;
 
-    // Chuyển thẳng sang trang trò chơi
     await showPage("games");
 
     selectedGame = type;
     selectedChoice = null;
 
-    // Ẩn danh sách trò chơi, mở màn hình trò đã chọn
     const gamesGrid = document.getElementById("gamesGrid");
     const stage = document.getElementById("gameStage");
 
@@ -593,7 +588,6 @@ async function startGame(type) {
 
     renderGameVisual(type);
 
-    // Cuộn đến màn hình chơi
     stage.scrollIntoView({
         behavior: "smooth",
         block: "start"
@@ -612,19 +606,19 @@ function renderGameVisual(type) {
     choices.innerHTML = "";
     visual.innerHTML = "";
 
- if (type === "wheel") {
-    wheelRotation = 0;
+    if (type === "wheel") {
+        wheelRotation = 0;
 
-    visual.innerHTML = `
-        <div class="wheel-wrap">
-            <div class="wheel-pointer"></div>
-            <div class="wheel" id="wheel">
-                <div class="wheel-center">🧧</div>
+        visual.innerHTML = `
+            <div class="wheel-wrap">
+                <div class="wheel-pointer"></div>
+                <div class="wheel" id="wheel">
+                    <div class="wheel-center">🧧</div>
+                </div>
             </div>
-        </div>
-    `;
+        `;
 
-    renderWheelSegments();
+        renderWheelSegments();
 
     } else if (type === "dice") {
         visual.innerHTML =
@@ -691,7 +685,6 @@ function backToGames() {
 // 15. PLAY GAME
 // =====================================================
 
-
 async function playSelectedGame() {
     if (!currentUser || !selectedGame || drawing) return;
 
@@ -745,7 +738,7 @@ async function playSelectedGame() {
             if (slot) slot.classList.add("spinning");
         }
 
-        // Lấy kết quả chính thức từ Supabase
+        // Kết quả được chọn tại Supabase theo game_type.
         const { data, error } = await db.rpc("draw_game", {
             p_game_type: selectedGame
         });
@@ -754,7 +747,6 @@ async function playSelectedGame() {
 
         result = data;
 
-        // Vòng quay dừng chính xác tại ô có mã phần thưởng.
         if (selectedGame === "wheel") {
             await spinWheelToResult(result);
         } else {
@@ -877,6 +869,7 @@ async function loadRewards() {
 // =====================================================
 // 19. USER GAME HISTORY
 // =====================================================
+
 async function loadHistory() {
     const body = document.getElementById("historyBody");
 
@@ -930,10 +923,9 @@ async function loadHistory() {
 }
 
 // =====================================================
-// 20. PERSONAL RANDOM WEIGHT SETTINGS
+// 20. DELETE USER HISTORY
 // =====================================================
 
-// XÓA MỘT LƯỢT CHƠI CỦA TÀI KHOẢN ĐANG ĐĂNG NHẬP
 async function deleteMyHistory(id) {
     if (!currentUser) {
         notify("Vui lòng đăng nhập!");
@@ -985,12 +977,170 @@ async function deleteAllMyHistory() {
         return;
     }
 
-    notify("Đã xóa toàn bộ lịch sử!");
+    notify("Đã xóa toàn bộ lịch sử của bạn!");
+    await loadHistory();
+}
+// =====================================================
+// 20. DELETE USER HISTORY
+// =====================================================
+
+async function deleteMyHistory(id) {
+    if (!currentUser) {
+        notify("Vui lòng đăng nhập!");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Bạn có chắc chắn muốn xóa lượt chơi này?"
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await db
+        .from("game_history")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", currentUser.id);
+
+    if (error) {
+        notify(error.message);
+        return;
+    }
+
+    notify("Đã xóa lịch sử chơi!");
+    await loadHistory();
+}
+
+
+// XÓA TOÀN BỘ LỊCH SỬ CỦA TÀI KHOẢN
+async function deleteAllMyHistory() {
+    if (!currentUser) {
+        notify("Vui lòng đăng nhập!");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Bạn có chắc chắn muốn xóa TOÀN BỘ lịch sử chơi của mình?"
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await db
+        .from("game_history")
+        .delete()
+        .eq("user_id", currentUser.id);
+
+    if (error) {
+        notify(error.message);
+        return;
+    }
+
+    notify("Đã xóa toàn bộ lịch sử của bạn!");
     await loadHistory();
 }
 
 // =====================================================
-// 21. DISPLAY RANDOM MODE
+// 21. SETTINGS RIÊNG CHO TỪNG TRÒ CHƠI
+// Mỗi tài khoản có 8 bộ tỷ lệ độc lập.
+// =====================================================
+
+async function loadSettings() {
+    const list = document.getElementById("settingsList");
+    const message = document.getElementById("settingsMessage");
+    const gameSelect = document.getElementById("settingsGameSelect");
+
+    if (!list || !currentUser) return;
+
+    const gameType = gameSelect?.value || "wheel";
+    list.textContent = "Đang tải tỷ lệ phần thưởng...";
+
+    if (message) message.textContent = "";
+
+    try {
+        const { data: settings, error } = await db
+            .from("prize_settings")
+            .select("id, game_type, prize_code, weight")
+            .eq("user_id", currentUser.id)
+            .eq("game_type", gameType)
+            .order("prize_code");
+
+        if (error) throw error;
+
+        const { data: prizes, error: prizeError } = await db
+            .from("prizes")
+            .select("code, name, amount, active")
+            .eq("active", true)
+            .order("amount", { ascending: true });
+
+        if (prizeError) throw prizeError;
+
+        const settingsMap = new Map(
+            (settings || []).map(item => [item.prize_code, item])
+        );
+
+        list.innerHTML = (prizes || []).map(prize => {
+            const setting = settingsMap.get(prize.code);
+
+            if (!setting) {
+                return `
+                    <div class="setting-row">
+                        <div>
+                            <strong>${escapeHTML(prize.name)}</strong>
+                            <small> - ${money(prize.amount)}</small>
+                        </div>
+                        <span>Chưa có cấu hình</span>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="setting-row">
+                    <div>
+                        <strong>${escapeHTML(prize.name)}</strong>
+                        <small> - ${money(prize.amount)}</small>
+                    </div>
+
+                    <input
+                        type="number"
+                        class="weight-input"
+                        data-id="${escapeHTML(setting.id)}"
+                        data-prize-code="${escapeHTML(prize.code)}"
+                        value="${Number(setting.weight)}"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        aria-label="Trọng số ${escapeHTML(prize.name)}"
+                    >
+                </div>
+            `;
+        }).join("") || "<p>Hiện chưa có phần thưởng đang hoạt động.</p>";
+
+        document.querySelectorAll(".weight-input").forEach(input => {
+            input.addEventListener("input", updateTotal);
+        });
+
+        const missing = (prizes || []).some(
+            prize => !settingsMap.has(prize.code)
+        );
+
+        if (message && missing) {
+            message.textContent =
+                "Thiếu cấu hình cho một số phần thưởng. Hãy chạy SQL cập nhật trước khi lưu.";
+        }
+
+        updateTotal();
+
+    } catch (error) {
+        console.error("Lỗi tải cài đặt tỷ lệ:", error);
+
+        list.textContent =
+            error.message || "Không thể tải cài đặt tỷ lệ.";
+    }
+}
+
+
+// =====================================================
+// 22. TÍNH TỔNG TRỌNG SỐ
 // =====================================================
 
 function updateTotal() {
@@ -998,37 +1148,50 @@ function updateTotal() {
         ...document.querySelectorAll(".weight-input")
     ];
 
-    const total = inputs.reduce((sum, input) => {
-        return sum + (Number(input.value) || 0);
-    }, 0);
+    const total = inputs.reduce(
+        (sum, input) => sum + (Number(input.value) || 0),
+        0
+    );
 
     const totalElement = document.getElementById("totalWeight");
 
     if (!totalElement) return;
 
     totalElement.textContent = total > 0
-        ? "Ngẫu nhiên"
+        ? `Tổng trọng số: ${total.toFixed(2)}`
         : "Chưa thiết lập";
 
-    totalElement.style.color = total > 0
-        ? "#72ff9c"
-        : "#ff7777";
+    totalElement.style.color =
+        total > 0 ? "#72ff9c" : "#ff7777";
 }
 
+
 // =====================================================
-// 22. SAVE RANDOM WEIGHT SETTINGS
+// 23. LƯU TỶ LỆ RIÊNG CHO TRÒ CHƠI
 // =====================================================
 
 async function saveSettings() {
     const button = document.getElementById("saveSettingsBtn");
     const message = document.getElementById("settingsMessage");
 
+    const gameType =
+        document.getElementById("settingsGameSelect")?.value || "wheel";
+
     const inputs = [
         ...document.querySelectorAll(".weight-input")
     ];
 
     if (!currentUser) {
-        message.textContent = "Vui lòng đăng nhập lại.";
+        if (message) {
+            message.textContent = "Vui lòng đăng nhập lại.";
+        }
+        return;
+    }
+
+    if (!inputs.length) {
+        if (message) {
+            message.textContent = "Không có cấu hình để lưu.";
+        }
         return;
     }
 
@@ -1037,21 +1200,16 @@ async function saveSettings() {
     if (values.some(value =>
         !Number.isFinite(value) || value < 0 || value > 100
     )) {
-       message.textContent =
-    "Tỷ lệ mỗi phần thưởng phải từ 0 đến 100%.";
+        message.textContent =
+            "Trọng số mỗi phần thưởng phải từ 0 đến 100.";
         return;
     }
 
-    const total = values.reduce(
-        (sum, value) => sum + value,
-        0
-    );
-
-    if (total <= 0) {
-    message.textContent =
-        "Hãy đặt tỷ lệ lớn hơn 0 cho ít nhất một phần thưởng.";
-    return;
-}
+    if (values.reduce((sum, value) => sum + value, 0) <= 0) {
+        message.textContent =
+            "Hãy đặt trọng số lớn hơn 0 cho ít nhất một phần thưởng.";
+        return;
+    }
 
     button.disabled = true;
     message.textContent = "Đang lưu...";
@@ -1065,16 +1223,17 @@ async function saveSettings() {
                 .update({
                     weight: values[index]
                 })
-                .eq("id", Number(input.dataset.id))
-                .eq("user_id", currentUser.id);
+                .eq("id", input.dataset.id)
+                .eq("user_id", currentUser.id)
+                .eq("game_type", gameType);
 
             if (error) throw error;
         }
 
         message.textContent =
-            "Đã lưu trọng số thành công!";
+            "Đã lưu tỷ lệ riêng cho trò chơi này!";
 
-        notify("Đã cập nhật cách quay ngẫu nhiên!");
+        notify("Đã cập nhật tỷ lệ của trò chơi!");
 
         updateTotal();
 
@@ -1090,7 +1249,7 @@ async function saveSettings() {
 }
 
 // =====================================================
-// 23. ADMIN DASHBOARD
+// 24. ADMIN DASHBOARD
 // =====================================================
 
 async function loadAdmin() {
@@ -1130,36 +1289,34 @@ async function loadAdmin() {
     document.getElementById("totalPrize").textContent =
         money(totalPrize);
 
-   
-document.getElementById("usersBody").innerHTML =
-    users.map(user => `
-        <tr>
-            <td>${escapeHTML(user.email || "Không có email")}</td>
+    document.getElementById("usersBody").innerHTML =
+        users.map(user => `
+            <tr>
+                <td>${escapeHTML(user.email || "Không có email")}</td>
 
-            <td>
-                ${user.role === "admin" ? "👑 Admin" : "Người dùng"}
-            </td>
+                <td>
+                    ${user.role === "admin" ? "👑 Admin" : "Người dùng"}
+                </td>
 
-            <td>
-                ${new Date(user.created_at).toLocaleDateString("vi-VN")}
-            </td>
+                <td>
+                    ${new Date(user.created_at).toLocaleDateString("vi-VN")}
+                </td>
 
-            <td>
-                ${
-                    user.role === "user"
-                    ? `
-                        <button
-                            class="danger-button"
-                            onclick="deletePlayerAccount('${user.id}')">
-                            🗑️ Xóa tài khoản
-                        </button>
-                    `
-                    : "Không thể xóa"
-                }
-            </td>
-        </tr>
-    `).join("");
-
+                <td>
+                    ${
+                        user.role === "user"
+                        ? `
+                            <button
+                                class="danger-button"
+                                onclick="deletePlayerAccount('${user.id}')">
+                                🗑️ Xóa tài khoản
+                            </button>
+                        `
+                        : "Không thể xóa"
+                    }
+                </td>
+            </tr>
+        `).join("");
 
     const userMap = new Map(
         users.map(user => [user.id, user.email])
@@ -1192,10 +1349,7 @@ document.getElementById("usersBody").innerHTML =
 }
 
 // =====================================================
-// 24. ADMIN DELETE ONE HISTORY
-// =====================================================
-// =====================================================
-// ADMIN DELETE ONE HISTORY
+// 25. ADMIN DELETE ONE HISTORY
 // =====================================================
 
 async function deleteHistory(id) {
@@ -1221,11 +1375,12 @@ async function deleteHistory(id) {
     }
 
     notify("Đã xóa lịch sử!");
+
     await loadAdmin();
 }
 
 // =====================================================
-// ADMIN DELETE PLAYER ACCOUNT
+// 26. ADMIN DELETE PLAYER ACCOUNT
 // =====================================================
 
 async function deletePlayerAccount(userId) {
@@ -1268,12 +1423,13 @@ async function deletePlayerAccount(userId) {
 
     } catch (error) {
         console.error("Lỗi xóa tài khoản:", error);
+
         notify(error.message || "Không thể xóa tài khoản!");
     }
 }
 
 // =====================================================
-// 25. ADMIN DELETE ALL HISTORY
+// 27. ADMIN DELETE ALL HISTORY
 // =====================================================
 
 async function deleteAllHistory() {
@@ -1301,7 +1457,7 @@ async function deleteAllHistory() {
 }
 
 // =====================================================
-// 26. APPLICATION INITIALIZATION
+// 28. APPLICATION INITIALIZATION
 // =====================================================
 
 async function initializeApp() {
@@ -1327,7 +1483,7 @@ async function initializeApp() {
 }
 
 // =====================================================
-// 27. SUPABASE AUTH STATE LISTENER
+// 29. SUPABASE AUTH STATE LISTENER
 // =====================================================
 
 db.auth.onAuthStateChange((event) => {
@@ -1343,13 +1499,18 @@ db.auth.onAuthStateChange((event) => {
 });
 
 // =====================================================
-// 28. START APPLICATION
+// 30. START APPLICATION
 // =====================================================
 
 initializeApp();
 
 console.log("TẾT 2027 - LỄ HỘI MAY MẮN READY!");
-// Hiện / ẩn mật khẩu
+
+
+// =====================================================
+// 31. HIỆN / ẨN MẬT KHẨU
+// =====================================================
+
 const passwordInput = document.getElementById("password");
 const togglePassword = document.getElementById("togglePassword");
 
@@ -1358,12 +1519,10 @@ if (passwordInput && togglePassword) {
         const isVisible = passwordInput.type === "text";
 
         if (isVisible) {
-            // Ẩn mật khẩu
             passwordInput.type = "password";
             togglePassword.textContent = "👁️";
             togglePassword.setAttribute("aria-label", "Hiện mật khẩu");
         } else {
-            // Hiện mật khẩu
             passwordInput.type = "text";
             togglePassword.textContent = "🙈";
             togglePassword.setAttribute("aria-label", "Ẩn mật khẩu");
