@@ -447,9 +447,11 @@ function renderHomeGames() {
 // 11. START GAME
 // =====================================================
 
-function startGame(type) {
+
+async function startGame(type) {
+
     if (!currentUser) {
-        showPage("auth");
+        await showPage("auth");
         return;
     }
 
@@ -459,13 +461,17 @@ function startGame(type) {
 
     if (!game) return;
 
+    // Chuyển thẳng sang trang trò chơi
+    await showPage("games");
+
     selectedGame = type;
     selectedChoice = null;
 
-    document.getElementById("gamesGrid").hidden = true;
-
+    // Ẩn danh sách trò chơi, mở màn hình trò đã chọn
+    const gamesGrid = document.getElementById("gamesGrid");
     const stage = document.getElementById("gameStage");
 
+    gamesGrid.hidden = true;
     stage.hidden = false;
 
     document.getElementById("gameTitle").textContent =
@@ -477,12 +483,20 @@ function startGame(type) {
     document.getElementById("gameStatus").textContent =
         "Hãy thử vận may của bạn!";
 
-    document.getElementById("playGameBtn").disabled = false;
-    document.getElementById("playGameBtn").textContent =
-        "THỬ VẬN MAY";
+    const playButton = document.getElementById("playGameBtn");
+
+    playButton.disabled = false;
+    playButton.textContent = "THỬ VẬN MAY";
 
     renderGameVisual(type);
+
+    // Cuộn đến màn hình chơi
+    stage.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 }
+
 
 // =====================================================
 // 12. GAME VISUALS
