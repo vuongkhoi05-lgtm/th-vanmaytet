@@ -1129,15 +1129,18 @@ const togglePassword = document.getElementById("togglePassword");
 
 if (passwordInput && togglePassword) {
     togglePassword.addEventListener("click", () => {
-        const isHidden = passwordInput.type === "password";
+        const isVisible = passwordInput.type === "text";
 
-        passwordInput.type = isHidden ? "text" : "password";
-
-        togglePassword.textContent = isHidden ? "🙈" : "👁️";
-
-        togglePassword.setAttribute(
-            "aria-label",
-            isHidden ? "Ẩn mật khẩu" : "Hiện mật khẩu"
-        );
+        if (isVisible) {
+            // Ẩn mật khẩu
+            passwordInput.type = "password";
+            togglePassword.textContent = "👁️";
+            togglePassword.setAttribute("aria-label", "Hiện mật khẩu");
+        } else {
+            // Hiện mật khẩu
+            passwordInput.type = "text";
+            togglePassword.textContent = "🙈";
+            togglePassword.setAttribute("aria-label", "Ẩn mật khẩu");
+        }
     });
 }
