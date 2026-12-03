@@ -755,12 +755,13 @@ async function loadRewards() {
 // =====================================================
 // 19. USER GAME HISTORY
 // =====================================================
-
 async function loadHistory() {
     const body = document.getElementById("historyBody");
 
     body.innerHTML = `
-        <tr><td colspan="4">Đang tải...</td></tr>
+        <tr>
+            <td colspan="5">Đang tải...</td>
+        </tr>
     `;
 
     const { data, error } = await db
@@ -771,24 +772,37 @@ async function loadHistory() {
 
     if (error) {
         body.innerHTML = `
-            <tr><td colspan="4">${escapeHTML(error.message)}</td></tr>
+            <tr>
+                <td colspan="5">${escapeHTML(error.message)}</td>
+            </tr>
         `;
         return;
     }
 
     if (!data.length) {
         body.innerHTML = `
-            <tr><td colspan="4">Chưa có lịch sử trò chơi.</td></tr>
+            <tr>
+                <td colspan="5">Chưa có lịch sử trò chơi.</td>
+            </tr>
         `;
         return;
     }
 
     body.innerHTML = data.map(item => `
         <tr>
-            <td>${escapeHTML(gameNames[item.game_type] || item.game_type)}</td>
+            <td>
+                ${escapeHTML(gameNames[item.game_type] || item.game_type)}
+            </td>
             <td>${escapeHTML(item.prize_name)}</td>
             <td>${money(item.amount)}</td>
             <td>${formatDate(item.created_at)}</td>
+            <td>
+                <button
+                    class="danger-button"
+                    onclick="deleteMyHistory(${item.id})">
+                    Xóa
+                </button>
+            </td>
         </tr>
     `).join("");
 }
@@ -797,69 +811,60 @@ async function loadHistory() {
 // 20. PERSONAL RANDOM WEIGHT SETTINGS
 // =====================================================
 
-async function loadSettings() {
-    const list = document.getElementById("settingsList");
-
-    list.innerHTML = "Đang tải trọng số...";
-
-    const { data: settings, error } = await db
-        .from("prize_settings")
-        .select("id,prize_code,weight")
-        .eq("user_id", currentUser.id)
-        .order("prize_code");
-
-    if (error) {
-        list.textContent = error.message;
+// XÓA MỘT LƯỢT CHƠI CỦA TÀI KHOẢN ĐANG ĐĂNG NHẬP
+async function deleteMyHistory(id) {
+    if (!currentUser) {
+        notify("Vui lòng đăng nhập!");
         return;
     }
 
-    const { data: prizes, error: prizeError } = await db
-        .from("prizes")
-        .select("code,name,amount,active");
-
-    if (prizeError) {
-        list.textContent = prizeError.message;
-        return;
-    }
-
-    const prizeMap = new Map(
-        prizes.map(prize => [prize.code, prize])
+    const confirmed = confirm(
+        "Bạn có chắc chắn muốn xóa lượt chơi này?"
     );
 
-    list.innerHTML = settings.map(setting => {
-        const prize = prizeMap.get(setting.prize_code);
+    if (!confirmed) return;
 
-        if (!prize || !prize.active) return "";
+    const { error } = await db
+        .from("game_history")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", currentUser.id);
 
-       return `
-    <div class="setting-row">
-        <div>
-            <strong>${escapeHTML(prize.name)}</strong>
-            <small>${money(prize.amount)}</small>
-        </div>
+    if (error) {
+        notify(error.message);
+        return;
+    }
 
-        <div class="weight-control">
-            <label>Tỷ lệ riêng (%)</label>
-            <input
-                type="number"
-                class="weight-input"
-                data-id="${setting.id}"
-                value="${setting.weight}"
-                min="0"
-                max="100"
-                step="0.1"
-                aria-label="Tỷ lệ ${escapeHTML(prize.name)}"
-            >
-        </div>
-    </div>
-`;
-    }).join("");
+    notify("Đã xóa lịch sử chơi!");
+    await loadHistory();
+}
 
-    document.querySelectorAll(".weight-input").forEach(input => {
-        input.addEventListener("input", updateTotal);
-    });
 
-    updateTotal();
+// XÓA TOÀN BỘ LỊCH SỬ CỦA TÀI KHOẢN
+async function deleteAllMyHistory() {
+    if (!currentUser) {
+        notify("Vui lòng đăng nhập!");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Bạn có chắc chắn muốn xóa TOÀN BỘ lịch sử chơi của mình?"
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await db
+        .from("game_history")
+        .delete()
+        .eq("user_id", currentUser.id);
+
+    if (error) {
+        notify(error.message);
+        return;
+    }
+
+    notify("Đã xóa toàn bộ lịch sử!");
+    await loadHistory();
 }
 
 // =====================================================
