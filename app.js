@@ -1,3 +1,4 @@
+
 // =====================================================
 // TẾT 2027 - LỄ HỘI MAY MẮN
 // APP.JS - COMPLETE VERSION
@@ -25,6 +26,11 @@ let selectedChoice = null;
 let drawing = false;
 let ignoreAuthEvents = false;
 
+// Trạng thái lượt chơi 24 hộp quà
+let boxShuffleReady = false;
+let boxOpened = false;
+let boxRoundId = null;
+let boxRoundLoading = false;
 
 // ============================================
 // 24 Ô VÒNG QUAY MAY MẮN
@@ -183,7 +189,7 @@ const games = [
 ];
 
 const gameChoices = {
-    box: ["🎁", "🎁", "🎁", "🎁", "🎁", "🎁"],
+    box: Array.from({ length: 24 }, () => "🎁"),
     scratch: ["🎫", "🎫", "🎫", "🎫", "🎫", "🎫"],
     envelope: ["🧧", "🧧", "🧧", "🧧", "🧧", "🧧"],
     number: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
@@ -470,13 +476,14 @@ async function logout() {
     currentRole = "user";
 
     updateHeader();
-    showPage("auth");
+    await showPage("auth");
     switchAuth("login");
 
     document.getElementById("authForm").reset();
 
     notify("Đã đăng xuất thành công.");
 }
+
 // =====================================================
 // 9. NAVIGATION
 // =====================================================
@@ -529,6 +536,7 @@ function renderGames() {
     const grid = document.getElementById("gamesGrid");
 
     if (stage) stage.hidden = true;
+
     if (grid) {
         grid.hidden = false;
         grid.innerHTML = games.map(gameCardHTML).join("");
@@ -548,8 +556,9 @@ function renderHomeGames() {
 // 11. START GAME
 // =====================================================
 
-async function startGame(type) {
 
+
+async function startGame(type) {
     if (!currentUser) {
         await showPage("auth");
         return;
@@ -566,6 +575,14 @@ async function startGame(type) {
     selectedGame = type;
     selectedChoice = null;
 
+    // Reset trạng thái hộp quà mỗi khi bắt đầu lượt mới
+    if (type === "box") {
+        boxShuffleReady = false;
+        boxOpened = false;
+        boxRoundId = null;
+        boxRoundLoading = false;
+    }
+
     const gamesGrid = document.getElementById("gamesGrid");
     const stage = document.getElementById("gameStage");
 
@@ -579,7 +596,9 @@ async function startGame(type) {
         game.description;
 
     document.getElementById("gameStatus").textContent =
-        "Hãy thử vận may của bạn!";
+        type === "box"
+            ? "Đang chuẩn bị 24 hộp quà của bạn..."
+            : "Hãy thử vận may của bạn!";
 
     const playButton = document.getElementById("playGameBtn");
 
@@ -594,7 +613,6 @@ async function startGame(type) {
     });
 }
 
-
 // =====================================================
 // 12. GAME VISUALS
 // =====================================================
@@ -607,11 +625,10 @@ function renderGameVisual(type) {
     visual.innerHTML = "";
 
     if (type === "wheel") {
-        wheelRotation = 0;
-
         visual.innerHTML = `
             <div class="wheel-wrap">
                 <div class="wheel-pointer"></div>
+
                 <div class="wheel" id="wheel">
                     <div class="wheel-center">🧧</div>
                 </div>
@@ -621,8 +638,9 @@ function renderGameVisual(type) {
         renderWheelSegments();
 
     } else if (type === "dice") {
-        visual.innerHTML =
-            `<div class="dice" id="dice">🎲</div>`;
+        visual.innerHTML = `
+            <div class="dice" id="dice">🎲</div>
+        `;
 
     } else if (type === "slot") {
         visual.innerHTML = `
@@ -632,6 +650,10 @@ function renderGameVisual(type) {
                 <span>💰</span>
             </div>
         `;
+
+    } else if (type === "box") {
+        // Giao diện 24 hộp được tạo ở PHẦN 3
+        renderMysteryBoxes();
 
     } else {
         const options = gameChoices[type] || [];
@@ -678,854 +700,344 @@ function backToGames() {
     selectedGame = null;
     selectedChoice = null;
 
+    boxShuffleReady = false;
+    boxOpened = false;
+    boxRoundId = null;
+    boxRoundLoading = false;
+
     renderGames();
 }
 
 // =====================================================
-// 15. PLAY GAME
+// 15. MYSTERY BOX - 24 HỘP QUÀ
 // =====================================================
+
+// Chuẩn bị vòng chơi từ Supabase
+// Dữ liệu phần thưởng được tạo ở phía máy chủ.
+
+async function prepareMysteryBoxRound() {
+    const { data, error } = await db.rpc("prepare_box_round");
+
+    if (error) {
+        throw error;
+    }
+
+    if (!data || !data.round_id || !Array.isArray(data.items)) {
+        throw new Error("Dữ liệu vòng chơi không hợp lệ.");
+    }
+
+    if (data.items.length !== 24) {
+        throw new Error("Vòng chơi phải có đúng 24 phần thưởng.");
+    }
+
+    boxRoundId = data.round_id;
+
+    // slot_no là mã vị trí cố định của phần thưởng.
+    // Khi trộn, phần thưởng và slot_no luôn đi cùng nhau.
+    boxItems = data.items.map(item => ({
+        slot_no: Number(item.slot_no),
+        prize_code: item.prize_code,
+        prize_name: item.prize_name,
+        amount: Number(item.amount || 0)
+    }));
+
+    return boxItems;
+}
+
+
+// =====================================================
+// 16. HIỂN THỊ 24 HỘP
+// =====================================================
+
+async function renderMysteryBoxes() {
+    const visual = document.getElementById("gameVisual");
+    const choices = document.getElementById("gameChoices");
+    const playButton = document.getElementById("playGameBtn");
+    const status = document.getElementById("gameStatus");
+
+    if (!visual) return;
+
+    choices.innerHTML = "";
+
+    visual.innerHTML = `
+        <div class="mystery-box-section">
+
+            <h3>🎁 24 HỘP QUÀ MAY MẮN 🎁</h3>
+
+            <p>
+                Xem trước phần thưởng trong từng hộp,
+                sau đó úp hộp và trộn 3 lần.
+            </p>
+
+            <div class="mystery-box-grid" id="mysteryBoxGrid">
+                Đang chuẩn bị hộp quà...
+            </div>
+
+            <div class="mystery-box-controls">
+
+                <button
+                    type="button"
+                    id="shuffleBoxesBtn"
+                    onclick="coverAndShuffleMysteryBoxes()"
+                    disabled>
+                    ÚP HỘP & TRỘN 3 LẦN
+                </button>
+
+            </div>
+
+            <div class="mystery-box-hint" id="boxShuffleHint">
+                Đang tải phần thưởng...
+            </div>
+
+        </div>
+    `;
+
+    playButton.disabled = true;
+    playButton.textContent = "MỞ HỘP";
+
+    boxRoundLoading = true;
+    boxShuffleReady = false;
+    boxOpened = false;
+    boxRoundId = null;
+    selectedChoice = null;
+
+    try {
+        await prepareMysteryBoxRound();
+
+        renderBoxPreview();
+
+        boxRoundLoading = false;
+
+        document.getElementById("shuffleBoxesBtn").disabled = false;
+
+        document.getElementById("boxShuffleHint").textContent =
+            "Hãy kiểm tra phần thưởng trước khi úp hộp.";
+
+        status.textContent =
+            "Đã chuẩn bị đủ 24 phần thưởng!";
+
+    } catch (error) {
+        console.error(error);
+
+        boxRoundLoading = false;
+
+        document.getElementById("mysteryBoxGrid").textContent =
+            "Không thể tải phần thưởng.";
+
+        document.getElementById("boxShuffleHint").textContent =
+            error.message;
+
+        status.textContent = "Lỗi chuẩn bị hộp quà.";
+
+        notify(error.message);
+    }
+}
+
+
+// =====================================================
+// 17. HIỂN THỊ PHẦN THƯỞNG TRƯỚC KHI TRỘN
+// =====================================================
+
+function renderBoxPreview() {
+    const grid = document.getElementById("mysteryBoxGrid");
+
+    if (!grid) return;
+
+    grid.innerHTML = boxItems.map(item => `
+        <button
+            type="button"
+            class="mystery-box"
+            data-slot-no="${item.slot_no}"
+            onclick="selectMysteryBox(this)">
+
+            <span class="box-icon">🎁</span>
+
+            <span class="box-number">
+                HỘP ${item.slot_no}
+            </span>
+
+            <span class="box-prize">
+                ${escapeHTML(item.prize_name)}
+            </span>
+
+        </button>
+    `).join("");
+}
+
+
+// =====================================================
+// 18. CHỌN HỘP
+// =====================================================
+
+function selectMysteryBox(button) {
+    if (drawing || boxOpened || !boxShuffleReady) return;
+
+    if (button.classList.contains("opened")) return;
+
+    document.querySelectorAll(".mystery-box").forEach(item => {
+        item.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+
+    // Giữ nguyên slot_no, không dùng vị trí hiển thị.
+    selectedChoice = button.dataset.slotNo;
+
+    const status = document.getElementById("gameStatus");
+
+    status.textContent =
+        "Bạn đã chọn hộp số " + selectedChoice +
+        ". Nhấn MỞ HỘP để nhận phần thưởng.";
+
+    const playButton = document.getElementById("playGameBtn");
+
+    playButton.disabled = false;
+    playButton.textContent = "MỞ HỘP";
+}
+
+
+// =====================================================
+// 19. ÚP HỘP VÀ TRỘN 3 LẦN
+// =====================================================
+
+async function coverAndShuffleMysteryBoxes() {
+    if (drawing || boxRoundLoading || boxShuffleReady || boxOpened) {
+        return;
+    }
+
+    if (!boxRoundId || boxItems.length !== 24) {
+        notify("Chưa có dữ liệu 24 hộp quà.");
+        return;
+    }
+
+    const grid = document.getElementById("mysteryBoxGrid");
+    const shuffleButton = document.getElementById("shuffleBoxesBtn");
+    const playButton = document.getElementById("playGameBtn");
+    const hint = document.getElementById("boxShuffleHint");
+
+    if (!grid) return;
+
+    drawing = true;
+    shuffleButton.disabled = true;
+    playButton.disabled = true;
+
+    selectedChoice = null;
+
+    // Úp toàn bộ hộp, ẩn tên phần thưởng.
+    document.querySelectorAll(".mystery-box").forEach(box => {
+        box.classList.remove("selected");
+        box.querySelector(".box-icon").textContent = "🎁";
+        box.querySelector(".box-number").textContent = "HỘP BÍ MẬT";
+        box.querySelector(".box-prize").textContent = "???";
+    });
+
+    try {
+        // Trộn đúng 3 lần
+        for (let round = 1; round <= 3; round++) {
+            hint.textContent = `Đang trộn lần ${round}/3...`;
+
+            const cards = Array.from(
+                grid.querySelectorAll(".mystery-box")
+            );
+
+            // Fisher-Yates shuffle
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+
+            // Chỉ đổi vị trí DOM.
+            // Không sửa data-slot-no của bất kỳ hộp nào.
+            cards.forEach(card => grid.appendChild(card));
+
+            await new Promise(resolve => setTimeout(resolve, 700));
+        }
+
+        boxShuffleReady = true;
+
+        hint.textContent =
+            "Đã trộn xong 3 lần! Hãy chọn một hộp để mở.";
+
+        document.getElementById("gameStatus").textContent =
+            "🎁 Hãy chọn một trong 24 hộp quà!";
+
+    } catch (error) {
+        console.error(error);
+        notify("Không thể trộn hộp quà.");
+    } finally {
+        drawing = false;
+    }
+}
 
 async function playSelectedGame() {
     if (!currentUser || !selectedGame || drawing) return;
 
+    // Xử lý riêng trò chơi 24 hộp quà
+    if (selectedGame === "box") {
+        if (!boxRoundId || !boxShuffleReady) {
+            notify("Vui lòng úp hộp và trộn đủ 3 lần!");
+            return;
+        }
+
+        if (boxOpened) {
+            notify("Bạn đã mở hộp trong lượt này!");
+            return;
+        }
+
+        if (!selectedChoice) {
+            notify("Vui lòng chọn một hộp quà!");
+            return;
+        }
+
+        return openSelectedMysteryBox();
+    }
+
+    // Các trò chơi khác giữ nguyên cơ chế draw_game
     const requiresChoice = [
-        "box", "scratch", "envelope", "number", "tree"
+        "scratch",
+        "envelope",
+        "number",
+        "tree"
     ].includes(selectedGame);
 
     if (requiresChoice && !selectedChoice) {
-        notify("Bạn hãy chọn một phần trước!");
+        notify("Vui lòng chọn một phần thưởng!");
         return;
     }
 
     drawing = true;
 
     const button = document.getElementById("playGameBtn");
-    const status = document.getElementById("gameStatus");
-    const wheel = document.getElementById("wheel");
-    const dice = document.getElementById("dice");
-    const slot = document.getElementById("slot");
-
-    button.disabled = true;
-    button.textContent = "ĐANG THỬ VẬN MAY...";
-    status.textContent = "✨ Đang khám phá phần thưởng...";
-
-    let interval = null;
-    let result = null;
 
     try {
-        if (slot || dice) {
-            const symbols = ["🧧", "🌸", "💰", "🎊", "✨"];
-
-            interval = setInterval(() => {
-                if (slot) {
-                    slot.querySelectorAll("span").forEach(item => {
-                        item.textContent =
-                            symbols[Math.floor(Math.random() * symbols.length)];
-                    });
-                }
-
-                if (dice) {
-                    dice.textContent = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][
-                        Math.floor(Math.random() * 6)
-                    ];
-                }
-            }, 100);
-
-            if (dice) {
-                dice.style.animation = "diceRoll .1s infinite";
-            }
-
-            if (slot) slot.classList.add("spinning");
+        if (button) {
+            button.disabled = true;
+            button.textContent = "ĐANG QUAY...";
         }
 
-        // Kết quả được chọn tại Supabase theo game_type.
         const { data, error } = await db.rpc("draw_game", {
             p_game_type: selectedGame
         });
 
         if (error) throw error;
 
-        result = data;
-
         if (selectedGame === "wheel") {
-            await spinWheelToResult(result);
-        } else {
-            await new Promise(resolve => setTimeout(resolve, 1800));
+            await spinWheelToResult(data);
         }
 
+        showResult(data);
+
     } catch (error) {
-        console.error("Lỗi chơi game:", error);
-        status.textContent = error.message;
-        notify(error.message);
+        console.error(error);
+        notify(error.message || "Có lỗi xảy ra!");
 
     } finally {
-        if (interval) clearInterval(interval);
-
-        if (slot) slot.classList.remove("spinning");
-        if (dice) dice.style.animation = "none";
-
         drawing = false;
 
-        button.disabled = false;
-        button.textContent = "CHƠI LẠI";
-    }
-
-    if (!result) return;
-
-    showResult(result);
-
-    if (result.message) {
-        notify(result.message);
-    }
-}
-
-
-// =====================================================
-// 16. RESULT
-// =====================================================
-
-function showResult(result) {
-    document.getElementById("resultPrizeName").textContent =
-        result.prize_name;
-
-    document.getElementById("resultAmount").textContent =
-        money(result.amount);
-
-    document.getElementById("resultModal").hidden = false;
-
-    document.getElementById("gameStatus").textContent =
-        "🎉 Bạn đã nhận được phần thưởng!";
-
-    launchConfetti();
-}
-
-function closeResult() {
-    document.getElementById("resultModal").hidden = true;
-}
-
-// =====================================================
-// 17. CONFETTI
-// =====================================================
-
-function launchConfetti() {
-    const symbols = ["✨", "🎊", "🧧", "🌸", "💰"];
-
-    for (let i = 0; i < 45; i++) {
-        const item = document.createElement("span");
-
-        item.textContent =
-            symbols[Math.floor(Math.random() * symbols.length)];
-
-        Object.assign(item.style, {
-            position: "fixed",
-            left: Math.random() * 100 + "vw",
-            top: "-30px",
-            fontSize: (20 + Math.random() * 20) + "px",
-            zIndex: "150",
-            pointerEvents: "none",
-            transition: "transform 2.5s linear, opacity 2.5s linear"
-        });
-
-        document.body.appendChild(item);
-
-        requestAnimationFrame(() => {
-            item.style.transform =
-                `translateY(${innerHeight + 80}px) rotate(720deg)`;
-
-            item.style.opacity = "0";
-        });
-
-        setTimeout(() => item.remove(), 2700);
-    }
-}
-
-// =====================================================
-// 18. REWARDS
-// =====================================================
-
-async function loadRewards() {
-    const container = document.getElementById("rewardsGrid");
-
-    const { data, error } = await db
-        .from("prizes")
-        .select("code,name,amount")
-        .eq("active", true)
-        .order("amount");
-
-    if (error) {
-        container.textContent = error.message;
-        return;
-    }
-
-    container.innerHTML = data.map(item => `
-        <div class="reward-card">
-            <span>${item.amount === 0 ? "🍀" : "🧧"}</span>
-            <h3>${escapeHTML(item.name)}</h3>
-            <p>${money(item.amount)}</p>
-        </div>
-    `).join("");
-}
-
-// =====================================================
-// 19. USER GAME HISTORY
-// =====================================================
-
-async function loadHistory() {
-    const body = document.getElementById("historyBody");
-
-    body.innerHTML = `
-        <tr>
-            <td colspan="5">Đang tải...</td>
-        </tr>
-    `;
-
-    const { data, error } = await db
-        .from("game_history")
-        .select("*")
-        .eq("user_id", currentUser.id)
-        .order("created_at", { ascending: false });
-
-    if (error) {
-        body.innerHTML = `
-            <tr>
-                <td colspan="5">${escapeHTML(error.message)}</td>
-            </tr>
-        `;
-        return;
-    }
-
-    if (!data.length) {
-        body.innerHTML = `
-            <tr>
-                <td colspan="5">Chưa có lịch sử trò chơi.</td>
-            </tr>
-        `;
-        return;
-    }
-
-    body.innerHTML = data.map(item => `
-        <tr>
-            <td>
-                ${escapeHTML(gameNames[item.game_type] || item.game_type)}
-            </td>
-            <td>${escapeHTML(item.prize_name)}</td>
-            <td>${money(item.amount)}</td>
-            <td>${formatDate(item.created_at)}</td>
-            <td>
-                <button
-                    class="danger-button"
-                    onclick="deleteMyHistory(${item.id})">
-                    Xóa
-                </button>
-            </td>
-        </tr>
-    `).join("");
-}
-
-// =====================================================
-// 20. DELETE USER HISTORY
-// =====================================================
-
-async function deleteMyHistory(id) {
-    if (!currentUser) {
-        notify("Vui lòng đăng nhập!");
-        return;
-    }
-
-    const confirmed = confirm(
-        "Bạn có chắc chắn muốn xóa lượt chơi này?"
-    );
-
-    if (!confirmed) return;
-
-    const { error } = await db
-        .from("game_history")
-        .delete()
-        .eq("id", id)
-        .eq("user_id", currentUser.id);
-
-    if (error) {
-        notify(error.message);
-        return;
-    }
-
-    notify("Đã xóa lịch sử chơi!");
-    await loadHistory();
-}
-
-
-// XÓA TOÀN BỘ LỊCH SỬ CỦA TÀI KHOẢN
-async function deleteAllMyHistory() {
-    if (!currentUser) {
-        notify("Vui lòng đăng nhập!");
-        return;
-    }
-
-    const confirmed = confirm(
-        "Bạn có chắc chắn muốn xóa TOÀN BỘ lịch sử chơi của mình?"
-    );
-
-    if (!confirmed) return;
-
-    const { error } = await db
-        .from("game_history")
-        .delete()
-        .eq("user_id", currentUser.id);
-
-    if (error) {
-        notify(error.message);
-        return;
-    }
-
-    notify("Đã xóa toàn bộ lịch sử của bạn!");
-    await loadHistory();
-}
-// =====================================================
-// 20. DELETE USER HISTORY
-// =====================================================
-
-async function deleteMyHistory(id) {
-    if (!currentUser) {
-        notify("Vui lòng đăng nhập!");
-        return;
-    }
-
-    const confirmed = confirm(
-        "Bạn có chắc chắn muốn xóa lượt chơi này?"
-    );
-
-    if (!confirmed) return;
-
-    const { error } = await db
-        .from("game_history")
-        .delete()
-        .eq("id", id)
-        .eq("user_id", currentUser.id);
-
-    if (error) {
-        notify(error.message);
-        return;
-    }
-
-    notify("Đã xóa lịch sử chơi!");
-    await loadHistory();
-}
-
-
-// XÓA TOÀN BỘ LỊCH SỬ CỦA TÀI KHOẢN
-async function deleteAllMyHistory() {
-    if (!currentUser) {
-        notify("Vui lòng đăng nhập!");
-        return;
-    }
-
-    const confirmed = confirm(
-        "Bạn có chắc chắn muốn xóa TOÀN BỘ lịch sử chơi của mình?"
-    );
-
-    if (!confirmed) return;
-
-    const { error } = await db
-        .from("game_history")
-        .delete()
-        .eq("user_id", currentUser.id);
-
-    if (error) {
-        notify(error.message);
-        return;
-    }
-
-    notify("Đã xóa toàn bộ lịch sử của bạn!");
-    await loadHistory();
-}
-
-// =====================================================
-// 21. SETTINGS RIÊNG CHO TỪNG TRÒ CHƠI
-// Mỗi tài khoản có 8 bộ tỷ lệ độc lập.
-// =====================================================
-
-async function loadSettings() {
-    const list = document.getElementById("settingsList");
-    const message = document.getElementById("settingsMessage");
-    const gameSelect = document.getElementById("settingsGameSelect");
-
-    if (!list || !currentUser) return;
-
-    const gameType = gameSelect?.value || "wheel";
-    list.textContent = "Đang tải tỷ lệ phần thưởng...";
-
-    if (message) message.textContent = "";
-
-    try {
-        const { data: settings, error } = await db
-            .from("prize_settings")
-            .select("id, game_type, prize_code, weight")
-            .eq("user_id", currentUser.id)
-            .eq("game_type", gameType)
-            .order("prize_code");
-
-        if (error) throw error;
-
-        const { data: prizes, error: prizeError } = await db
-            .from("prizes")
-            .select("code, name, amount, active")
-            .eq("active", true)
-            .order("amount", { ascending: true });
-
-        if (prizeError) throw prizeError;
-
-        const settingsMap = new Map(
-            (settings || []).map(item => [item.prize_code, item])
-        );
-
-        list.innerHTML = (prizes || []).map(prize => {
-            const setting = settingsMap.get(prize.code);
-
-            if (!setting) {
-                return `
-                    <div class="setting-row">
-                        <div>
-                            <strong>${escapeHTML(prize.name)}</strong>
-                            <small> - ${money(prize.amount)}</small>
-                        </div>
-                        <span>Chưa có cấu hình</span>
-                    </div>
-                `;
-            }
-
-            return `
-                <div class="setting-row">
-                    <div>
-                        <strong>${escapeHTML(prize.name)}</strong>
-                        <small> - ${money(prize.amount)}</small>
-                    </div>
-
-                    <input
-                        type="number"
-                        class="weight-input"
-                        data-id="${escapeHTML(setting.id)}"
-                        data-prize-code="${escapeHTML(prize.code)}"
-                        value="${Number(setting.weight)}"
-                        min="0"
-                        max="100"
-                        step="0.01"
-                        aria-label="Trọng số ${escapeHTML(prize.name)}"
-                    >
-                </div>
-            `;
-        }).join("") || "<p>Hiện chưa có phần thưởng đang hoạt động.</p>";
-
-        document.querySelectorAll(".weight-input").forEach(input => {
-            input.addEventListener("input", updateTotal);
-        });
-
-        const missing = (prizes || []).some(
-            prize => !settingsMap.has(prize.code)
-        );
-
-        if (message && missing) {
-            message.textContent =
-                "Thiếu cấu hình cho một số phần thưởng. Hãy chạy SQL cập nhật trước khi lưu.";
+        if (button && !boxOpened) {
+            button.disabled = false;
+            button.textContent = "CHƠI LẠI";
         }
-
-        updateTotal();
-
-    } catch (error) {
-        console.error("Lỗi tải cài đặt tỷ lệ:", error);
-
-        list.textContent =
-            error.message || "Không thể tải cài đặt tỷ lệ.";
     }
-}
-
-
-// =====================================================
-// 22. TÍNH TỔNG TRỌNG SỐ
-// =====================================================
-
-function updateTotal() {
-    const inputs = [
-        ...document.querySelectorAll(".weight-input")
-    ];
-
-    const total = inputs.reduce(
-        (sum, input) => sum + (Number(input.value) || 0),
-        0
-    );
-
-    const totalElement = document.getElementById("totalWeight");
-
-    if (!totalElement) return;
-
-    totalElement.textContent = total > 0
-        ? `Tổng trọng số: ${total.toFixed(2)}`
-        : "Chưa thiết lập";
-
-    totalElement.style.color =
-        total > 0 ? "#72ff9c" : "#ff7777";
-}
-
-
-// =====================================================
-// 23. LƯU TỶ LỆ RIÊNG CHO TRÒ CHƠI
-// =====================================================
-
-async function saveSettings() {
-    const button = document.getElementById("saveSettingsBtn");
-    const message = document.getElementById("settingsMessage");
-
-    const gameType =
-        document.getElementById("settingsGameSelect")?.value || "wheel";
-
-    const inputs = [
-        ...document.querySelectorAll(".weight-input")
-    ];
-
-    if (!currentUser) {
-        if (message) {
-            message.textContent = "Vui lòng đăng nhập lại.";
-        }
-        return;
-    }
-
-    if (!inputs.length) {
-        if (message) {
-            message.textContent = "Không có cấu hình để lưu.";
-        }
-        return;
-    }
-
-    const values = inputs.map(input => Number(input.value));
-
-    if (values.some(value =>
-        !Number.isFinite(value) || value < 0 || value > 100
-    )) {
-        message.textContent =
-            "Trọng số mỗi phần thưởng phải từ 0 đến 100.";
-        return;
-    }
-
-    if (values.reduce((sum, value) => sum + value, 0) <= 0) {
-        message.textContent =
-            "Hãy đặt trọng số lớn hơn 0 cho ít nhất một phần thưởng.";
-        return;
-    }
-
-    button.disabled = true;
-    message.textContent = "Đang lưu...";
-
-    try {
-        for (let index = 0; index < inputs.length; index++) {
-            const input = inputs[index];
-
-            const { error } = await db
-                .from("prize_settings")
-                .update({
-                    weight: values[index]
-                })
-                .eq("id", input.dataset.id)
-                .eq("user_id", currentUser.id)
-                .eq("game_type", gameType);
-
-            if (error) throw error;
-        }
-
-        message.textContent =
-            "Đã lưu tỷ lệ riêng cho trò chơi này!";
-
-        notify("Đã cập nhật tỷ lệ của trò chơi!");
-
-        updateTotal();
-
-    } catch (error) {
-        console.error("Lỗi lưu trọng số:", error);
-
-        message.textContent =
-            error.message || "Không thể lưu cài đặt.";
-
-    } finally {
-        button.disabled = false;
-    }
-}
-
-// =====================================================
-// 24. ADMIN DASHBOARD
-// =====================================================
-
-async function loadAdmin() {
-    if (currentRole !== "admin") return;
-
-    const { data: users, error: usersError } = await db
-        .from("profiles")
-        .select("id,email,role,created_at")
-        .order("created_at", { ascending: false });
-
-    if (usersError) {
-        notify(usersError.message);
-        return;
-    }
-
-    const { data: history, error: historyError } = await db
-        .from("game_history")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-    if (historyError) {
-        notify(historyError.message);
-        return;
-    }
-
-    const totalPrize = history.reduce(
-        (sum, item) => sum + Number(item.amount),
-        0
-    );
-
-    document.getElementById("totalUsers").textContent =
-        users.length;
-
-    document.getElementById("totalGames").textContent =
-        history.length;
-
-    document.getElementById("totalPrize").textContent =
-        money(totalPrize);
-
-    document.getElementById("usersBody").innerHTML =
-        users.map(user => `
-            <tr>
-                <td>${escapeHTML(user.email || "Không có email")}</td>
-
-                <td>
-                    ${user.role === "admin" ? "👑 Admin" : "Người dùng"}
-                </td>
-
-                <td>
-                    ${new Date(user.created_at).toLocaleDateString("vi-VN")}
-                </td>
-
-                <td>
-                    ${
-                        user.role === "user"
-                        ? `
-                            <button
-                                class="danger-button"
-                                onclick="deletePlayerAccount('${user.id}')">
-                                🗑️ Xóa tài khoản
-                            </button>
-                        `
-                        : "Không thể xóa"
-                    }
-                </td>
-            </tr>
-        `).join("");
-
-    const userMap = new Map(
-        users.map(user => [user.id, user.email])
-    );
-
-    const body = document.getElementById("adminHistoryBody");
-
-    body.innerHTML = history.map(item => `
-        <tr>
-            <td>${escapeHTML(userMap.get(item.user_id) || "Không rõ")}</td>
-            <td>${escapeHTML(gameNames[item.game_type] || item.game_type)}</td>
-            <td>${escapeHTML(item.prize_name)}</td>
-            <td>${money(item.amount)}</td>
-            <td>${formatDate(item.created_at)}</td>
-            <td>
-                <button
-                    class="danger-button"
-                    onclick="deleteHistory(${item.id})">
-                    Xóa
-                </button>
-            </td>
-        </tr>
-    `).join("");
-
-    if (!history.length) {
-        body.innerHTML = `
-            <tr><td colspan="6">Chưa có lịch sử.</td></tr>
-        `;
-    }
-}
-
-// =====================================================
-// 25. ADMIN DELETE ONE HISTORY
-// =====================================================
-
-async function deleteHistory(id) {
-    if (currentRole !== "admin") {
-        notify("Bạn không có quyền Admin!");
-        return;
-    }
-
-    const confirmed = confirm(
-        "Bạn có chắc chắn muốn xóa lượt chơi này?"
-    );
-
-    if (!confirmed) return;
-
-    const { error } = await db
-        .from("game_history")
-        .delete()
-        .eq("id", id);
-
-    if (error) {
-        notify(error.message);
-        return;
-    }
-
-    notify("Đã xóa lịch sử!");
-
-    await loadAdmin();
-}
-
-// =====================================================
-// 26. ADMIN DELETE PLAYER ACCOUNT
-// =====================================================
-
-async function deletePlayerAccount(userId) {
-    if (currentRole !== "admin" || !currentUser) {
-        notify("Bạn không có quyền Admin!");
-        return;
-    }
-
-    if (userId === currentUser.id) {
-        notify("Không thể xóa tài khoản của chính mình!");
-        return;
-    }
-
-    const confirmed = confirm(
-        "CẢNH BÁO: Bạn có chắc muốn xóa tài khoản người chơi này?\n\n" +
-        "Hồ sơ, lịch sử chơi và cài đặt phần thưởng sẽ bị xóa vĩnh viễn."
-    );
-
-    if (!confirmed) return;
-
-    try {
-        const { data, error } = await db.functions.invoke(
-            "admin-delete-user",
-            {
-                body: { userId }
-            }
-        );
-
-        if (error) throw error;
-
-        if (!data?.success) {
-            throw new Error(
-                data?.error || "Không thể xóa tài khoản"
-            );
-        }
-
-        notify("Đã xóa tài khoản người chơi!");
-
-        await loadAdmin();
-
-    } catch (error) {
-        console.error("Lỗi xóa tài khoản:", error);
-
-        notify(error.message || "Không thể xóa tài khoản!");
-    }
-}
-
-// =====================================================
-// 27. ADMIN DELETE ALL HISTORY
-// =====================================================
-
-async function deleteAllHistory() {
-    if (currentRole !== "admin") return;
-
-    const confirmed = confirm(
-        "Bạn chắc chắn muốn xóa toàn bộ lịch sử của tất cả người dùng?"
-    );
-
-    if (!confirmed) return;
-
-    const { error } = await db
-        .from("game_history")
-        .delete()
-        .not("id", "is", null);
-
-    if (error) {
-        notify(error.message);
-        return;
-    }
-
-    notify("Đã xóa toàn bộ lịch sử!");
-
-    await loadAdmin();
-}
-
-// =====================================================
-// 28. APPLICATION INITIALIZATION
-// =====================================================
-
-async function initializeApp() {
-    const { data, error } = await db.auth.getSession();
-
-    if (error) {
-        notify(error.message);
-        return;
-    }
-
-    if (data.session) {
-        await loadSession();
-
-    } else {
-        currentUser = null;
-        currentRole = "user";
-
-        updateHeader();
-
-        showPage("auth");
-        switchAuth("login");
-    }
-}
-
-// =====================================================
-// 29. SUPABASE AUTH STATE LISTENER
-// =====================================================
-
-db.auth.onAuthStateChange((event) => {
-    if (ignoreAuthEvents) return;
-
-    if (event === "SIGNED_IN" || event === "SIGNED_OUT") {
-        setTimeout(() => {
-            if (ignoreAuthEvents) return;
-
-            loadSession();
-        }, 0);
-    }
-});
-
-// =====================================================
-// 30. START APPLICATION
-// =====================================================
-
-initializeApp();
-
-console.log("TẾT 2027 - LỄ HỘI MAY MẮN READY!");
-
-
-// =====================================================
-// 31. HIỆN / ẨN MẬT KHẨU
-// =====================================================
-
-const passwordInput = document.getElementById("password");
-const togglePassword = document.getElementById("togglePassword");
-
-if (passwordInput && togglePassword) {
-    togglePassword.addEventListener("click", () => {
-        const isVisible = passwordInput.type === "text";
-
-        if (isVisible) {
-            passwordInput.type = "password";
-            togglePassword.textContent = "👁️";
-            togglePassword.setAttribute("aria-label", "Hiện mật khẩu");
-        } else {
-            passwordInput.type = "text";
-            togglePassword.textContent = "🙈";
-            togglePassword.setAttribute("aria-label", "Ẩn mật khẩu");
-        }
-    });
 }

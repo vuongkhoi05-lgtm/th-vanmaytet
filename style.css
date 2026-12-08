@@ -1089,3 +1089,117 @@ footer small {
         border-top-width: 42px;
     }
 }
+/* =========================================
+   24 HỘP QUÀ BÍ MẬT
+========================================= */
+
+.mystery-box-section {
+    width: 100%;
+    max-width: 1000px;
+    margin: 25px auto;
+    text-align: center;
+}
+
+.mystery-box-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    margin: 25px auto;
+}
+
+.mystery-box {
+    min-width: 0;
+    min-height: 110px;
+    padding: 10px 5px;
+    border: 2px solid #d6a43b;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #a90020, #650015);
+    color: #fff;
+    cursor: pointer;
+    transition: transform .35s ease, background .3s ease;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, .2);
+}
+
+.mystery-box:hover {
+    transform: translateY(-5px);
+}
+
+.mystery-box .box-icon {
+    display: block;
+    font-size: 35px;
+    margin-bottom: 7px;
+}
+
+.mystery-box .box-number {
+    display: block;
+    font-size: 12px;
+    color: #ffe5a0;
+}
+
+.mystery-box .box-prize {
+    display: block;
+    margin-top: 6px;
+    font-weight: bold;
+    font-size: 13px;
+    color: #ffe18a;
+}
+
+.mystery-box.selected {
+    outline: 4px solid #ffcf50;
+    transform: scale(1.05);
+}
+
+.mystery-box.opened {
+    background: linear-gradient(145deg, #f5d36b, #b77a13);
+    color: #541000;
+    cursor: default;
+}
+
+.mystery-box.opened .box-number,
+.mystery-box.opened .box-prize {
+    color: #541000;
+}
+
+.mystery-box-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.mystery-box-controls button {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #e5a52d, #ffdc75);
+    color: #541000;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.mystery-box-controls button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.mystery-box-hint {
+    color: #d6a43b;
+    font-weight: 600;
+    margin: 12px 0;
+}
+
+@media (max-width: 600px) {
+    .mystery-box-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .mystery-box {
+        min-height: 95px;
+    }
+
+    .mystery-box .box-icon {
+        font-size: 28px;
+    }
+}
