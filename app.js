@@ -596,8 +596,62 @@ async function startGame(type) {
 
 
 // =====================================================
-// 12. GAME VISUALS
+// 12. GAME VISUALS - KHÔI PHỤC HÀM CŨ
 // =====================================================
+
+function renderGameVisual(type) {
+    const visual = document.getElementById("gameVisual");
+    const choices = document.getElementById("gameChoices");
+
+    if (!visual || !choices) return;
+
+    choices.innerHTML = "";
+    visual.innerHTML = "";
+
+    if (type === "wheel") {
+        wheelRotation = 0;
+
+        visual.innerHTML = `
+            <div class="wheel-wrap">
+                <div class="wheel-pointer"></div>
+                <div class="wheel" id="wheel">
+                    <div class="wheel-center">🧧</div>
+                </div>
+            </div>
+        `;
+
+        renderWheelSegments();
+
+    } else if (type === "dice") {
+        visual.innerHTML =
+            `<div class="dice" id="dice">🎲</div>`;
+
+    } else if (type === "slot") {
+        visual.innerHTML = `
+            <div class="slot" id="slot">
+                <span>🧧</span>
+                <span>🌸</span>
+                <span>💰</span>
+            </div>
+        `;
+
+    } else if (type === "box") {
+        renderMysteryBoxes();
+
+    } else {
+        const options = gameChoices[type] || [];
+
+        choices.innerHTML = options.map((symbol, index) => `
+            <button
+                class="game-choice"
+                type="button"
+                data-choice="${index + 1}"
+                onclick="selectChoice(this)">
+                ${symbol}
+            </button>
+        `).join("");
+    }
+}
 
 
 // =====================================================
