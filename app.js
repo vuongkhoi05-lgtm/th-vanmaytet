@@ -1693,14 +1693,18 @@ async function saveSettings() {
         for (let index = 0; index < inputs.length; index++) {
             const input = inputs[index];
 
-            const { error } = await db
-                .from("prize_settings")
-                .update({
-                    weight: values[index]
-                })
-                .eq("id", input.dataset.id)
-                .eq("user_id", currentUser.id)
-                .eq("game_type", gameType);
+           
+const { error } = await db
+    .from("prize_settings")
+    .upsert({
+        user_id: currentUser.id,
+        game_type: gameType,
+        prize_code: input.dataset.prizeCode,
+        weight: values[index]
+    }, {
+        onConflict: "user_id,game_type,prize_code"
+    });
+
 
             if (error) throw error;
         }
