@@ -24,7 +24,12 @@ let selectedGame = null;
 let selectedChoice = null;
 let drawing = false;
 let ignoreAuthEvents = false;
+let bonusBalances = {
+    wheel: 0,
+    box: 0
+};
 
+let useBonusForNextPlay = false;
 
 // ============================================
 // 24 Ô VÒNG QUAY MAY MẮN
@@ -229,6 +234,10 @@ function notify(message) {
     }, 3000);
 }
 
+refreshBonusBalances()
+renderBonusControls()
+consumeBonusIfSelected()
+claimBonusForResult()
 // =====================================================
 // 5. AUTHENTICATION
 // =====================================================
@@ -956,6 +965,10 @@ async function openSelectedMysteryBox() {
             p_slot_no: Number(selectedChoice)
         });
 
+        if (useBonusForNextPlay) {
+    await consumeBonusIfSelected("box");
+}
+
         if (error) throw error;
 
         const result = Array.isArray(data) ? data[0] : data;
@@ -1044,8 +1057,13 @@ function backToGames() {
 async function playSelectedGame() {
     if (!currentUser || !selectedGame || drawing) return;
 
+    // Hộp quà sử dụng hàm mở hộp riêng
+    if (selectedGame === "box") {
+        return openSelectedMysteryBox();
+    }
+
     const requiresChoice = [
-        "box", "scratch", "envelope", "number", "tree"
+        "scratch", "envelope", "number", "tree"
     ].includes(selectedGame);
 
     if (requiresChoice && !selectedChoice) {
@@ -1069,6 +1087,12 @@ async function playSelectedGame() {
     let result = null;
 
     try {
+        // 1. Trừ lượt thưởng nếu chọn sử dụng lượt vòng quay
+        if (selectedGame === "wheel" && useBonusForNextPlay) {
+            await consumeBonusIfSelected("wheel");
+        }
+
+        // 2. Hiệu ứng trò chơi
         if (slot || dice) {
             const symbols = ["🧧", "🌸", "💰", "🎊", "✨"];
 
@@ -1091,10 +1115,12 @@ async function playSelectedGame() {
                 dice.style.animation = "diceRoll .1s infinite";
             }
 
-            if (slot) slot.classList.add("spinning");
+            if (slot) {
+                slot.classList.add("spinning");
+            }
         }
 
-        // Kết quả được chọn tại Supabase theo game_type.
+        // 3. Lấy kết quả từ Supabase
         const { data, error } = await db.rpc("draw_game", {
             p_game_type: selectedGame
         });
@@ -1103,16 +1129,33 @@ async function playSelectedGame() {
 
         result = data;
 
+        if (!result || !result.prize_code) {
+            throw new Error("Không nhận được kết quả phần thưởng.");
+        }
+
+        // 4. Hiệu ứng vòng quay
         if (selectedGame === "wheel") {
             await spinWheelToResult(result);
         } else {
             await new Promise(resolve => setTimeout(resolve, 1800));
         }
 
+        // 5. Cộng lượt thưởng nếu trúng phần thưởng bổ sung
+        if (selectedGame === "wheel") {
+            await claimBonusForResult(
+                "wheel",
+                result.prize_code
+            );
+
+            await refreshBonusBalances();
+        }
+
     } catch (error) {
         console.error("Lỗi chơi game:", error);
         status.textContent = error.message;
         notify(error.message);
+
+        result = null;
 
     } finally {
         if (interval) clearInterval(interval);
@@ -1128,6 +1171,7 @@ async function playSelectedGame() {
 
     if (!result) return;
 
+    // 6. Hiển thị kết quả
     showResult(result);
 
     if (result.message) {
