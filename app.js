@@ -234,10 +234,8 @@ function notify(message) {
     }, 3000);
 }
 
-refreshBonusBalances()
-renderBonusControls()
-consumeBonusIfSelected()
-claimBonusForResult()
+
+
 // =====================================================
 // 5. AUTHENTICATION
 // =====================================================
