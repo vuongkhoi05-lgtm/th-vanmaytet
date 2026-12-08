@@ -1441,6 +1441,8 @@ async function deleteAllMyHistory() {
 // 21. SETTINGS RIÊNG CHO TỪNG TRÒ CHƠI
 // Mỗi tài khoản có 8 bộ tỷ lệ độc lập.
 // =====================================================
+// 21. SETTINGS RIÊNG CHO TỪNG TRÒ CHƠI
+
 
 async function loadSettings() {
     const list = document.getElementById("settingsList");
@@ -1450,8 +1452,8 @@ async function loadSettings() {
     if (!list || !currentUser) return;
 
     const gameType = gameSelect?.value || "wheel";
-    list.textContent = "Đang tải tỷ lệ phần thưởng...";
 
+    list.textContent = "Đang tải tỷ lệ phần thưởng...";
     if (message) message.textContent = "";
 
     try {
@@ -1459,8 +1461,7 @@ async function loadSettings() {
             .from("prize_settings")
             .select("id, game_type, prize_code, weight")
             .eq("user_id", currentUser.id)
-            .eq("game_type", gameType)
-            .order("prize_code");
+            .eq("game_type", gameType);
 
         if (error) throw error;
 
@@ -1473,23 +1474,14 @@ async function loadSettings() {
         if (prizeError) throw prizeError;
 
         const settingsMap = new Map(
-            (settings || []).map(item => [item.prize_code, item])
+            (settings || []).map(item => [
+                item.prize_code,
+                item
+            ])
         );
 
         list.innerHTML = (prizes || []).map(prize => {
             const setting = settingsMap.get(prize.code);
-
-            if (!setting) {
-                return `
-                    <div class="setting-row">
-                        <div>
-                            <strong>${escapeHTML(prize.name)}</strong>
-                            <small> - ${money(prize.amount)}</small>
-                        </div>
-                        <span>Chưa có cấu hình</span>
-                    </div>
-                `;
-            }
 
             return `
                 <div class="setting-row">
@@ -1501,40 +1493,125 @@ async function loadSettings() {
                     <input
                         type="number"
                         class="weight-input"
-                        data-id="${escapeHTML(setting.id)}"
                         data-prize-code="${escapeHTML(prize.code)}"
-                        value="${Number(setting.weight)}"
+                        value="${setting ? Number(setting.weight) : 0}"
                         min="0"
                         max="100"
                         step="0.01"
-                        aria-label="Trọng số ${escapeHTML(prize.name)}"
                     >
                 </div>
             `;
-        }).join("") || "<p>Hiện chưa có phần thưởng đang hoạt động.</p>";
+        }).join("") || "<p>Chưa có phần thưởng đang hoạt động.</p>";
 
         document.querySelectorAll(".weight-input").forEach(input => {
             input.addEventListener("input", updateTotal);
         });
 
-        const missing = (prizes || []).some(
-            prize => !settingsMap.has(prize.code)
-        );
-
-        if (message && missing) {
-            message.textContent =
-                "Thiếu cấu hình cho một số phần thưởng. Hãy chạy SQL cập nhật trước khi lưu.";
-        }
-
         updateTotal();
 
     } catch (error) {
-        console.error("Lỗi tải cài đặt tỷ lệ:", error);
-
-        list.textContent =
-            error.message || "Không thể tải cài đặt tỷ lệ.";
+        console.error("Lỗi tải cài đặt:", error);
+        list.textContent = error.message || "Không thể tải cài đặt.";
     }
 }
+
+
+
+
+async function saveSettings() {
+    const button = document.getElementById("saveSettingsBtn");
+    const message = document.getElementById("settingsMessage");
+
+    const gameType =
+        document.getElementById("settingsGameSelect")?.value || "wheel";
+
+    const inputs = [
+        ...document.querySelectorAll(".weight-input")
+    ];
+
+    if (!currentUser) {
+        if (message) {
+            message.textContent = "Vui lòng đăng nhập lại.";
+        }
+        return;
+    }
+
+    if (!inputs.length) {
+        if (message) {
+            message.textContent = "Không có phần thưởng để lưu.";
+        }
+        return;
+    }
+
+    const rows = inputs.map(input => ({
+        user_id: currentUser.id,
+        game_type: gameType,
+        prize_code: input.dataset.prizeCode,
+        weight: Number(input.value)
+    }));
+
+    const invalid = rows.some(row =>
+        !row.prize_code ||
+        !Number.isFinite(row.weight) ||
+        row.weight < 0 ||
+        row.weight > 100
+    );
+
+    if (invalid) {
+        if (message) {
+            message.textContent =
+                "Tỷ lệ mỗi phần thưởng phải từ 0 đến 100.";
+        }
+        return;
+    }
+
+    const total = rows.reduce(
+        (sum, row) => sum + row.weight,
+        0
+    );
+
+    if (Math.abs(total - 100) > 0.01) {
+        if (message) {
+            message.textContent =
+                `Tổng tỷ lệ hiện tại là ${total.toFixed(2)}%. Hãy điều chỉnh về 100%.`;
+        }
+        return;
+    }
+
+    if (button) button.disabled = true;
+    if (message) message.textContent = "Đang lưu...";
+
+    try {
+        const { error } = await db
+            .from("prize_settings")
+            .upsert(rows, {
+                onConflict: "user_id,game_type,prize_code"
+            });
+
+        if (error) throw error;
+
+        if (message) {
+            message.textContent =
+                "Đã lưu tỷ lệ phần thưởng thành công!";
+        }
+
+        notify("Đã cập nhật tỷ lệ phần thưởng!");
+
+        await loadSettings();
+
+    } catch (error) {
+        console.error("Lỗi lưu trọng số:", error);
+
+        if (message) {
+            message.textContent =
+                error.message || "Không thể lưu cài đặt.";
+        }
+
+    } finally {
+        if (button) button.disabled = false;
+    }
+}
+
 
 
 // =====================================================
