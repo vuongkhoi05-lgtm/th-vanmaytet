@@ -1975,3 +1975,54 @@ footer small {
 /* =====================================================
    KẾT THÚC GIAO DIỆN QR MỜI CHƠI
 ===================================================== */
+/* ================= MÀU NÚT QR MỚI ================= */
+
+#qrPage .qr-actions button,
+#qrPage .qr-history-header button {
+    background: linear-gradient(
+        135deg,
+        #fff0c2,
+        #f5d98b
+    ) !important;
+
+    color: #750a1a !important;
+
+    border: 1px solid #ffe7a3 !important;
+
+    border-radius: 12px;
+
+    font-weight: 700;
+
+    text-shadow: none !important;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+
+    transition: all 0.2s ease;
+}
+
+/* Loại bỏ hiệu ứng ánh sáng cũ */
+
+#qrPage .qr-actions button::before,
+#qrPage .qr-actions button::after,
+#qrPage .qr-history-header button::before,
+#qrPage .qr-history-header button::after {
+    display: none !important;
+}
+
+/* Khi di chuột vào nút */
+
+#qrPage .qr-actions button:hover,
+#qrPage .qr-history-header button:hover {
+    background: #ffe7a3 !important;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* Khi nhấn nút */
+
+#qrPage .qr-actions button:active,
+#qrPage .qr-history-header button:active {
+    transform: scale(0.97);
+}
