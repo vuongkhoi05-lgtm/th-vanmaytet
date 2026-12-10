@@ -189,7 +189,7 @@ const games = [
 
 const gameChoices = {
     box: ["🎁", "🎁", "🎁", "🎁", "🎁", "🎁"],
-    scratch: ["🎫", "🎫", "🎫", "🎫", "🎫", "🎫"],
+    scratch: Array.from({ length: 24 }, () => "🎫"),
     envelope: ["🧧", "🧧", "🧧", "🧧", "🧧", "🧧"],
     number: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
     tree: ["🌸", "🌸", "🌸", "🌸", "🌸"]
@@ -590,6 +590,7 @@ async function startGame(type) {
 
     const playButton = document.getElementById("playGameBtn");
 
+    playButton.hidden = false;
     playButton.disabled = false;
     playButton.textContent = "THỬ VẬN MAY";
 
@@ -642,8 +643,11 @@ function renderGameVisual(type) {
             </div>
         `;
 
-    } else if (type === "box") {
+        } else if (type === "box") {
         renderMysteryBoxes();
+
+    } else if (type === "scratch") {
+        renderScratchCards();
 
     } else {
         const options = gameChoices[type] || [];
@@ -660,10 +664,62 @@ function renderGameVisual(type) {
     }
 }
 
+// =====================================================
+// THẺ CÀO MAY MẮN - 24 PHIẾU
+// =====================================================
+
+function renderScratchCards() {
+    const visual = document.getElementById("gameVisual");
+    const choices = document.getElementById("gameChoices");
+    const button = document.getElementById("playGameBtn");
+
+    if (!visual || !choices) return;
+
+    selectedChoice = null;
+
+    visual.innerHTML = `
+        <div class="scratch-panel">
+            <h2>🎫 24 PHIẾU CÀO MAY MẮN</h2>
+
+            <p>Hãy chọn một phiếu để khám phá tài lộc!</p>
+
+            <div class="scratch-grid">
+                ${Array.from({ length: 24 }, (_, i) => `
+                    <button
+                        type="button"
+                        class="scratch-ticket game-choice"
+                        data-choice="${i + 1}"
+                        onclick="selectChoice(this)"
+                    >
+                        <span class="scratch-number">
+                            PHIẾU ${String(i + 1).padStart(2, "0")}
+                        </span>
+
+                        <span class="scratch-icon">🎫</span>
+
+                        <span class="scratch-label">
+                            CÀO MAY MẮN
+                        </span>
+                    </button>
+                `).join("")}
+            </div>
+        </div>
+    `;
+
+    choices.innerHTML = "";
+
+    if (button) {
+    button.hidden = true;
+    button.disabled = false;
+    button.textContent = "CHƠI LẠI";
+}
+}
+
 
 // =====================================================
 // 12A. HỘP QUÀ BÍ MẬT - 24 HỘP
 // =====================================================
+
 
 function installMysteryBoxStyles() {
     if (document.getElementById("mystery-box-style")) return;
@@ -1018,7 +1074,6 @@ async function openSelectedMysteryBox() {
 // =====================================================
 // 13. SELECT GAME CHOICE
 // =====================================================
-
 function selectChoice(button) {
     if (drawing) return;
 
@@ -1029,6 +1084,11 @@ function selectChoice(button) {
     button.classList.add("selected");
 
     selectedChoice = button.dataset.choice;
+
+    if (selectedGame === "scratch") {
+        playScratchCard();
+        return;
+    }
 
     document.getElementById("gameStatus").textContent =
         "Bạn đã chọn vị trí " + selectedChoice +
@@ -1054,6 +1114,16 @@ function backToGames() {
 
 async function playSelectedGame() {
     if (!currentUser || !selectedGame || drawing) return;
+
+    // Xử lý riêng trò thẻ cào
+    if (selectedGame === "scratch") {
+        renderScratchCards();
+
+        document.getElementById("gameStatus").textContent =
+            "Hãy chọn một trong 24 phiếu cào!";
+
+        return;
+    }
 
     // Hộp quà sử dụng hàm mở hộp riêng
     if (selectedGame === "box") {
@@ -2007,4 +2077,239 @@ if (passwordInput && togglePassword) {
             togglePassword.setAttribute("aria-label", "Ẩn mật khẩu");
         }
     });
+}
+function createScratchEffect(result, onComplete) {
+    const visual = document.getElementById("gameVisual");
+
+    visual.innerHTML = `
+        <div class="scratch-reveal">
+            <h2>🎫 Phiếu cào số ${Number(selectedChoice)}</h2>
+
+            <div class="scratch-surface">
+                <div class="scratch-prize">
+                    <div>🧧</div>
+                    <strong>
+                        ${escapeHTML(result.prize_name)}
+                    </strong>
+                </div>
+
+                <canvas
+                    id="scratchCanvas"
+                    class="scratch-canvas"
+                    width="600"
+                    height="260">
+                </canvas>
+            </div>
+
+            <p class="scratch-instruction"
+               id="scratchProgress">
+                Dùng chuột hoặc ngón tay để cào!
+            </p>
+        </div>
+    `;
+
+    const canvas = document.getElementById("scratchCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let scratching = false;
+    let completed = false;
+    let lastPoint = null;
+
+    const gradient = ctx.createLinearGradient(
+        0, 0, canvas.width, canvas.height
+    );
+
+    gradient.addColorStop(0, "#eeeeee");
+    gradient.addColorStop(0.5, "#999999");
+    gradient.addColorStop(1, "#dddddd");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#555555";
+    ctx.font = "bold 32px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        "CÀO TẠI ĐÂY",
+        canvas.width / 2,
+        canvas.height / 2
+    );
+
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.lineWidth = 48;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    function scratch(event) {
+        if (!scratching || completed) return;
+
+        const rect = canvas.getBoundingClientRect();
+
+        const x =
+            (event.clientX - rect.left) *
+            canvas.width / rect.width;
+
+        const y =
+            (event.clientY - rect.top) *
+            canvas.height / rect.height;
+
+        ctx.beginPath();
+
+        if (lastPoint) {
+            ctx.moveTo(lastPoint.x, lastPoint.y);
+        } else {
+            ctx.moveTo(x, y);
+        }
+
+        ctx.lineTo(x + 0.01, y);
+        ctx.stroke();
+
+        lastPoint = { x, y };
+
+        checkScratchProgress();
+    }
+
+    function checkScratchProgress() {
+        const pixels = ctx.getImageData(
+            0, 0, canvas.width, canvas.height
+        ).data;
+
+        let cleared = 0;
+
+        for (let i = 3; i < pixels.length; i += 4) {
+            if (pixels[i] === 0) cleared++;
+        }
+
+        const percent = Math.floor(
+            cleared / (canvas.width * canvas.height) * 100
+        );
+
+        document.getElementById(
+            "scratchProgress"
+        ).textContent = `Đã cào: ${percent}%`;
+
+        if (percent >= 65 && !completed) {
+            completed = true;
+            scratching = false;
+
+            canvas.style.transition = "opacity 0.6s";
+            canvas.style.opacity = "0";
+            canvas.style.pointerEvents = "none";
+
+            document.getElementById(
+                "scratchProgress"
+            ).textContent = "🎉 Đã mở phần thưởng!";
+
+            setTimeout(() => {
+                canvas.remove();
+
+                if (typeof onComplete === "function") {
+                    onComplete();
+                }
+            }, 700);
+        }
+    }
+
+    canvas.addEventListener("pointerdown", event => {
+        scratching = true;
+        lastPoint = null;
+
+        canvas.setPointerCapture(event.pointerId);
+
+        scratch(event);
+    });
+
+    canvas.addEventListener("pointermove", scratch);
+
+    canvas.addEventListener("pointerup", () => {
+        scratching = false;
+        lastPoint = null;
+    });
+
+    canvas.addEventListener("pointercancel", () => {
+        scratching = false;
+        lastPoint = null;
+    });
+}
+// =====================================================
+// XỬ LÝ PHẦN THƯỞNG THẺ CÀO MAY MẮN
+// =====================================================
+
+async function playScratchCard() {
+    if (!currentUser || drawing) return;
+    if (selectedGame !== "scratch") return;
+
+    if (!selectedChoice) {
+        notify("Hãy chọn một phiếu cào!");
+        return;
+    }
+
+    drawing = true;
+
+    const button = document.getElementById("playGameBtn");
+    const status = document.getElementById("gameStatus");
+
+    if (button) {
+        button.disabled = true;
+        button.hidden = true;
+    }
+
+    if (status) {
+        status.textContent = "Đang chuẩn bị phiếu cào...";
+    }
+
+    document.querySelectorAll(".scratch-ticket").forEach(ticket => {
+        ticket.disabled = true;
+    });
+
+    try {
+        const { data, error } = await db.rpc("draw_game", {
+            p_game_type: "scratch"
+        });
+
+        if (error) throw error;
+
+        const result = Array.isArray(data) ? data[0] : data;
+
+        if (!result || !result.prize_code) {
+            throw new Error("Không nhận được phần thưởng.");
+        }
+
+        if (status) {
+            status.textContent =
+                "Dùng chuột hoặc ngón tay để cào phiếu!";
+        }
+
+        createScratchEffect(result, () => {
+            drawing = false;
+            selectedChoice = null;
+
+            if (button) {
+                button.hidden = false;
+                button.disabled = false;
+                button.textContent = "CHƠI LẠI";
+            }
+
+            showResult(result);
+        });
+
+    } catch (error) {
+        console.error("Lỗi thẻ cào:", error);
+
+        drawing = false;
+
+        renderScratchCards();
+
+        if (button) {
+            button.hidden = false;
+            button.disabled = false;
+        }
+
+        if (status) {
+            status.textContent = "Không thể mở phiếu cào.";
+        }
+
+        notify(error.message);
+    }
 }

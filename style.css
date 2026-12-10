@@ -1203,3 +1203,184 @@ footer small {
         font-size: 28px;
     }
 }
+
+
+/* =========================================
+   THẺ CÀO MAY MẮN - TẾT 2027
+========================================= */
+
+.scratch-panel {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 0;
+    text-align: center;
+}
+
+.scratch-panel h2 {
+    color: #ffe29a;
+    margin-bottom: 12px;
+}
+
+.scratch-panel p {
+    color: #ffd6a0;
+    margin-bottom: 25px;
+}
+
+.scratch-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+    width: 100%;
+}
+
+.scratch-ticket {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    height: 135px;
+    padding: 10px;
+    border: 2px solid #d4af37;
+    border-radius: 14px;
+    background: linear-gradient(
+        145deg,
+        #d71938,
+        #78000e
+    );
+    color: #ffe7a0;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.scratch-ticket:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 20px #ffcc4466;
+}
+
+.scratch-ticket.selected {
+    border-color: #fff1a6;
+    box-shadow: 0 0 22px #ffcc44;
+    transform: translateY(-5px);
+}
+
+.scratch-number {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.scratch-icon {
+    font-size: 38px;
+    margin: 10px 0;
+}
+
+.scratch-label {
+    font-size: 10px;
+    font-weight: bold;
+}
+
+/* Khu vực cào phần thưởng */
+
+.scratch-reveal {
+    width: min(100%, 460px);
+    margin: 25px auto;
+    padding: 20px;
+    border: 2px solid #d4af37;
+    border-radius: 20px;
+    background: linear-gradient(
+        145deg,
+        #a80720,
+        #500008
+    );
+    animation: scratchAppear 0.35s ease;
+}
+
+.scratch-surface {
+    position: relative;
+    width: 100%;
+    height: 180px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff0bf;
+}
+
+.scratch-prize {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #a00018;
+    font-size: 26px;
+    font-weight: bold;
+    padding: 15px;
+    text-align: center;
+}
+
+.scratch-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+}
+
+.scratch-instruction {
+    margin-top: 15px;
+    color: #ffe29a;
+    font-size: 14px;
+}
+
+@keyframes scratchAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Máy tính bảng */
+
+@media (max-width: 768px) {
+    .scratch-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .scratch-ticket {
+        height: 115px;
+    }
+}
+
+/* Điện thoại */
+
+@media (max-width: 480px) {
+    .scratch-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .scratch-ticket {
+        height: 105px;
+        padding: 5px;
+    }
+
+    .scratch-icon {
+        font-size: 30px;
+    }
+
+    .scratch-number,
+    .scratch-label {
+        font-size: 10px;
+    }
+}
