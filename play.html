@@ -1,0 +1,845 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta name="theme-color" content="#850b20">
+
+    <meta name="referrer" content="no-referrer">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Tết 2027 - Lễ Hội May Mắn</title>
+
+    <link rel="stylesheet" href="play.css">
+
+</head>
+
+<body>
+
+    <!-- =========================================
+         TRANG TRÍ TẾT
+    ========================================== -->
+
+    <div class="tet-decoration" aria-hidden="true">
+
+        <span class="lantern lantern-left">🏮</span>
+
+        <span class="lantern lantern-right">🏮</span>
+
+        <span class="flower flower-one">🌸</span>
+
+        <span class="flower flower-two">🌼</span>
+
+        <span class="flower flower-three">🌸</span>
+
+        <span class="flower flower-four">🌼</span>
+
+    </div>
+
+    <!-- =========================================
+         TIÊU ĐỀ WEBSITE
+    ========================================== -->
+
+    <header class="play-header">
+
+        <div class="tet-logo">🧧</div>
+
+        <p class="header-subtitle">
+            XUÂN ĐINH MÙI
+        </p>
+
+        <h1>TẾT 2027</h1>
+
+        <h2>LỄ HỘI MAY MẮN</h2>
+
+        <p class="header-wish">
+            An khang thịnh vượng - Vạn sự như ý
+        </p>
+
+    </header>
+
+    <main class="play-container">
+
+        <!-- =====================================
+             MÀN HÌNH ĐANG TẢI
+        ====================================== -->
+
+        <section
+            id="loadingScreen"
+            class="play-screen"
+        >
+
+            <div class="play-card loading-card">
+
+                <div class="loading-spinner"></div>
+
+                <h2>ĐANG KẾT NỐI</h2>
+
+                <p>
+                    Vui lòng chờ trong giây lát...
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             MÃ QR KHÔNG HỢP LỆ
+        ====================================== -->
+
+        <section
+            id="invalidScreen"
+            class="play-screen"
+            hidden
+        >
+
+            <div class="play-card invalid-card">
+
+                <div class="large-icon">⚠️</div>
+
+                <h2>KHÔNG THỂ THAM GIA</h2>
+
+                <p id="invalidMessage">
+
+                    Mã QR không hợp lệ hoặc đã bị khóa.
+
+                </p>
+
+                <button
+                    type="button"
+                    class="gold-btn"
+                    onclick="location.reload()"
+                >
+
+                    🔄 THỬ LẠI
+
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             NHẬP HỌ VÀ TÊN
+        ====================================== -->
+
+        <section
+            id="registerScreen"
+            class="play-screen"
+            hidden
+        >
+
+            <div class="play-card register-card">
+
+                <div class="large-icon">🎊</div>
+
+                <h2>CHÀO MỪNG BẠN!</h2>
+
+                <p class="welcome-description">
+
+                    Hãy thử vận may và nhận những
+                    phần quà lì xì đầu năm.
+
+                </p>
+
+                <form id="playerRegisterForm">
+
+                    <div class="form-group">
+
+                        <label for="playerName">
+
+                            👤 Họ và tên của bạn
+
+                        </label>
+
+                        <input
+                            type="text"
+                            id="playerName"
+                            name="playerName"
+                            placeholder="Nhập họ và tên..."
+                            minlength="2"
+                            maxlength="100"
+                            autocomplete="name"
+                            required
+                        >
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="registerBtn"
+                        class="gold-btn full-width"
+                    >
+
+                        🧧 BẮT ĐẦU THỬ VẬN MAY
+
+                    </button>
+
+                    <p
+                        id="registerMessage"
+                        class="form-message"
+                        role="status"
+                    ></p>
+
+                </form>
+
+                <div class="play-rules">
+
+                    <h3>📜 QUY ĐỊNH THAM GIA</h3>
+
+                    <p>
+                        ✓ Không cần đăng ký tài khoản.
+                    </p>
+
+                    <p>
+                        ✓ Nhập họ tên để tham gia.
+                    </p>
+
+                    <p>
+                        ✓ Chọn một trong 8 trò chơi.
+                    </p>
+
+                    <p>
+                        ✓ Chỉ có một lượt nhận thưởng.
+                    </p>
+
+                    <p>
+                        ✓ Nhận thưởng xong sẽ khóa
+                        tất cả trò chơi.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             DANH SÁCH 8 TRÒ CHƠI
+        ====================================== -->
+
+        <section
+            id="gamesScreen"
+            class="play-screen"
+            hidden
+        >
+
+            <div class="player-information">
+
+                <div class="player-avatar">👤</div>
+
+                <div class="player-details">
+
+                    <p>Xin chào</p>
+
+                    <h2 id="welcomePlayerName">
+                        Người chơi
+                    </h2>
+
+                </div>
+
+                <div class="remaining-box">
+
+                    <span>Lượt còn lại</span>
+
+                    <strong id="remainingPlays">
+                        1/1
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="section-heading">
+
+                <h2>🎮 CHỌN TRÒ CHƠI</h2>
+
+                <p>
+                    Hãy lựa chọn trò chơi bạn yêu thích!
+                </p>
+
+            </div>
+
+            <div class="guest-games-grid">
+
+                <!-- 1. VÒNG QUAY -->
+
+                <article class="guest-game-card">
+
+                    <div class="game-icon">🎡</div>
+
+                    <h3>Vòng quay may mắn</h3>
+
+                    <p>
+                        Quay vòng quay để đón tài lộc.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="game-play-btn"
+                        data-game="wheel"
+                    >
+                        CHƠI NGAY
+                    </button>
+
+                </article>
+
+                <!-- 2. HỘP QUÀ -->
+
+                <article class="guest-game-card">
+
+                    <div class="game-icon">🎁</div>
+
+                    <h3>Hộp quà bí mật</h3>
+
+                    <p>
+                        Khám phá phần quà bất ngờ.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="game-play-btn"
+                        data-game="box"
+                    >
+                        CHƠI NGAY
+                    </button>
+
+                </article>
+
+                <!-- 3. THẺ CÀO -->
+
+                <article class="guest-game-card">
+
+                    <div class="game-icon">🎫</div>
+
+                    <h3>Thẻ cào may mắn</h3>
+
+                    <p>
+                        Chọn một trong 24 phiếu cào.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="game-play-btn"
+                        data-game="scratch"
+                    >
+                        CHƠI NGAY
+                    </button>
+
+                </article>
+
+                <!-- 4. XÚC XẮC -->
+
+                <article class="guest-game-card">
+
+                    <div class="game-icon">🎲</div>
+
+                    <h3>Xúc xắc tài lộc</h3>
+
+                    <p>
+                        Gieo xúc xắc đón vận may.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="game-play-btn"
+                        data-game="dice"
+                    >
+                        CHƠI NGAY
+                    </button>
+
+                </article>
+
+                <!-- 5. BAO LÌ XÌ -->
+
+                <article class="guest-game-card">
+
+                    <div class="game-icon">🧧</div>
+
+                    <h3>Chọn bao lì xì</h3>
+
+                    <p>
+                        Mở bao lì xì đầu năm.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="game-play-btn"
+                        data-game="envelope"
+                    >
+                        CHƠI NGAY
+                    </button>
+
+                </article>
+
+                <!-- 6. CON SỐ -->
+
+                <article class="guest-game-card">
+
+                    <div class="game-icon">🔢</div>
+
+                    <h3>Con số may mắn</h3>
+
+                    <p>
+                        Chọn con số mang lại tài lộc.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="game-play-btn"
+                        data-game="number"
+                    >
+                        CHƠI NGAY
+                    </button>
+
+                </article>
+
+                <!-- 7. MÁY QUAY -->
+
+                <article class="guest-game-card">
+
+                    <div class="game-icon">🎰</div>
+
+                    <h3>Máy quay tài lộc</h3>
+
+                    <p>
+                        Thử vận may với máy quay.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="game-play-btn"
+                        data-game="slot"
+                    >
+                        CHƠI NGAY
+                    </button>
+
+                </article>
+
+                <!-- 8. CÂY TÀI LỘC -->
+
+                <article class="guest-game-card">
+
+                    <div class="game-icon">🌳</div>
+
+                    <h3>Cây tài lộc</h3>
+
+                    <p>
+                        Hái lộc đầu xuân năm mới.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="game-play-btn"
+                        data-game="tree"
+                    >
+                        CHƠI NGAY
+                    </button>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             KHU VỰC CHƠI GAME
+        ====================================== -->
+
+        <section
+            id="gameScreen"
+            class="play-screen"
+            hidden
+        >
+
+            <div class="play-card game-stage">
+
+                <button
+                    type="button"
+                    id="backToGamesBtn"
+                    class="back-btn"
+                >
+
+                    ← Quay lại danh sách
+
+                </button>
+
+                <div class="game-stage-heading">
+
+                    <div id="activeGameIcon">
+                        🎡
+                    </div>
+
+                    <h2 id="activeGameTitle">
+                        Trò chơi may mắn
+                    </h2>
+
+                    <p id="activeGameDescription">
+                        Hãy thử vận may của bạn!
+                    </p>
+
+                </div>
+
+                <!-- Hiển thị vòng quay, thẻ cào... -->
+
+                <div id="guestGameVisual"></div>
+
+                <!-- Các lựa chọn trong trò chơi -->
+
+                <div id="guestGameChoices"></div>
+
+                <!-- Trạng thái trò chơi -->
+
+                <p
+                    id="guestGameStatus"
+                    class="game-status"
+                    role="status"
+                    aria-live="polite"
+                >
+
+                    Hãy sẵn sàng nhận tài lộc!
+
+                </p>
+
+                <button
+                    type="button"
+                    id="guestPlayBtn"
+                    class="gold-btn full-width"
+                >
+
+                    🧧 THỬ VẬN MAY
+
+                </button>
+
+                <div class="one-play-warning">
+
+                    ⚠️ Sau khi nhận thưởng, bạn sẽ
+                    không thể tham gia trò chơi khác.
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             KẾT QUẢ NHẬN THƯỞNG
+        ====================================== -->
+
+        <section
+            id="resultScreen"
+            class="play-screen"
+            hidden
+        >
+
+            <div class="play-card result-card">
+
+                <div class="result-celebration">
+                    🎉
+                </div>
+
+                <h2>CHÚC MỪNG!</h2>
+
+                <h3 id="resultPlayerName">
+                    Người chơi
+                </h3>
+
+                <p>Bạn đã nhận được phần thưởng</p>
+
+                <div class="result-gift">🧧</div>
+
+                <div
+                    id="guestResultPrize"
+                    class="result-prize"
+                >
+                    Lì xì may mắn
+                </div>
+
+                <div
+                    id="guestResultAmount"
+                    class="result-amount"
+                >
+                    0đ
+                </div>
+
+                <div class="result-information">
+
+                    <div>
+
+                        <span>Trò chơi</span>
+
+                        <strong id="resultGameName">
+                            —
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Thời gian</span>
+
+                        <strong id="resultPlayedTime">
+                            —
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Lượt còn lại</span>
+
+                        <strong>0/1</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="locked-notice">
+
+                    <span class="lock-icon">🔒</span>
+
+                    <h3>BẠN ĐÃ HOÀN THÀNH LƯỢT CHƠI</h3>
+
+                    <p>
+
+                        Tất cả trò chơi đã được khóa.
+                        Bạn không thể nhận thêm phần thưởng.
+
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="viewLockedGamesBtn"
+                    class="gold-btn full-width"
+                >
+
+                    XEM DANH SÁCH TRÒ CHƠI
+
+                </button>
+
+                <div class="new-year-wish">
+
+                    🌸 Chúc bạn năm mới an khang,
+                    thịnh vượng và vạn sự như ý! 🌸
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =====================================
+             ĐÃ SỬ DỤNG LƯỢT CHƠI
+        ====================================== -->
+
+        <section
+            id="lockedScreen"
+            class="play-screen"
+            hidden
+        >
+
+            <div class="play-card locked-card">
+
+                <div class="large-icon">🔒</div>
+
+                <h2>BẠN ĐÃ HẾT LƯỢT CHƠI</h2>
+
+                <p id="lockedMessage">
+
+                    Bạn đã nhận được phần thưởng.
+                    Mỗi khách chỉ được chơi một lần.
+
+                </p>
+
+                <div class="remaining-locked">
+
+                    Lượt còn lại
+
+                    <strong>0/1</strong>
+
+                </div>
+
+                <div class="locked-games-grid">
+
+                    <div class="locked-game">
+                        🎡 Vòng quay 🔒
+                    </div>
+
+                    <div class="locked-game">
+                        🎁 Hộp quà 🔒
+                    </div>
+
+                    <div class="locked-game">
+                        🎫 Thẻ cào 🔒
+                    </div>
+
+                    <div class="locked-game">
+                        🎲 Xúc xắc 🔒
+                    </div>
+
+                    <div class="locked-game">
+                        🧧 Bao lì xì 🔒
+                    </div>
+
+                    <div class="locked-game">
+                        🔢 Con số 🔒
+                    </div>
+
+                    <div class="locked-game">
+                        🎰 Máy quay 🔒
+                    </div>
+
+                    <div class="locked-game">
+                        🌳 Cây tài lộc 🔒
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="viewResultBtn"
+                    class="gold-btn full-width"
+                    hidden
+                >
+
+                    🎁 XEM LẠI PHẦN THƯỞNG
+
+                </button>
+
+                <p class="new-year-wish">
+
+                    Cảm ơn bạn đã tham gia!
+
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- =========================================
+         HỘP THOẠI XÁC NHẬN CHƠI
+    ========================================== -->
+
+    <div
+        id="confirmPlayModal"
+        class="modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirmPlayTitle"
+        hidden
+    >
+
+        <div class="modal-card">
+
+            <div class="large-icon">⚠️</div>
+
+            <h2 id="confirmPlayTitle">
+                XÁC NHẬN THAM GIA
+            </h2>
+
+            <p>
+
+                Bạn đang chọn trò chơi:
+
+            </p>
+
+            <h3 id="confirmGameName">
+                —
+            </h3>
+
+            <p>
+
+                Sau khi nhận thưởng, lượt chơi
+                duy nhất của bạn sẽ được sử dụng.
+
+            </p>
+
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    id="cancelPlayBtn"
+                    class="secondary-btn"
+                >
+
+                    HỦY BỎ
+
+                </button>
+
+                <button
+                    type="button"
+                    id="confirmPlayBtn"
+                    class="gold-btn"
+                >
+
+                    XÁC NHẬN
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =========================================
+         THÔNG BÁO
+    ========================================== -->
+
+    <div
+        id="guestToast"
+        class="guest-toast"
+        role="status"
+        aria-live="polite"
+        hidden
+    ></div>
+
+    <!-- HIỆU ỨNG PHÁO GIẤY -->
+
+    <canvas
+        id="confettiCanvas"
+        aria-hidden="true"
+    ></canvas>
+
+    <!-- =========================================
+         FOOTER
+    ========================================== -->
+
+    <footer class="play-footer">
+
+        <p>🧧 TẾT 2027 - LỄ HỘI MAY MẮN</p>
+
+        <p>
+            Chúc mừng năm mới - Xuân Đinh Mùi
+        </p>
+
+        <p>© 2027 - Happy New Year</p>
+
+    </footer>
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="config.js"></script>
+
+    <script src="play.js"></script>
+
+</body>
+
+</html>

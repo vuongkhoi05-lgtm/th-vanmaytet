@@ -34,6 +34,9 @@
         <button type="button" onclick="showPage('rewards')">Phần thưởng</button>
         <button type="button" onclick="showPage('history')">Lịch sử</button>
         <button type="button" onclick="showPage('settings')">Tỷ lệ giải</button>
+        <button type="button" onclick="showPage('qr')">
+    📱 QR mời chơi
+</button>
         <button type="button" id="adminNav" onclick="showPage('admin')" hidden>Admin</button>
     </nav>
 
@@ -522,6 +525,241 @@
         </div>
 
     </section>
+    
+
+<!-- ================= QR MỜI CHƠI ================= -->
+
+<section id="qrPage" class="page">
+
+    <div class="page-heading">
+        <p>TẾT 2027</p>
+        <h1>🧧 QR MỜI CHƠI</h1>
+        <p>Chia sẻ may mắn đến bạn bè và người thân.</p>
+    </div>
+
+    <div class="qr-dashboard">
+
+        <!-- MÃ QR CÁ NHÂN -->
+
+        <div class="dashboard-card qr-main-card">
+
+            <h2>📱 MÃ QR CỦA BẠN</h2>
+
+            <p>
+                Quét mã QR để tham gia thử vận may.
+            </p>
+
+            <div class="qr-image-wrapper">
+                <div id="personalQRCode"></div>
+            </div>
+
+            <p id="qrStatus">
+                Đang tải mã QR...
+            </p>
+
+            <div class="qr-link-group">
+
+                <label for="qrInviteLink">
+                    Đường dẫn mời chơi
+                </label>
+
+                <input
+                    type="text"
+                    id="qrInviteLink"
+                    placeholder="Đang tạo đường dẫn..."
+                    readonly
+                >
+
+            </div>
+
+            <div class="qr-actions">
+
+                <button
+                    type="button"
+                    class="gold-button"
+                    onclick="downloadQRCode()">
+
+                    ⬇️ TẢI MÃ QR
+
+                </button>
+
+                <button
+                    type="button"
+                    class="gold-button"
+                    onclick="copyQRLink()">
+
+                    📋 SAO CHÉP LINK
+
+                </button>
+
+                <button
+                    type="button"
+                    class="gold-button"
+                    onclick="openQRPlayPage()">
+
+                    🔗 MỞ TRANG CHƠI
+
+                </button>
+
+            </div>
+
+            <div class="qr-rules">
+
+                <h3>📜 Quy định tham gia</h3>
+
+                <p>✓ Không cần đăng ký tài khoản.</p>
+
+                <p>✓ Người chơi phải nhập họ và tên.</p>
+
+                <p>✓ Được chọn một trong 8 trò chơi.</p>
+
+                <p>✓ Mỗi khách chỉ có một lượt nhận thưởng.</p>
+
+                <p>✓ Nhận thưởng xong sẽ khóa tất cả trò chơi.</p>
+
+            </div>
+
+        </div>
+
+        <!-- THỐNG KÊ KHÁCH MỜI -->
+
+        <div class="qr-statistics">
+
+            <div class="qr-stat-card">
+
+                <span class="qr-stat-icon">👥</span>
+
+                <h2 id="qrTotalPlayers">0</h2>
+
+                <p>Tổng khách mời</p>
+
+            </div>
+
+            <div class="qr-stat-card">
+
+                <span class="qr-stat-icon">🎁</span>
+
+                <h2 id="qrPlayedPlayers">0</h2>
+
+                <p>Đã nhận thưởng</p>
+
+            </div>
+
+            <div class="qr-stat-card">
+
+                <span class="qr-stat-icon">⏳</span>
+
+                <h2 id="qrPendingPlayers">0</h2>
+
+                <p>Chưa chơi</p>
+
+            </div>
+
+            <div class="qr-stat-card">
+
+                <span class="qr-stat-icon">💰</span>
+
+                <h2 id="qrTotalAmount">0đ</h2>
+
+                <p>Tổng tiền thưởng</p>
+
+            </div>
+
+        </div>
+
+        <!-- DANH SÁCH NGƯỜI CHƠI -->
+
+        <div class="dashboard-card qr-history-card">
+
+            <div class="qr-history-header">
+
+                <h2>📋 DANH SÁCH NGƯỜI CHƠI</h2>
+
+                <button
+                    type="button"
+                    class="gold-button"
+                    onclick="loadQRPlayers()">
+
+                    🔄 LÀM MỚI
+
+                </button>
+
+            </div>
+
+            <!-- TÌM KIẾM -->
+
+            <div class="qr-filter">
+
+                <input
+                    type="search"
+                    id="qrSearchInput"
+                    placeholder="🔍 Tìm tên người chơi..."
+                    oninput="filterQRPlayers()"
+                >
+
+                <select
+                    id="qrFilterStatus"
+                    onchange="filterQRPlayers()">
+
+                    <option value="all">
+                        Tất cả người chơi
+                    </option>
+
+                    <option value="played">
+                        Đã nhận thưởng
+                    </option>
+
+                    <option value="pending">
+                        Chưa chơi
+                    </option>
+
+                </select>
+
+            </div>
+
+            <!-- BẢNG LỊCH SỬ -->
+
+            <div class="qr-table-wrapper">
+
+                <table class="qr-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>STT</th>
+                            <th>Họ và tên</th>
+                            <th>Trò chơi</th>
+                            <th>Phần thưởng</th>
+                            <th>Số tiền</th>
+                            <th>Thời gian</th>
+                            <th>Trạng thái</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="qrPlayersBody">
+
+                        <tr>
+
+                            <td colspan="7">
+                                Chưa có người tham gia.
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ================= END QR ================= -->
 
 </main>
 
@@ -580,6 +818,9 @@
 <!-- ================= JAVASCRIPT ================= -->
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Thư viện tạo mã QR -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script src="config.js"></script>
 

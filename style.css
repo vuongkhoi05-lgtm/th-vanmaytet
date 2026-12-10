@@ -1384,3 +1384,594 @@ footer small {
         font-size: 10px;
     }
 }
+
+/* =====================================================
+   TẾT 2027 - GIAO DIỆN QUẢN LÝ QR MỜI CHƠI
+===================================================== */
+
+#qrPage {
+    --qr-gold: #ffd700;
+    --qr-light-gold: #ffe7a3;
+    --qr-red: #a50923;
+    --qr-dark-red: #650713;
+    --qr-border: rgba(255, 215, 0, 0.35);
+}
+
+/* ================= DASHBOARD ================= */
+
+.qr-dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 25px;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px 0;
+    animation: qrFadeIn 0.5s ease;
+}
+
+/* ================= KHUNG MÃ QR ================= */
+
+.qr-main-card {
+    position: relative;
+    overflow: hidden;
+    padding: 35px;
+    border: 1px solid var(--qr-border);
+    border-radius: 24px;
+    background: linear-gradient(
+        145deg,
+        #a50923,
+        #650713
+    );
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+    text-align: center;
+}
+
+.qr-main-card h2 {
+    color: var(--qr-gold);
+    font-size: 26px;
+    font-weight: 800;
+    margin: 0 0 15px;
+}
+
+.qr-main-card > p {
+    color: var(--qr-light-gold);
+    line-height: 1.7;
+}
+
+/* ================= HÌNH ẢNH QR ================= */
+
+.qr-image-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    margin: 30px auto;
+    padding: 24px;
+    border-radius: 20px;
+    background: #ffffff;
+    border: 3px solid #ffd700;
+    box-shadow:
+        0 0 25px rgba(255, 215, 0, 0.25),
+        0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+#personalQRCode {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 256px;
+    max-width: 100%;
+    min-height: 200px;
+}
+
+#personalQRCode img,
+#personalQRCode canvas {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+#qrStatus {
+    color: #ffe7a3;
+    font-size: 15px;
+    margin: 15px 0 25px;
+}
+
+/* ================= ĐƯỜNG DẪN QR ================= */
+
+.qr-link-group {
+    max-width: 750px;
+    margin: 25px auto;
+    text-align: left;
+}
+
+.qr-link-group label {
+    display: block;
+    margin-bottom: 10px;
+    color: #ffd700;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+#qrInviteLink {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px 18px;
+    border: 1px solid var(--qr-border);
+    border-radius: 12px;
+    outline: none;
+    background: rgba(0, 0, 0, 0.25);
+    color: #ffffff;
+    font-size: 14px;
+    transition: border-color 0.2s ease;
+}
+
+#qrInviteLink:focus {
+    border-color: #ffd700;
+}
+
+/* ================= CÁC NÚT QR ================= */
+
+.qr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.qr-actions button,
+.qr-history-header button {
+    padding: 14px 22px;
+    min-height: 48px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(
+        135deg,
+        #ffe88a,
+        #ffd700,
+        #dca42d
+    );
+    color: #650713;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.18);
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.qr-actions button:hover,
+.qr-history-header button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(255, 215, 0, 0.2);
+}
+
+.qr-actions button:active,
+.qr-history-header button:active {
+    transform: scale(0.97);
+}
+
+.qr-actions button:disabled,
+.qr-history-header button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ================= QUY ĐỊNH ================= */
+
+.qr-rules {
+    max-width: 750px;
+    margin: 30px auto 0;
+    padding: 22px;
+    border: 1px solid var(--qr-border);
+    border-radius: 16px;
+    background: rgba(0, 0, 0, 0.15);
+    text-align: left;
+}
+
+.qr-rules h3 {
+    color: #ffd700;
+    font-size: 19px;
+    margin: 0 0 15px;
+}
+
+.qr-rules p {
+    color: #ffe7a3;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 8px 0;
+}
+
+/* ================= THỐNG KÊ ================= */
+
+.qr-statistics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.qr-stat-card {
+    padding: 25px 15px;
+    border: 1px solid var(--qr-border);
+    border-radius: 20px;
+    background: linear-gradient(
+        145deg,
+        #a50923,
+        #750a1a
+    );
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.qr-stat-card:hover {
+    transform: translateY(-4px);
+    border-color: #ffd700;
+}
+
+.qr-stat-icon {
+    display: block;
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.qr-stat-card h2 {
+    color: #ffd700;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+    margin: 8px 0;
+}
+
+.qr-stat-card p {
+    color: #ffe7a3;
+    font-size: 14px;
+    margin: 8px 0 0;
+}
+
+/* ================= LỊCH SỬ KHÁCH MỜI ================= */
+
+.qr-history-card {
+    min-width: 0;
+    padding: 25px;
+    border: 1px solid var(--qr-border);
+    border-radius: 24px;
+    background: linear-gradient(
+        145deg,
+        #850b20,
+        #650713
+    );
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.qr-history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.qr-history-header h2 {
+    color: #ffd700;
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0;
+}
+
+/* ================= TÌM KIẾM VÀ BỘ LỌC ================= */
+
+.qr-filter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 230px;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.qr-filter input,
+.qr-filter select {
+    width: 100%;
+    min-height: 48px;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    border: 1px solid var(--qr-border);
+    border-radius: 12px;
+    background: #650713;
+    color: #ffffff;
+    font-size: 14px;
+    outline: none;
+}
+
+.qr-filter input::placeholder {
+    color: #d9b9b9;
+}
+
+.qr-filter input:focus,
+.qr-filter select:focus {
+    border-color: #ffd700;
+    box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+}
+
+.qr-filter select option {
+    background: #650713;
+    color: #ffffff;
+}
+
+/* ================= BẢNG NGƯỜI CHƠI ================= */
+
+.qr-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--qr-border);
+    border-radius: 14px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.qr-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.qr-table thead {
+    background: #b68a2d;
+}
+
+.qr-table th {
+    padding: 17px 15px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.qr-table td {
+    padding: 17px 15px;
+    color: #ffe7d0;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.12);
+    vertical-align: middle;
+}
+
+.qr-table tbody tr {
+    background: rgba(0, 0, 0, 0.08);
+    transition: background 0.2s ease;
+}
+
+.qr-table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.qr-table tbody tr:hover {
+    background: rgba(255, 215, 0, 0.08);
+}
+
+.qr-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.qr-player-name {
+    color: #ffffff !important;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.qr-player-amount {
+    color: #ffd700 !important;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* ================= TRẠNG THÁI ================= */
+
+.qr-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.qr-status.played {
+    color: #86efac;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.qr-status.pending {
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.qr-table .qr-empty,
+.qr-table td[colspan="7"] {
+    padding: 40px 15px;
+    text-align: center;
+    color: #e9cba7;
+}
+
+/* ================= THANH CUỘN ================= */
+
+.qr-table-wrapper::-webkit-scrollbar {
+    height: 8px;
+}
+
+.qr-table-wrapper::-webkit-scrollbar-track {
+    background: #650713;
+}
+
+.qr-table-wrapper::-webkit-scrollbar-thumb {
+    background: #b68a2d;
+    border-radius: 10px;
+}
+
+/* ================= HIỆU ỨNG ================= */
+
+@keyframes qrFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ================= MÁY TÍNH BẢNG ================= */
+
+@media (max-width: 1024px) {
+
+    .qr-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .qr-main-card {
+        padding: 25px;
+    }
+
+    .qr-history-card {
+        padding: 20px;
+    }
+
+}
+
+/* ================= ĐIỆN THOẠI ================= */
+
+@media (max-width: 600px) {
+
+    .qr-dashboard {
+        gap: 18px;
+        padding: 10px 0;
+    }
+
+    .qr-main-card {
+        padding: 20px 14px;
+        border-radius: 18px;
+    }
+
+    .qr-main-card h2 {
+        font-size: 21px;
+    }
+
+    .qr-image-wrapper {
+        padding: 16px;
+        margin: 22px auto;
+        border-radius: 16px;
+    }
+
+    #personalQRCode {
+        width: 220px;
+        min-height: 180px;
+    }
+
+    .qr-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .qr-actions button {
+        width: 100%;
+        font-size: 13px;
+    }
+
+    .qr-rules {
+        padding: 16px;
+    }
+
+    .qr-rules p {
+        font-size: 13px;
+    }
+
+    .qr-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .qr-stat-card {
+        padding: 18px 8px;
+        border-radius: 14px;
+    }
+
+    .qr-stat-icon {
+        font-size: 28px;
+    }
+
+    .qr-stat-card h2 {
+        font-size: 22px;
+    }
+
+    .qr-stat-card p {
+        font-size: 12px;
+    }
+
+    .qr-history-card {
+        padding: 15px;
+        border-radius: 18px;
+    }
+
+    .qr-history-header h2 {
+        font-size: 18px;
+    }
+
+    .qr-history-header button {
+        width: 100%;
+    }
+
+    .qr-filter {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .qr-filter input,
+    .qr-filter select {
+        font-size: 16px;
+    }
+
+    #qrInviteLink {
+        font-size: 16px;
+    }
+
+}
+
+/* ================= GIẢM CHUYỂN ĐỘNG ================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .qr-dashboard {
+        animation: none;
+    }
+
+    .qr-stat-card,
+    .qr-actions button,
+    .qr-history-header button {
+        transition: none;
+    }
+
+    .qr-stat-card:hover,
+    .qr-actions button:hover,
+    .qr-history-header button:hover {
+        transform: none;
+    }
+
+}
+
+/* =====================================================
+   KẾT THÚC GIAO DIỆN QR MỜI CHƠI
+===================================================== */

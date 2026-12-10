@@ -1,0 +1,1766 @@
+
+/* =====================================================
+   TẾT 2027 - LỄ HỘI MAY MẮN
+   GIAO DIỆN KHÁCH CHƠI QUA QR
+===================================================== */
+
+:root {
+    --red: #a50923;
+    --dark-red: #650713;
+    --deep-red: #38040d;
+    --gold: #ffd700;
+    --light-gold: #ffe7a3;
+    --white: #ffffff;
+    --border: rgba(255, 215, 0, 0.35);
+    --shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
+}
+
+/* ================= RESET ================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--light-gold);
+    background:
+        radial-gradient(
+            ellipse at top,
+            #bc1632 0%,
+            #850b20 35%,
+            #38040d 100%
+        );
+    background-attachment: fixed;
+    overflow-x: hidden;
+    line-height: 1.6;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #ffe7a3;
+    outline-offset: 4px;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed !important;
+    transform: none !important;
+}
+
+/* ================= TRANG TRÍ TẾT ================= */
+
+.tet-decoration {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.lantern {
+    position: absolute;
+    top: 15px;
+    font-size: 85px;
+    transform-origin: top center;
+    animation: lanternSwing 4s ease-in-out infinite;
+    filter: drop-shadow(
+        0 0 15px rgba(255, 215, 0, 0.3)
+    );
+}
+
+.lantern-left {
+    left: 5%;
+}
+
+.lantern-right {
+    right: 5%;
+    animation-delay: 1s;
+}
+
+.flower {
+    position: absolute;
+    font-size: 35px;
+    opacity: 0.35;
+    animation: flowerFloat 7s ease-in-out infinite;
+}
+
+.flower-one {
+    top: 30%;
+    left: 4%;
+}
+
+.flower-two {
+    top: 55%;
+    right: 5%;
+    animation-delay: 2s;
+}
+
+.flower-three {
+    bottom: 15%;
+    left: 8%;
+    animation-delay: 3s;
+}
+
+.flower-four {
+    top: 15%;
+    right: 20%;
+    animation-delay: 1s;
+}
+
+/* ================= HEADER ================= */
+
+.play-header {
+    position: relative;
+    z-index: 1;
+    padding: 45px 20px 30px;
+    text-align: center;
+}
+
+.tet-logo {
+    font-size: 75px;
+    line-height: 1.2;
+    margin-bottom: 10px;
+    animation: logoFloat 3s ease-in-out infinite;
+    filter: drop-shadow(
+        0 0 20px rgba(255, 215, 0, 0.3)
+    );
+}
+
+.header-subtitle {
+    font-size: 13px;
+    letter-spacing: 5px;
+    color: var(--light-gold);
+    font-weight: 700;
+}
+
+.play-header h1 {
+    color: var(--gold);
+    font-size: clamp(42px, 8vw, 80px);
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: 3px;
+    text-shadow:
+        0 3px 0 #ad7418,
+        0 0 25px rgba(255, 215, 0, 0.3);
+}
+
+.play-header h2 {
+    color: var(--light-gold);
+    font-size: clamp(19px, 4vw, 32px);
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-top: 8px;
+}
+
+.header-wish {
+    color: #ffe7d0;
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+/* ================= KHUNG CHÍNH ================= */
+
+.play-container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px 35px;
+}
+
+.play-screen {
+    width: 100%;
+    animation: screenAppear 0.45s ease both;
+}
+
+.play-card {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 35px;
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    background: linear-gradient(
+        145deg,
+        rgba(165, 9, 35, 0.98),
+        rgba(101, 7, 19, 0.98)
+    );
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+.play-card h2 {
+    color: var(--gold);
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.play-card p {
+    color: var(--light-gold);
+    line-height: 1.7;
+}
+
+.large-icon {
+    font-size: 65px;
+    line-height: 1.3;
+    margin-bottom: 15px;
+}
+
+/* ================= NÚT BẤM ================= */
+
+.gold-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 15px 25px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(
+        135deg,
+        #fff1a3,
+        #ffd700,
+        #dca42d
+    );
+    color: var(--dark-red);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.gold-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(255, 215, 0, 0.25);
+}
+
+.gold-btn:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.full-width {
+    width: 100%;
+}
+
+.secondary-btn,
+.back-btn {
+    padding: 12px 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.15);
+    color: var(--light-gold);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.secondary-btn:hover,
+.back-btn:hover {
+    background: rgba(255, 215, 0, 0.12);
+}
+
+/* ================= LOADING ================= */
+
+.loading-card {
+    padding: 55px 25px;
+}
+
+.loading-spinner {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 25px;
+    border: 5px solid rgba(255, 215, 0, 0.15);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spinnerRotate 0.8s linear infinite;
+}
+
+.invalid-card .gold-btn {
+    margin-top: 25px;
+}
+
+/* ================= ĐĂNG KÝ TÊN ================= */
+
+.register-card {
+    max-width: 550px;
+}
+
+.welcome-description {
+    margin-bottom: 25px;
+}
+
+.form-group {
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.form-group input {
+    width: 100%;
+    min-height: 55px;
+    padding: 15px 18px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--white);
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.form-group input::placeholder {
+    color: #d5b6b6;
+}
+
+.form-group input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+}
+
+.form-message {
+    color: #ffb6b6 !important;
+    font-size: 14px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.play-rules {
+    margin-top: 30px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: rgba(0, 0, 0, 0.15);
+    text-align: left;
+}
+
+.play-rules h3 {
+    color: var(--gold);
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.play-rules p {
+    font-size: 14px;
+    margin: 7px 0;
+}
+
+/* ================= THÔNG TIN NGƯỜI CHƠI ================= */
+
+.player-information {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 22px;
+    margin-bottom: 30px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: linear-gradient(
+        135deg,
+        #a50923,
+        #750a1a
+    );
+    box-shadow: var(--shadow);
+}
+
+.player-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: rgba(255, 215, 0, 0.1);
+    font-size: 30px;
+}
+
+.player-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.player-details p {
+    color: var(--light-gold);
+    font-size: 13px;
+}
+
+.player-details h2 {
+    color: var(--white);
+    font-size: 22px;
+    overflow-wrap: anywhere;
+}
+
+.remaining-box {
+    flex-shrink: 0;
+    text-align: center;
+    padding: 10px 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.remaining-box span {
+    display: block;
+    font-size: 12px;
+}
+
+.remaining-box strong {
+    color: var(--gold);
+    font-size: 28px;
+}
+
+/* ================= DANH SÁCH GAME ================= */
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    color: var(--gold);
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.section-heading p {
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.guest-games-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.guest-game-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 25px 16px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: linear-gradient(
+        145deg,
+        #a50923,
+        #650713
+    );
+    box-shadow: var(--shadow);
+    text-align: center;
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.guest-game-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold);
+}
+
+.game-icon {
+    font-size: 65px;
+    line-height: 1.3;
+    margin-bottom: 15px;
+}
+
+.guest-game-card h3 {
+    color: var(--light-gold);
+    font-size: 17px;
+    margin-bottom: 10px;
+}
+
+.guest-game-card p {
+    color: #e9c9b8;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.game-play-btn {
+    width: 100%;
+    min-height: 45px;
+    margin-top: auto;
+    padding: 12px 10px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(
+        135deg,
+        #ffe88a,
+        #ffd700,
+        #dca42d
+    );
+    color: var(--dark-red);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.game-play-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+/* ================= KHU VỰC CHƠI ================= */
+
+.game-stage {
+    max-width: 800px;
+}
+
+.back-btn {
+    display: block;
+    margin-bottom: 25px;
+    font-size: 13px;
+}
+
+.game-stage-heading {
+    margin-bottom: 25px;
+}
+
+#activeGameIcon {
+    font-size: 65px;
+    line-height: 1.3;
+    margin-bottom: 10px;
+}
+
+#activeGameTitle {
+    font-size: 27px;
+}
+
+#activeGameDescription {
+    font-size: 14px;
+}
+
+#guestGameVisual {
+    width: 100%;
+    min-width: 0;
+    margin: 20px auto;
+}
+
+#guestGameChoices {
+    width: 100%;
+}
+
+.game-status {
+    min-height: 30px;
+    margin: 20px 0;
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.one-play-warning {
+    margin-top: 20px;
+    padding: 12px;
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    border-radius: 10px;
+    background: rgba(255, 215, 0, 0.06);
+    color: var(--light-gold);
+    font-size: 12px;
+}
+
+/* ================= VÒNG QUAY ================= */
+
+.guest-wheel-wrapper {
+    position: relative;
+    width: 330px;
+    max-width: 100%;
+    margin: 30px auto;
+    padding: 8px;
+    border: 2px solid #ffe7a3;
+    border-radius: 50%;
+    background: #d5a331;
+    box-shadow:
+        0 0 25px rgba(255, 215, 0, 0.3),
+        0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.guest-wheel {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    border: 5px solid #ffd700;
+    border-radius: 50%;
+    overflow: hidden;
+    transform: rotate(0deg);
+    will-change: transform;
+}
+
+.guest-wheel-pointer {
+    position: absolute;
+    top: -27px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    color: #fff1a3;
+    font-size: 40px;
+    line-height: 1;
+    filter: drop-shadow(0 3px 2px #650713);
+}
+
+.wheel-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    font-size: 19px;
+    line-height: 1;
+}
+
+.guest-wheel-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 65px;
+    height: 65px;
+    transform: translate(-50%, -50%);
+    border: 4px solid #fff1a3;
+    border-radius: 50%;
+    background: linear-gradient(
+        145deg,
+        #ffd700,
+        #b8860b
+    );
+    color: var(--dark-red);
+    font-size: 19px;
+    font-weight: 900;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* ================= CÁC Ô LỰA CHỌN ================= */
+
+.guest-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.guest-choice {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 100px;
+    padding: 12px 5px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: linear-gradient(
+        145deg,
+        #c51b36,
+        #850b20
+    );
+    color: var(--light-gold);
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.guest-choice:hover:not(:disabled) {
+    transform: translateY(-4px);
+    border-color: var(--gold);
+}
+
+.guest-choice.selected {
+    border: 2px solid var(--gold);
+    background: linear-gradient(
+        145deg,
+        #df3c35,
+        #b68a2d
+    );
+    box-shadow: 0 0 18px rgba(255, 215, 0, 0.35);
+}
+
+.guest-choice.selected:disabled {
+    opacity: 1;
+}
+
+.choice-icon {
+    display: block;
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1.2;
+}
+
+.choice-label {
+    display: block;
+    color: var(--light-gold);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.guest-choice.opening {
+    animation: giftOpening 0.35s ease-in-out 3;
+}
+
+.guest-choice.opened {
+    border-color: var(--gold);
+    background: #b68a2d;
+}
+
+/* ================= HỘP QUÀ ================= */
+
+.box-choices .guest-choice {
+    background: linear-gradient(
+        145deg,
+        #b70d28,
+        #750a1a
+    );
+}
+
+/* ================= BAO LÌ XÌ ================= */
+
+.envelope-choices .guest-choice,
+.tree-choices .guest-choice {
+    background: linear-gradient(
+        145deg,
+        #d71d37,
+        #920b20
+    );
+}
+
+.envelope-choices .choice-icon,
+.tree-choices .choice-icon {
+    font-size: 45px;
+}
+
+/* ================= CON SỐ MAY MẮN ================= */
+
+.number-choices .choice-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 2px solid #fff1a3;
+    border-radius: 50%;
+    background: linear-gradient(
+        145deg,
+        #ffe88a,
+        #dca42d
+    );
+    color: var(--dark-red);
+    font-size: 23px;
+    font-weight: 900;
+}
+
+/* ================= PHIẾU CÀO ================= */
+
+.scratch-choices .guest-choice {
+    border: 1px solid #d7a849;
+    background: linear-gradient(
+        145deg,
+        #e6bd57,
+        #a8751b
+    );
+}
+
+.scratch-choices .choice-label {
+    color: #650713;
+}
+
+.scratch-choices .guest-choice.selected {
+    border: 2px solid #fff1a3;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+}
+
+.guest-scratch-panel {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.guest-scratch-panel h3 {
+    color: var(--gold);
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.guest-scratch-surface {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    min-height: 170px;
+    overflow: hidden;
+    border: 4px solid #ffd700;
+    border-radius: 18px;
+    background: linear-gradient(
+        145deg,
+        #fff1a3,
+        #e9b949
+    );
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.guest-scratch-prize {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    padding: 10px;
+    color: var(--dark-red);
+}
+
+.guest-scratch-prize > div {
+    font-size: clamp(25px, 6vw, 50px);
+    line-height: 1;
+}
+
+.guest-scratch-prize h2 {
+    color: var(--dark-red);
+    font-size: clamp(15px, 4vw, 24px);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.guest-scratch-prize strong {
+    color: #a50923;
+    font-size: clamp(23px, 6vw, 42px);
+    font-weight: 900;
+}
+
+#guestScratchCanvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+    transition: opacity 0.5s ease;
+}
+
+#scratchProgress {
+    color: var(--gold);
+    font-weight: 700;
+    margin: 18px 0;
+}
+
+#revealScratchBtn {
+    margin-top: 10px;
+}
+
+/* ================= XÚC XẮC ================= */
+
+.guest-dice-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    padding: 30px 0;
+}
+
+.guest-dice {
+    display: grid;
+    place-items: center;
+    width: 115px;
+    height: 115px;
+    border: 4px solid #dca42d;
+    border-radius: 22px;
+    background: linear-gradient(
+        145deg,
+        #ffffff,
+        #f1dfba
+    );
+    color: #a50923;
+    font-size: 95px;
+    line-height: 1;
+    box-shadow:
+        0 8px 0 #b68a2d,
+        0 15px 25px rgba(0, 0, 0, 0.3);
+}
+
+.guest-dice.rolling {
+    animation: diceRolling 0.25s ease-in-out infinite;
+}
+
+/* ================= MÁY QUAY TÀI LỘC ================= */
+
+.guest-slot-machine {
+    width: 100%;
+    max-width: 450px;
+    margin: 25px auto;
+    padding: 25px 18px;
+    border: 5px solid #ffd700;
+    border-radius: 25px;
+    background: linear-gradient(
+        145deg,
+        #d71d37,
+        #750a1a
+    );
+    box-shadow:
+        0 8px 0 #9e711b,
+        0 15px 30px rgba(0, 0, 0, 0.3);
+}
+
+.slot-title {
+    color: var(--gold);
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+}
+
+.slot-reels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+    border: 3px solid #dca42d;
+    border-radius: 15px;
+    background: #38040d;
+}
+
+.guest-reel {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    aspect-ratio: 0.9;
+    overflow: hidden;
+    border: 2px solid #dca42d;
+    border-radius: 10px;
+    background: linear-gradient(
+        #e9d6a8,
+        #ffffff,
+        #e9d6a8
+    );
+    font-size: clamp(30px, 7vw, 55px);
+}
+
+.guest-reel.spinning {
+    animation: reelSpin 0.12s linear infinite;
+}
+
+.slot-bottom {
+    color: var(--gold);
+    font-size: 25px;
+    letter-spacing: 10px;
+    margin-top: 20px;
+}
+
+/* ================= CÂY TÀI LỘC ================= */
+
+.guest-tree {
+    font-size: 140px;
+    line-height: 1.2;
+    filter: drop-shadow(
+        0 5px 15px rgba(255, 215, 0, 0.2)
+    );
+    animation: treeSwing 3s ease-in-out infinite;
+}
+
+.tree-title {
+    color: var(--gold);
+    font-size: 20px;
+    margin: 15px 0;
+}
+
+/* ================= KẾT QUẢ ================= */
+
+.result-card {
+    max-width: 600px;
+    border: 2px solid var(--gold);
+    box-shadow:
+        0 0 35px rgba(255, 215, 0, 0.15),
+        var(--shadow);
+}
+
+.result-celebration {
+    font-size: 65px;
+    animation: celebrationBounce 1s ease-in-out 3;
+}
+
+.result-card > h2 {
+    color: var(--gold);
+    font-size: 34px;
+    font-weight: 900;
+}
+
+#resultPlayerName {
+    color: var(--white);
+    font-size: 22px;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.result-gift {
+    font-size: 100px;
+    margin: 15px 0;
+    animation: logoFloat 2s ease-in-out infinite;
+}
+
+.result-prize {
+    color: var(--light-gold);
+    font-size: 24px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.result-amount {
+    color: var(--gold);
+    font-size: clamp(32px, 8vw, 60px);
+    font-weight: 900;
+    line-height: 1.3;
+    margin: 12px 0 25px;
+    overflow-wrap: anywhere;
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.25);
+}
+
+.result-information {
+    margin: 25px 0;
+    padding: 15px 20px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.result-information > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.15);
+    text-align: left;
+}
+
+.result-information > div:last-child {
+    border-bottom: none;
+}
+
+.result-information span {
+    color: #e9c9b8;
+    font-size: 14px;
+}
+
+.result-information strong {
+    color: var(--light-gold);
+    font-size: 14px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.locked-notice {
+    margin: 25px 0;
+    padding: 20px 15px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.lock-icon {
+    display: block;
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.locked-notice h3 {
+    color: var(--gold);
+    font-size: 17px;
+    margin-bottom: 10px;
+}
+
+.locked-notice p {
+    font-size: 13px;
+}
+
+.new-year-wish {
+    color: var(--light-gold);
+    font-size: 14px;
+    margin-top: 25px;
+    line-height: 1.7;
+}
+
+/* ================= KHÓA TRÒ CHƠI ================= */
+
+.locked-card {
+    max-width: 650px;
+}
+
+.remaining-locked {
+    padding: 20px;
+    margin: 25px 0;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.remaining-locked strong {
+    display: block;
+    color: var(--gold);
+    font-size: 40px;
+    font-weight: 900;
+}
+
+.locked-games-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.locked-game {
+    padding: 15px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.25);
+    color: #c8b6b6;
+    font-size: 14px;
+    font-weight: 700;
+    filter: grayscale(0.7);
+    cursor: not-allowed;
+}
+
+/* ================= MODAL XÁC NHẬN ================= */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(5px);
+    overflow-y: auto;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 450px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 30px;
+    border: 2px solid var(--gold);
+    border-radius: 24px;
+    background: linear-gradient(
+        145deg,
+        #a50923,
+        #650713
+    );
+    box-shadow: var(--shadow);
+    text-align: center;
+    animation: modalAppear 0.25s ease;
+}
+
+.modal-card h2 {
+    color: var(--gold);
+    font-size: 23px;
+    margin-bottom: 15px;
+}
+
+.modal-card h3 {
+    color: var(--gold);
+    font-size: 20px;
+    margin: 12px 0;
+}
+
+.modal-card p {
+    color: var(--light-gold);
+    font-size: 14px;
+}
+
+.modal-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 25px;
+}
+
+/* ================= THÔNG BÁO ================= */
+
+.guest-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 25px;
+    z-index: 2000;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 30px);
+    padding: 15px 22px;
+    border: 1px solid var(--gold);
+    border-radius: 13px;
+    background: #38040d;
+    color: var(--light-gold);
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* ================= PHÁO GIẤY ================= */
+
+#confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 999;
+}
+
+/* ================= FOOTER ================= */
+
+.play-footer {
+    position: relative;
+    z-index: 1;
+    padding: 25px 15px 35px;
+    border-top: 1px solid rgba(255, 215, 0, 0.15);
+    text-align: center;
+}
+
+.play-footer p {
+    color: #d9b99b;
+    font-size: 12px;
+    margin: 5px 0;
+}
+
+.play-footer p:first-child {
+    color: var(--gold);
+    font-weight: 800;
+    font-size: 14px;
+}
+
+/* =====================================================
+   HIỆU ỨNG CHUYỂN ĐỘNG
+===================================================== */
+
+@keyframes lanternSwing {
+    0%, 100% {
+        transform: rotate(-8deg);
+    }
+
+    50% {
+        transform: rotate(8deg);
+    }
+}
+
+@keyframes flowerFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-25px) rotate(20deg);
+    }
+}
+
+@keyframes logoFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes screenAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes spinnerRotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes giftOpening {
+    0%, 100% {
+        transform: rotate(0deg) scale(1);
+    }
+
+    25% {
+        transform: rotate(-8deg) scale(1.05);
+    }
+
+    75% {
+        transform: rotate(8deg) scale(1.05);
+    }
+}
+
+@keyframes diceRolling {
+    0%, 100% {
+        transform: rotate(-8deg) translateY(0);
+    }
+
+    50% {
+        transform: rotate(8deg) translateY(-10px);
+    }
+}
+
+@keyframes reelSpin {
+    0% {
+        transform: translateY(-2px);
+        filter: blur(1px);
+    }
+
+    100% {
+        transform: translateY(2px);
+        filter: blur(2px);
+    }
+}
+
+@keyframes treeSwing {
+    0%, 100% {
+        transform: rotate(-3deg);
+    }
+
+    50% {
+        transform: rotate(3deg);
+    }
+}
+
+@keyframes celebrationBounce {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.15);
+    }
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* =====================================================
+   RESPONSIVE - MÁY TÍNH BẢNG
+===================================================== */
+
+@media (max-width: 1024px) {
+
+    .guest-games-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .lantern {
+        font-size: 65px;
+    }
+
+    .guest-game-card {
+        padding: 22px 14px;
+    }
+
+}
+
+/* =====================================================
+   RESPONSIVE - ĐIỆN THOẠI
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .play-header {
+        padding: 30px 15px 25px;
+    }
+
+    .tet-logo {
+        font-size: 60px;
+    }
+
+    .header-subtitle {
+        font-size: 11px;
+        letter-spacing: 3px;
+    }
+
+    .play-header h1 {
+        font-size: 46px;
+    }
+
+    .play-header h2 {
+        font-size: 19px;
+        letter-spacing: 2px;
+    }
+
+    .header-wish {
+        font-size: 12px;
+    }
+
+    .lantern {
+        font-size: 45px;
+    }
+
+    .lantern-left {
+        left: 10px;
+    }
+
+    .lantern-right {
+        right: 10px;
+    }
+
+    .flower {
+        font-size: 25px;
+    }
+
+    .play-container {
+        padding: 0 12px 25px;
+    }
+
+    .play-card {
+        padding: 23px 15px;
+        border-radius: 20px;
+    }
+
+    .play-card h2 {
+        font-size: 22px;
+    }
+
+    .large-icon {
+        font-size: 55px;
+    }
+
+    .gold-btn {
+        min-height: 50px;
+        padding: 13px 15px;
+        font-size: 13px;
+    }
+
+    .play-rules {
+        padding: 15px;
+    }
+
+    .play-rules p {
+        font-size: 13px;
+    }
+
+    .player-information {
+        gap: 10px;
+        padding: 15px 12px;
+        margin-bottom: 25px;
+    }
+
+    .player-avatar {
+        width: 42px;
+        height: 42px;
+        font-size: 22px;
+    }
+
+    .player-details h2 {
+        font-size: 16px;
+    }
+
+    .player-details p {
+        font-size: 11px;
+    }
+
+    .remaining-box {
+        padding: 8px 10px;
+    }
+
+    .remaining-box span {
+        font-size: 10px;
+    }
+
+    .remaining-box strong {
+        font-size: 23px;
+    }
+
+    .section-heading h2 {
+        font-size: 22px;
+    }
+
+    .section-heading p {
+        font-size: 12px;
+    }
+
+    .guest-games-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .guest-game-card {
+        padding: 20px 10px;
+        border-radius: 16px;
+    }
+
+    .game-icon {
+        font-size: 48px;
+        margin-bottom: 10px;
+    }
+
+    .guest-game-card h3 {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .guest-game-card p {
+        font-size: 11px;
+        margin-bottom: 15px;
+    }
+
+    .game-play-btn {
+        font-size: 12px;
+        min-height: 43px;
+    }
+
+    #activeGameIcon {
+        font-size: 55px;
+    }
+
+    #activeGameTitle {
+        font-size: 23px;
+    }
+
+    #activeGameDescription {
+        font-size: 13px;
+    }
+
+    .guest-choice-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .guest-choice {
+        min-height: 90px;
+        border-radius: 12px;
+    }
+
+    .choice-icon {
+        font-size: 32px;
+    }
+
+    .choice-label {
+        font-size: 10px;
+    }
+
+    .guest-wheel-wrapper {
+        width: 280px;
+        padding: 6px;
+    }
+
+    .guest-wheel {
+        border-width: 4px;
+    }
+
+    .wheel-label {
+        font-size: 17px;
+        transform: scale(0.8);
+    }
+
+    .guest-wheel-center {
+        width: 55px;
+        height: 55px;
+        font-size: 16px;
+    }
+
+    .guest-wheel-pointer {
+        font-size: 33px;
+        top: -23px;
+    }
+
+    .guest-dice-area {
+        gap: 18px;
+        padding: 20px 0;
+    }
+
+    .guest-dice {
+        width: 90px;
+        height: 90px;
+        font-size: 72px;
+        border-radius: 18px;
+    }
+
+    .guest-slot-machine {
+        padding: 20px 12px;
+    }
+
+    .slot-title {
+        font-size: 18px;
+    }
+
+    .slot-reels {
+        padding: 8px;
+        gap: 7px;
+    }
+
+    .guest-tree {
+        font-size: 110px;
+    }
+
+    .tree-title {
+        font-size: 17px;
+    }
+
+    .result-card > h2 {
+        font-size: 28px;
+    }
+
+    #resultPlayerName {
+        font-size: 19px;
+    }
+
+    .result-gift {
+        font-size: 80px;
+    }
+
+    .result-prize {
+        font-size: 20px;
+    }
+
+    .result-information {
+        padding: 10px 12px;
+    }
+
+    .result-information span,
+    .result-information strong {
+        font-size: 12px;
+    }
+
+    .locked-games-grid {
+        gap: 10px;
+    }
+
+    .locked-game {
+        font-size: 12px;
+        padding: 12px 7px;
+    }
+
+    .modal-card {
+        padding: 25px 15px;
+    }
+
+    .modal-card h2 {
+        font-size: 20px;
+    }
+
+    .modal-actions {
+        gap: 10px;
+    }
+
+    .modal-actions button {
+        font-size: 12px;
+        padding: 12px 8px;
+    }
+
+}
+
+/* ================= ĐIỆN THOẠI NHỎ ================= */
+
+@media (max-width: 360px) {
+
+    .play-header h1 {
+        font-size: 38px;
+    }
+
+    .play-header h2 {
+        font-size: 16px;
+    }
+
+    .guest-wheel-wrapper {
+        width: 250px;
+    }
+
+    .guest-choice-grid {
+        gap: 7px;
+    }
+
+    .guest-choice {
+        min-height: 80px;
+    }
+
+    .game-icon {
+        font-size: 42px;
+    }
+
+}
+
+/* ================= GIẢM CHUYỂN ĐỘNG ================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+/* =====================================================
+   KẾT THÚC FILE PLAY.CSS
+===================================================== */
+.guest-wheel {
+    --wheel-radius: 125px;
+}
+
+@media (max-width: 600px) {
+    .guest-wheel {
+        --wheel-radius: 103px;
+    }
+}
+
+@media (max-width: 360px) {
+    .guest-wheel {
+        --wheel-radius: 90px;
+    }
+}

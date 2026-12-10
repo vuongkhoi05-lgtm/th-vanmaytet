@@ -513,6 +513,7 @@ async function showPage(name) {
     if (name === "rewards") await loadRewards();
     if (name === "history") await loadHistory();
     if (name === "settings") await loadSettings();
+    if (name === "qr") await loadQRPage();
     if (name === "admin") await loadAdmin();
 }
 
@@ -2313,3 +2314,788 @@ async function playScratchCard() {
         notify(error.message);
     }
 }
+
+// =====================================================
+// TẾT 2027 - HỆ THỐNG QR MỜI CHƠI
+// =====================================================
+
+let personalQRData = null;
+let qrPlayersCache = [];
+let qrRequestId = 0;
+
+const qrGameNames = {
+    wheel: "Vòng quay may mắn",
+    box: "Hộp quà bí mật",
+    scratch: "Thẻ cào may mắn",
+    dice: "Xúc xắc tài lộc",
+    envelope: "Bao lì xì",
+    number: "Con số may mắn",
+    slot: "Máy quay tài lộc",
+    tree: "Cây tài lộc"
+};
+
+// =====================================================
+// 1. TẢI TRANG QR
+// =====================================================
+
+async function loadQRPage() {
+
+    if (!currentUser) return;
+
+    const userId = currentUser.id;
+    const requestId = ++qrRequestId;
+
+    const container = document.getElementById(
+        "personalQRCode"
+    );
+
+    const status = document.getElementById(
+        "qrStatus"
+    );
+
+    const linkInput = document.getElementById(
+        "qrInviteLink"
+    );
+
+    if (!container || !status || !linkInput) return;
+
+    personalQRData = null;
+    qrPlayersCache = [];
+
+    container.innerHTML = "";
+    linkInput.value = "";
+    status.textContent = "Đang tải mã QR...";
+
+    updateQRStatistics();
+    renderQRPlayers([]);
+
+    try {
+
+        const { data, error } = await db
+            .from("user_qr_codes")
+            .select("id, user_id, qr_token, active")
+            .eq("user_id", userId)
+            .maybeSingle();
+
+        if (
+            currentUser?.id !== userId ||
+            requestId !== qrRequestId
+        ) return;
+
+        if (error) throw error;
+
+        if (!data) {
+
+            throw new Error(
+                "Tài khoản chưa được cấp mã QR."
+            );
+
+        }
+
+        if (!data.active) {
+
+            throw new Error(
+                "Mã QR của bạn đã bị khóa."
+            );
+
+        }
+
+        const inviteURL = new URL(
+            "play.html",
+            window.location.href
+        );
+
+        inviteURL.search = "";
+        inviteURL.hash = "";
+
+        inviteURL.searchParams.set(
+            "qr",
+            data.qr_token
+        );
+
+        personalQRData = {
+            ...data,
+            inviteLink: inviteURL.toString()
+        };
+
+        linkInput.value = personalQRData.inviteLink;
+
+        generatePersonalQRCode(
+            personalQRData.inviteLink
+        );
+
+        status.textContent =
+            "Quét mã QR để tham gia thử vận may!";
+
+        await loadQRPlayers();
+
+    } catch (error) {
+
+        if (
+            currentUser?.id !== userId ||
+            requestId !== qrRequestId
+        ) return;
+
+        console.error("Lỗi tải QR:", error);
+
+        status.textContent = error.message;
+
+        notify(error.message);
+
+    }
+
+}
+
+// =====================================================
+// 2. TẠO HÌNH ẢNH QR
+// =====================================================
+
+function generatePersonalQRCode(link) {
+
+    const container = document.getElementById(
+        "personalQRCode"
+    );
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    if (typeof QRCode === "undefined") {
+
+        throw new Error(
+            "Không tải được thư viện tạo QR."
+        );
+
+    }
+
+    new QRCode(container, {
+
+        text: link,
+
+        width: 256,
+
+        height: 256,
+
+        colorDark: "#000000",
+
+        colorLight: "#ffffff",
+
+        correctLevel: QRCode.CorrectLevel.H
+
+    });
+
+}
+
+// =====================================================
+// 3. KIỂM TRA QUYỀN SỬ DỤNG QR
+// =====================================================
+
+function canUsePersonalQR() {
+
+    return Boolean(
+
+        currentUser &&
+
+        personalQRData &&
+
+        personalQRData.active &&
+
+        personalQRData.user_id === currentUser.id
+
+    );
+
+}
+
+// =====================================================
+// 4. TẢI QR DƯỚI DẠNG PNG
+// =====================================================
+
+function downloadQRCode() {
+
+    if (!canUsePersonalQR()) {
+
+        notify("Mã QR chưa sẵn sàng.");
+
+        return;
+
+    }
+
+    const container = document.getElementById(
+        "personalQRCode"
+    );
+
+    const canvas = container?.querySelector(
+        "canvas"
+    );
+
+    const image = container?.querySelector(
+        "img"
+    );
+
+    const source = canvas || image;
+
+    if (!source) {
+
+        notify("Không tìm thấy hình ảnh QR.");
+
+        return;
+
+    }
+
+    if (
+        source.tagName === "IMG" &&
+        (!source.complete || !source.naturalWidth)
+    ) {
+
+        notify("Vui lòng chờ mã QR tải xong.");
+
+        return;
+
+    }
+
+    // Thêm viền trắng để dễ quét QR
+
+    const output = document.createElement(
+        "canvas"
+    );
+
+    output.width = 320;
+    output.height = 320;
+
+    const ctx = output.getContext("2d");
+
+    ctx.fillStyle = "#ffffff";
+
+    ctx.fillRect(0, 0, 320, 320);
+
+    ctx.imageSmoothingEnabled = false;
+
+    ctx.drawImage(
+        source,
+        32,
+        32,
+        256,
+        256
+    );
+
+    const link = document.createElement("a");
+
+    link.href = output.toDataURL("image/png");
+
+    link.download = "QR-Moi-Choi-Tet-2027.png";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    notify("Đã tạo ảnh QR để tải xuống.");
+
+}
+
+// =====================================================
+// 5. SAO CHÉP ĐƯỜNG DẪN
+// =====================================================
+
+async function copyQRLink() {
+
+    if (!canUsePersonalQR()) {
+
+        notify("Đường dẫn QR chưa sẵn sàng.");
+
+        return;
+
+    }
+
+    try {
+
+        await navigator.clipboard.writeText(
+            personalQRData.inviteLink
+        );
+
+        notify("Đã sao chép đường dẫn mời chơi!");
+
+    } catch (error) {
+
+        const input = document.getElementById(
+            "qrInviteLink"
+        );
+
+        if (input) {
+
+            input.focus();
+
+            input.select();
+
+            input.setSelectionRange(
+                0,
+                input.value.length
+            );
+
+        }
+
+        notify(
+            "Hãy nhấn Command + C hoặc Ctrl + C để sao chép."
+        );
+
+    }
+
+}
+
+// =====================================================
+// 6. MỞ TRANG CHƠI DÀNH CHO KHÁCH
+// =====================================================
+
+function openQRPlayPage() {
+
+    if (!canUsePersonalQR()) {
+
+        notify("Đường dẫn QR chưa sẵn sàng.");
+
+        return;
+
+    }
+
+    window.open(
+
+        personalQRData.inviteLink,
+
+        "_blank",
+
+        "noopener,noreferrer"
+
+    );
+
+}
+
+// =====================================================
+// 7. TẢI DANH SÁCH KHÁCH MỜI
+// =====================================================
+
+async function loadQRPlayers() {
+
+    if (!canUsePersonalQR()) return;
+
+    const userId = currentUser.id;
+
+    const qrId = personalQRData.id;
+
+    const requestId = ++qrRequestId;
+
+    const tbody = document.getElementById(
+        "qrPlayersBody"
+    );
+
+    if (!tbody) return;
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="7">
+                Đang tải danh sách người chơi...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const players = [];
+
+        const pageSize = 500;
+
+        let offset = 0;
+
+        // Tải theo từng trang để không bị giới hạn 1000 dòng
+
+        while (true) {
+
+            const { data, error } = await db
+
+                .from("qr_players")
+
+                .select(`
+                    id,
+                    qr_id,
+                    player_name,
+                    has_played,
+                    selected_game,
+                    prize_code,
+                    prize_name,
+                    amount,
+                    created_at,
+                    played_at
+                `)
+
+                .eq("qr_id", qrId)
+
+                .order("created_at", {
+                    ascending: false
+                })
+
+                .order("id", {
+                    ascending: false
+                })
+
+                .range(
+                    offset,
+                    offset + pageSize - 1
+                );
+
+            if (
+                currentUser?.id !== userId ||
+                personalQRData?.id !== qrId ||
+                requestId !== qrRequestId
+            ) return;
+
+            if (error) throw error;
+
+            players.push(...(data || []));
+
+            if (
+                !data ||
+                data.length < pageSize
+            ) break;
+
+            offset += pageSize;
+
+        }
+
+        qrPlayersCache = players;
+
+        updateQRStatistics();
+
+        filterQRPlayers();
+
+    } catch (error) {
+
+        if (
+            currentUser?.id !== userId ||
+            personalQRData?.id !== qrId ||
+            requestId !== qrRequestId
+        ) return;
+
+        console.error(
+            "Lỗi tải khách mời:",
+            error
+        );
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7">
+                    ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+
+        notify("Không thể tải danh sách khách mời.");
+
+    }
+
+}
+
+// =====================================================
+// 8. CẬP NHẬT THỐNG KÊ
+// =====================================================
+
+function updateQRStatistics() {
+
+    const totalPlayers = qrPlayersCache.length;
+
+    const playedPlayers = qrPlayersCache.filter(
+        player => player.has_played
+    );
+
+    const played = playedPlayers.length;
+
+    const pending = totalPlayers - played;
+
+    const totalAmount = playedPlayers.reduce(
+
+        (sum, player) =>
+
+            sum + Number(player.amount || 0),
+
+        0
+
+    );
+
+    const statistics = {
+
+        qrTotalPlayers: totalPlayers,
+
+        qrPlayedPlayers: played,
+
+        qrPendingPlayers: pending,
+
+        qrTotalAmount: money(totalAmount)
+
+    };
+
+    Object.entries(statistics).forEach(
+
+        ([id, value]) => {
+
+            const element = document.getElementById(
+                id
+            );
+
+            if (element) {
+
+                element.textContent = value;
+
+            }
+
+        }
+
+    );
+
+}
+
+// =====================================================
+// 9. HIỂN THỊ DANH SÁCH NGƯỜI CHƠI
+// =====================================================
+
+function renderQRPlayers(players) {
+
+    const tbody = document.getElementById(
+        "qrPlayersBody"
+    );
+
+    if (!tbody) return;
+
+    if (!players.length) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="qr-empty">
+                    Không có người chơi phù hợp.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    tbody.innerHTML = players.map(
+
+        (player, index) => {
+
+            const gameName =
+
+                qrGameNames[player.selected_game]
+
+                || "Chưa chọn";
+
+            const prizeName =
+
+                player.prize_name
+
+                || "—";
+
+            const time = new Date(
+
+                player.played_at
+
+                || player.created_at
+
+            ).toLocaleString("vi-VN");
+
+            const status = player.has_played
+
+                ? `
+                    <span class="qr-status played">
+                        ✓ Đã nhận thưởng
+                    </span>
+                `
+
+                : `
+                    <span class="qr-status pending">
+                        ⏳ Chưa chơi
+                    </span>
+                `;
+
+            return `
+                <tr>
+
+                    <td>
+                        ${index + 1}
+                    </td>
+
+                    <td class="qr-player-name">
+                        ${escapeHTML(player.player_name)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(gameName)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(prizeName)}
+                    </td>
+
+                    <td class="qr-player-amount">
+                        ${
+                            player.has_played
+                            ? money(player.amount)
+                            : "—"
+                        }
+                    </td>
+
+                    <td>
+                        ${escapeHTML(time)}
+                    </td>
+
+                    <td>
+                        ${status}
+                    </td>
+
+                </tr>
+            `;
+
+        }
+
+    ).join("");
+
+}
+
+// =====================================================
+// 10. TÌM KIẾM VÀ LỌC NGƯỜI CHƠI
+// =====================================================
+
+function normalizeQRSearch(value) {
+
+    return String(value || "")
+
+        .toLowerCase()
+
+        .normalize("NFD")
+
+        .replace(/[\u0300-\u036f]/g, "")
+
+        .replace(/đ/g, "d")
+
+        .trim();
+
+}
+
+function filterQRPlayers() {
+
+    if (!canUsePersonalQR()) return;
+
+    const searchInput = document.getElementById(
+        "qrSearchInput"
+    );
+
+    const statusInput = document.getElementById(
+        "qrFilterStatus"
+    );
+
+    const keyword = normalizeQRSearch(
+
+        searchInput?.value || ""
+
+    );
+
+    const status = statusInput?.value || "all";
+
+    const filtered = qrPlayersCache.filter(
+
+        player => {
+
+            const playerName = normalizeQRSearch(
+
+                player.player_name
+
+            );
+
+            const matchName = playerName.includes(
+                keyword
+            );
+
+            let matchStatus = true;
+
+            if (status === "played") {
+
+                matchStatus = player.has_played;
+
+            }
+
+            if (status === "pending") {
+
+                matchStatus = !player.has_played;
+
+            }
+
+            return matchName && matchStatus;
+
+        }
+
+    );
+
+    renderQRPlayers(filtered);
+
+}
+
+// =====================================================
+// 11. XÓA DỮ LIỆU QR KHỎI GIAO DIỆN KHI ĐĂNG XUẤT
+// =====================================================
+
+function clearQRData() {
+
+    qrRequestId++;
+
+    personalQRData = null;
+
+    qrPlayersCache = [];
+
+    const container = document.getElementById(
+        "personalQRCode"
+    );
+
+    const input = document.getElementById(
+        "qrInviteLink"
+    );
+
+    const status = document.getElementById(
+        "qrStatus"
+    );
+
+    if (container) container.innerHTML = "";
+
+    if (input) input.value = "";
+
+    if (status) {
+
+        status.textContent = "Chưa tải mã QR.";
+
+    }
+
+    updateQRStatistics();
+
+    renderQRPlayers([]);
+
+}
+
+db.auth.onAuthStateChange((event, session) => {
+
+    if (
+
+        event === "SIGNED_OUT" ||
+
+        (
+            personalQRData &&
+            session?.user?.id !== personalQRData.user_id
+        )
+
+    ) {
+
+        clearQRData();
+
+    }
+
+});
+
+// =====================================================
+// KẾT THÚC HỆ THỐNG QR MỜI CHƠI
+// =====================================================
