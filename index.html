@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -8,10 +9,8 @@
     <title>Tết 2027 - Lễ Hội May Mắn</title>
 
     <link rel="stylesheet" href="style.css">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 
@@ -34,9 +33,7 @@
         <button type="button" onclick="showPage('rewards')">Phần thưởng</button>
         <button type="button" onclick="showPage('history')">Lịch sử</button>
         <button type="button" onclick="showPage('settings')">Tỷ lệ giải</button>
-        <button type="button" onclick="showPage('qr')">
-    📱 QR mời chơi
-</button>
+        <button type="button" onclick="showPage('qr')">📱 QR mời chơi</button>
         <button type="button" id="adminNav" onclick="showPage('admin')" hidden>Admin</button>
     </nav>
 
@@ -49,62 +46,42 @@
 
 </header>
 
-
 <main>
 
-    <!-- ================= AUTHENTICATION ================= -->
+    <!-- ================= AUTH ================= -->
 
     <section id="authPage" class="page active">
 
         <div class="auth-layout">
 
             <div class="auth-decoration">
-
                 <div class="auth-lantern">🏮</div>
-
                 <h1>VẠN SỰ NHƯ Ý</h1>
-
                 <h2>PHÁT TÀI PHÁT LỘC</h2>
-
                 <p>Chào đón mùa xuân 2027</p>
-
             </div>
-
 
             <div class="auth-card">
 
                 <h2 id="authTitle">Chào mừng bạn!</h2>
-
                 <p>Tham gia lễ hội thử vận may</p>
-
-
-                <!-- AUTH TABS -->
 
                 <div class="auth-tabs">
 
-                    <button
-                        type="button"
-                        id="loginTab"
-                        class="selected"
-                        onclick="switchAuth('login')">
-
+                    <button type="button"
+                            id="loginTab"
+                            class="selected"
+                            onclick="switchAuth('login')">
                         Đăng nhập
-
                     </button>
 
-                    <button
-                        type="button"
-                        id="registerTab"
-                        onclick="switchAuth('register')">
-
+                    <button type="button"
+                            id="registerTab"
+                            onclick="switchAuth('register')">
                         Đăng ký
-
                     </button>
 
                 </div>
-
-
-                <!-- AUTH FORM -->
 
                 <form id="authForm" autocomplete="on">
 
@@ -120,9 +97,11 @@
                     >
 
                     <div class="form-group">
+
                         <label for="password">Mật khẩu</label>
 
                         <div class="password-wrapper">
+
                             <input
                                 type="password"
                                 id="password"
@@ -137,7 +116,9 @@
                                 aria-label="Hiện mật khẩu">
                                 👁️
                             </button>
+
                         </div>
+
                     </div>
 
                     <div class="remember-row">
@@ -149,13 +130,10 @@
                         class="gold-button full-width"
                         id="authSubmit"
                         type="submit">
-
                         ĐĂNG NHẬP
-
                     </button>
 
                 </form>
-
 
                 <p id="authMessage" class="message" aria-live="polite"></p>
 
@@ -184,34 +162,24 @@
 
             <h2>THỬ VẬN MAY - RƯỚC TÀI LỘC</h2>
 
-            <p>
-                Một mùa xuân mới, một hành trình may mắn mới.
-            </p>
+            <p>Một mùa xuân mới, một hành trình may mắn mới.</p>
 
             <button
+                type="button"
                 class="gold-button"
                 onclick="showPage('games')">
-
                 KHÁM PHÁ TRÒ CHƠI →
-
             </button>
 
         </div>
 
-
         <div class="section-heading">
-
             <span>✦</span>
-
             <h2>TRÒ CHƠI NỔI BẬT</h2>
-
             <span>✦</span>
-
         </div>
 
-
         <div id="homeGames" class="game-grid"></div>
-
 
         <div class="home-stat">
 
@@ -221,8 +189,8 @@
             </div>
 
             <div>
-                <strong>8</strong>
-                <span>Phần thưởng</span>
+                <strong>24</strong>
+                <span>Kết quả xúc xắc</span>
             </div>
 
             <div>
@@ -240,18 +208,12 @@
     <section id="gamesPage" class="page">
 
         <div class="page-heading">
-
             <p>SPRING FESTIVAL 2027</p>
-
             <h1>🎊 LỄ HỘI MAY MẮN</h1>
-
             <span>Chọn trò chơi và khám phá phần thưởng</span>
-
         </div>
 
-
         <div id="gamesGrid" class="game-grid"></div>
-
 
         <div id="gameStage" class="game-stage" hidden>
 
@@ -259,21 +221,145 @@
                 type="button"
                 class="back-button"
                 onclick="backToGames()">
-
                 ← Quay lại
-
             </button>
-
 
             <h2 id="gameTitle"></h2>
 
             <p id="gameDescription"></p>
 
+            <!-- GIAO DIEN 7 TRO CHOI CU -->
 
             <div id="gameVisual" class="game-visual"></div>
 
-            <div id="gameChoices" class="game-choices"></div>
 
+            <!-- ================= XUC XAC 3D ================= -->
+
+            <div id="dice3DGame" class="dice3d-game" hidden>
+
+                <div class="dice3d-heading">
+
+                    <span class="dice3d-label">
+                        ✨ 24 KẾT QUẢ MAY MẮN ✨
+                    </span>
+
+                    <h3>ĐỔ XÚC XẮC - RƯỚC TÀI LỘC</h3>
+
+                    <p>Ba viên xúc xắc, một phần thưởng may mắn.</p>
+
+                </div>
+
+                <div id="diceArena" class="dice-arena">
+
+                    <!-- XUC XAC 1 -->
+
+                    <div class="dice-scene" id="diceScene1">
+
+                        <div class="dice-cube" id="diceCube1">
+
+                            <div class="dice-face face-1" data-face="1"></div>
+                            <div class="dice-face face-2" data-face="2"></div>
+                            <div class="dice-face face-3" data-face="3"></div>
+                            <div class="dice-face face-4" data-face="4"></div>
+                            <div class="dice-face face-5" data-face="5"></div>
+                            <div class="dice-face face-6" data-face="6"></div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- XUC XAC 2 -->
+
+                    <div class="dice-scene" id="diceScene2">
+
+                        <div class="dice-cube" id="diceCube2">
+
+                            <div class="dice-face face-1" data-face="1"></div>
+                            <div class="dice-face face-2" data-face="2"></div>
+                            <div class="dice-face face-3" data-face="3"></div>
+                            <div class="dice-face face-4" data-face="4"></div>
+                            <div class="dice-face face-5" data-face="5"></div>
+                            <div class="dice-face face-6" data-face="6"></div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- XUC XAC 3 -->
+
+                    <div class="dice-scene" id="diceScene3">
+
+                        <div class="dice-cube" id="diceCube3">
+
+                            <div class="dice-face face-1" data-face="1"></div>
+                            <div class="dice-face face-2" data-face="2"></div>
+                            <div class="dice-face face-3" data-face="3"></div>
+                            <div class="dice-face face-4" data-face="4"></div>
+                            <div class="dice-face face-5" data-face="5"></div>
+                            <div class="dice-face face-6" data-face="6"></div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- DIEM TUNG VIEN -->
+
+                <div class="dice-scoreboard">
+
+                    <div class="dice-score-card">
+                        <span>Xúc xắc 1</span>
+                        <strong id="diceValue1">?</strong>
+                    </div>
+
+                    <div class="dice-score-card">
+                        <span>Xúc xắc 2</span>
+                        <strong id="diceValue2">?</strong>
+                    </div>
+
+                    <div class="dice-score-card">
+                        <span>Xúc xắc 3</span>
+                        <strong id="diceValue3">?</strong>
+                    </div>
+
+                </div>
+
+                <div class="dice-total-card">
+                    <span>TỔNG ĐIỂM</span>
+                    <strong id="diceTotal">0</strong>
+                </div>
+
+                <div
+                    id="diceRewardPanel"
+                    class="dice-reward-panel"
+                    aria-live="polite"
+                    hidden>
+
+                    <p>🧧 PHẦN THƯỞNG CỦA BẠN</p>
+
+                    <h3 id="diceRewardName"></h3>
+
+                    <strong id="diceRewardAmount">0đ</strong>
+
+                    <p id="diceRewardMessage"></p>
+
+                </div>
+
+                <p
+                    id="diceRollingStatus"
+                    class="dice-rolling-status"
+                    aria-live="polite">
+
+                    Sẵn sàng thử vận may!
+
+                </p>
+
+            </div>
+
+            <!-- ================= END DICE ================= -->
+
+            <div id="gameChoices" class="game-choices"></div>
 
             <button
                 type="button"
@@ -285,8 +371,7 @@
 
             </button>
 
-
-            <p id="gameStatus" class="message"></p>
+            <p id="gameStatus" class="message" aria-live="polite"></p>
 
         </div>
 
@@ -298,13 +383,9 @@
     <section id="rewardsPage" class="page">
 
         <div class="page-heading">
-
             <p>LUCKY REWARDS</p>
-
             <h1>🎁 DANH SÁCH PHẦN THƯỞNG</h1>
-
         </div>
-
 
         <div id="rewardsGrid" class="rewards-grid"></div>
 
@@ -322,15 +403,17 @@
             <div class="table-scroll">
 
                 <button
+                    type="button"
                     class="danger-button"
                     onclick="deleteAllMyHistory()">
+
                     🗑️ XÓA TẤT CẢ LỊCH SỬ
+
                 </button>
 
                 <table>
 
                     <thead>
-
                         <tr>
                             <th>Trò chơi</th>
                             <th>Phần thưởng</th>
@@ -338,13 +421,14 @@
                             <th>Thời gian</th>
                             <th>Thao tác</th>
                         </tr>
-
                     </thead>
 
                     <tbody id="historyBody">
 
                         <tr>
-                            <td colspan="5">Chưa có lịch sử trò chơi.</td>
+                            <td colspan="5">
+                                Chưa có lịch sử trò chơi.
+                            </td>
                         </tr>
 
                     </tbody>
@@ -367,10 +451,13 @@
             <h1>⚙️ CÀI ĐẶT TỶ LỆ PHẦN THƯỞNG</h1>
 
             <p>
-                Mỗi trò chơi có một bộ tỷ lệ riêng. Thay đổi ở trò này không ảnh hưởng trò khác.
+                Mỗi trò chơi có một bộ tỷ lệ riêng.
+                Thay đổi ở trò này không ảnh hưởng trò khác.
             </p>
 
-            <label for="settingsGameSelect">Chọn trò chơi cần cài đặt</label>
+            <label for="settingsGameSelect">
+                Chọn trò chơi cần cài đặt
+            </label>
 
             <select
                 id="settingsGameSelect"
@@ -380,7 +467,7 @@
                 <option value="wheel">🎡 Vòng quay may mắn</option>
                 <option value="box">🎁 Hộp quà bí mật</option>
                 <option value="scratch">🎫 Thẻ cào may mắn</option>
-                <option value="dice">🎲 Xúc xắc tài lộc</option>
+                <option value="dice">🎲 Xúc xắc tài lộc - 24 kết quả</option>
                 <option value="envelope">🧧 Chọn bao lì xì</option>
                 <option value="number">🔢 Con số may mắn</option>
                 <option value="slot">🎰 Máy quay tài lộc</option>
@@ -388,30 +475,181 @@
 
             </select>
 
-            <div id="settingsList"></div>
+            <!-- CAI DAT TRO CHOI CU -->
 
+            <div id="normalSettingsPanel">
 
-            <div class="total-probability">
+                <div id="settingsList"></div>
 
-                Tổng xác suất:
+                <div class="total-probability">
 
-                <strong id="totalWeight">0%</strong>
+                    Tổng xác suất:
+
+                    <strong id="totalWeight">0%</strong>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="saveSettingsBtn"
+                    class="gold-button"
+                    onclick="saveSettings()">
+
+                    LƯU CÀI ĐẶT
+
+                </button>
 
             </div>
 
 
-            <button
-                type="button"
-                id="saveSettingsBtn"
-                class="gold-button"
-                onclick="saveSettings()">
+            <!-- ================= DICE SETTINGS ================= -->
 
-                LƯU CÀI ĐẶT
+            <div id="diceSettingsPanel"
+                 class="dice-settings-panel"
+                 hidden>
 
-            </button>
+                <div class="dice-settings-heading">
 
+                    <h2>🎲 CÀI ĐẶT 24 PHẦN THƯỞNG</h2>
 
-            <p id="settingsMessage" class="message"></p>
+                    <p>
+                        Chỉnh sửa tên, số tiền và trọng số
+                        của từng bộ xúc xắc.
+                    </p>
+
+                    <p>
+                        Trọng số bằng 0 sẽ vô hiệu hóa phần thưởng.
+                    </p>
+
+                </div>
+
+                <!-- THONG KE -->
+
+                <div class="dice-settings-stats">
+
+                    <div class="dice-settings-stat">
+                        <span>Số kết quả</span>
+                        <strong id="diceSettingsCount">24</strong>
+                    </div>
+
+                    <div class="dice-settings-stat">
+                        <span>Đang hoạt động</span>
+                        <strong id="diceActiveCount">24</strong>
+                    </div>
+
+                    <div class="dice-settings-stat">
+                        <span>Tổng trọng số</span>
+                        <strong id="diceTotalWeight">24</strong>
+                    </div>
+
+                    <div class="dice-settings-stat">
+                        <span>Tổng xác suất</span>
+                        <strong id="diceTotalProbability">100%</strong>
+                    </div>
+
+                </div>
+
+                <!-- NUT CHUC NANG -->
+
+                <div class="dice-settings-actions">
+
+                    <button
+                        type="button"
+                        id="resetDiceWeightsBtn"
+                        class="gold-button"
+                        onclick="resetDiceWeights()">
+
+                        ⚖️ CHIA ĐỀU TỶ LỆ
+
+                    </button>
+
+                    <button
+                        type="button"
+                        id="reloadDiceSettingsBtn"
+                        class="gold-button"
+                        onclick="loadDiceSettings()">
+
+                        🔄 TẢI LẠI
+
+                    </button>
+
+                </div>
+
+                <!-- BANG PHAN THUONG -->
+
+                <div class="dice-settings-table-wrapper">
+
+                    <table class="dice-settings-table">
+
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Bộ xúc xắc</th>
+                                <th>Tên phần thưởng</th>
+                                <th>Số tiền (VNĐ)</th>
+                                <th>Trọng số</th>
+                                <th>Tỷ lệ (%)</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="diceSettingsBody">
+
+                            <tr>
+                                <td colspan="6">
+                                    Đang tải 24 phần thưởng...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="dice-settings-note">
+
+                    <h3>💡 Hướng dẫn thiết lập</h3>
+
+                    <p>• Mặc định mỗi giải có trọng số bằng 1.</p>
+
+                    <p>• Chia đều 24 giải: mỗi giải khoảng 4,1667%.</p>
+
+                    <p>• Trọng số càng lớn, xác suất càng cao.</p>
+
+                    <p>• Trọng số bằng 0 sẽ không nhận được giải đó.</p>
+
+                    <p>• Chia đều tỷ lệ không thay đổi số tiền đã lưu.</p>
+
+                    <p>• Khách chơi QR sử dụng cấu hình của chủ mã QR.</p>
+
+                    <p>
+                        • Kết quả được chọn theo tỷ lệ thiết lập,
+                        không phải ba viên xúc xắc độc lập.
+                    </p>
+
+                </div>
+
+                <button
+                    type="button"
+                    id="saveDiceSettingsBtn"
+                    class="gold-button full-width"
+                    onclick="saveDiceSettings()">
+
+                    💾 LƯU 24 PHẦN THƯỞNG
+
+                </button>
+
+                <p
+                    id="diceSettingsMessage"
+                    class="message"
+                    aria-live="polite">
+                </p>
+
+            </div>
+
+            <!-- ================= END DICE SETTINGS ================= -->
+
+            <p id="settingsMessage" class="message" aria-live="polite"></p>
 
         </div>
 
@@ -423,13 +661,9 @@
     <section id="adminPage" class="page">
 
         <div class="page-heading">
-
             <p>ADMIN CONTROL CENTER</p>
-
             <h1>👑 QUẢN TRỊ HỆ THỐNG</h1>
-
         </div>
-
 
         <div class="admin-stats">
 
@@ -453,8 +687,7 @@
 
         </div>
 
-
-        <!-- USER MANAGEMENT -->
+        <!-- QUAN LY TAI KHOAN -->
 
         <div class="dashboard-card">
 
@@ -481,13 +714,11 @@
 
         </div>
 
-
-        <!-- ALL GAME HISTORY -->
+        <!-- LICH SU TOAN HE THONG -->
 
         <div class="dashboard-card">
 
             <h2>📊 LỊCH SỬ TOÀN HỆ THỐNG</h2>
-
 
             <button
                 type="button"
@@ -498,13 +729,11 @@
 
             </button>
 
-
             <div class="table-scroll">
 
                 <table>
 
                     <thead>
-
                         <tr>
                             <th>Người chơi</th>
                             <th>Trò chơi</th>
@@ -513,7 +742,6 @@
                             <th>Thời gian</th>
                             <th></th>
                         </tr>
-
                     </thead>
 
                     <tbody id="adminHistoryBody"></tbody>
@@ -525,241 +753,211 @@
         </div>
 
     </section>
-    
 
-<!-- ================= QR MỜI CHƠI ================= -->
 
-<section id="qrPage" class="page">
+    <!-- ================= QR MOI CHOI ================= -->
 
-    <div class="page-heading">
-        <p>TẾT 2027</p>
-        <h1>🧧 QR MỜI CHƠI</h1>
-        <p>Chia sẻ may mắn đến bạn bè và người thân.</p>
-    </div>
+    <section id="qrPage" class="page">
 
-    <div class="qr-dashboard">
-
-        <!-- MÃ QR CÁ NHÂN -->
-
-        <div class="dashboard-card qr-main-card">
-
-            <h2>📱 MÃ QR CỦA BẠN</h2>
-
-            <p>
-                Quét mã QR để tham gia thử vận may.
-            </p>
-
-            <div class="qr-image-wrapper">
-                <div id="personalQRCode"></div>
-            </div>
-
-            <p id="qrStatus">
-                Đang tải mã QR...
-            </p>
-
-            <div class="qr-link-group">
-
-                <label for="qrInviteLink">
-                    Đường dẫn mời chơi
-                </label>
-
-                <input
-                    type="text"
-                    id="qrInviteLink"
-                    placeholder="Đang tạo đường dẫn..."
-                    readonly
-                >
-
-            </div>
-
-            <div class="qr-actions">
-
-                <button
-                    type="button"
-                    class="gold-button"
-                    onclick="downloadQRCode()">
-
-                    ⬇️ TẢI MÃ QR
-
-                </button>
-
-                <button
-                    type="button"
-                    class="gold-button"
-                    onclick="copyQRLink()">
-
-                    📋 SAO CHÉP LINK
-
-                </button>
-
-                <button
-                    type="button"
-                    class="gold-button"
-                    onclick="openQRPlayPage()">
-
-                    🔗 MỞ TRANG CHƠI
-
-                </button>
-
-            </div>
-
-            <div class="qr-rules">
-          <div class="qr-rules">
-
-    <h3>📜 Quy định tham gia</h3>
-
-    <p>✓ Không cần đăng ký tài khoản.</p>
-
-    <p>✓ Người chơi phải nhập họ và tên.</p>
-
-    <p>✓ Được chọn một trong 8 trò chơi.</p>
-
-    <p>✓ Mỗi khách chỉ có một lượt nhận thưởng.</p>
-
-</div>
-            </div>
-
+        <div class="page-heading">
+            <p>TẾT 2027</p>
+            <h1>🧧 QR MỜI CHƠI</h1>
+            <p>Chia sẻ may mắn đến bạn bè và người thân.</p>
         </div>
 
-        <!-- THỐNG KÊ KHÁCH MỜI -->
+        <div class="qr-dashboard">
 
-        <div class="qr-statistics">
+            <!-- MA QR CA NHAN -->
 
-            <div class="qr-stat-card">
+            <div class="dashboard-card qr-main-card">
 
-                <span class="qr-stat-icon">👥</span>
+                <h2>📱 MÃ QR CỦA BẠN</h2>
 
-                <h2 id="qrTotalPlayers">0</h2>
+                <p>Quét mã QR để tham gia thử vận may.</p>
 
-                <p>Tổng khách mời</p>
+                <div class="qr-image-wrapper">
+                    <div id="personalQRCode"></div>
+                </div>
 
-            </div>
+                <p id="qrStatus">
+                    Đang tải mã QR...
+                </p>
 
-            <div class="qr-stat-card">
+                <div class="qr-link-group">
 
-                <span class="qr-stat-icon">🎁</span>
+                    <label for="qrInviteLink">
+                        Đường dẫn mời chơi
+                    </label>
 
-                <h2 id="qrPlayedPlayers">0</h2>
+                    <input
+                        type="text"
+                        id="qrInviteLink"
+                        placeholder="Đang tạo đường dẫn..."
+                        readonly
+                    >
 
-                <p>Đã nhận thưởng</p>
+                </div>
 
-            </div>
+                <div class="qr-actions">
 
-            <div class="qr-stat-card">
+                    <button
+                        type="button"
+                        class="gold-button"
+                        onclick="downloadQRCode()">
 
-                <span class="qr-stat-icon">⏳</span>
+                        ⬇️ TẢI MÃ QR
 
-                <h2 id="qrPendingPlayers">0</h2>
+                    </button>
 
-                <p>Chưa chơi</p>
+                    <button
+                        type="button"
+                        class="gold-button"
+                        onclick="copyQRLink()">
 
-            </div>
+                        📋 SAO CHÉP LINK
 
-            <div class="qr-stat-card">
+                    </button>
 
-                <span class="qr-stat-icon">💰</span>
+                    <button
+                        type="button"
+                        class="gold-button"
+                        onclick="openQRPlayPage()">
 
-                <h2 id="qrTotalAmount">0đ</h2>
+                        🔗 MỞ TRANG CHƠI
 
-                <p>Tổng tiền thưởng</p>
+                    </button>
 
-            </div>
+                </div>
 
-        </div>
+                <div class="qr-rules">
 
-        <!-- DANH SÁCH NGƯỜI CHƠI -->
+                    <h3>📜 Quy định tham gia</h3>
 
-        <div class="dashboard-card qr-history-card">
+                    <p>✓ Không cần đăng ký tài khoản.</p>
 
-            <div class="qr-history-header">
+                    <p>✓ Người chơi phải nhập họ và tên.</p>
 
-                <h2>📋 DANH SÁCH NGƯỜI CHƠI</h2>
+                    <p>✓ Được chọn một trong 8 trò chơi.</p>
 
-                <button
-                    type="button"
-                    class="gold-button"
-                    onclick="loadQRPlayers()">
+                    <p>✓ Mỗi khách chỉ có một lượt nhận thưởng.</p>
 
-                    🔄 LÀM MỚI
-
-                </button>
-
-            </div>
-
-            <!-- TÌM KIẾM -->
-
-            <div class="qr-filter">
-
-                <input
-                    type="search"
-                    id="qrSearchInput"
-                    placeholder="🔍 Tìm tên người chơi..."
-                    oninput="filterQRPlayers()"
-                >
-
-                <select
-                    id="qrFilterStatus"
-                    onchange="filterQRPlayers()">
-
-                    <option value="all">
-                        Tất cả người chơi
-                    </option>
-
-                    <option value="played">
-                        Đã nhận thưởng
-                    </option>
-
-                    <option value="pending">
-                        Chưa chơi
-                    </option>
-
-                </select>
+                </div>
 
             </div>
 
-            <!-- BẢNG LỊCH SỬ -->
+            <!-- THONG KE KHACH MOI -->
 
-            <div class="qr-table-wrapper">
+            <div class="qr-statistics">
 
-                <table class="qr-table">
+                <div class="qr-stat-card">
+                    <span class="qr-stat-icon">👥</span>
+                    <h2 id="qrTotalPlayers">0</h2>
+                    <p>Tổng khách mời</p>
+                </div>
 
-                    <thead>
+                <div class="qr-stat-card">
+                    <span class="qr-stat-icon">🎁</span>
+                    <h2 id="qrPlayedPlayers">0</h2>
+                    <p>Đã nhận thưởng</p>
+                </div>
 
-                        <tr>
-                            <th>STT</th>
-                            <th>Họ và tên</th>
-                            <th>Trò chơi</th>
-                            <th>Phần thưởng</th>
-                            <th>Số tiền</th>
-                            <th>Thời gian</th>
-                            <th>Trạng thái</th>
-                        </tr>
+                <div class="qr-stat-card">
+                    <span class="qr-stat-icon">⏳</span>
+                    <h2 id="qrPendingPlayers">0</h2>
+                    <p>Chưa chơi</p>
+                </div>
 
-                    </thead>
+                <div class="qr-stat-card">
+                    <span class="qr-stat-icon">💰</span>
+                    <h2 id="qrTotalAmount">0đ</h2>
+                    <p>Tổng tiền thưởng</p>
+                </div>
 
-                    <tbody id="qrPlayersBody">
+            </div>
 
-                        <tr>
+            <!-- DANH SACH NGUOI CHOI -->
 
-                            <td colspan="7">
-                                Chưa có người tham gia.
-                            </td>
+            <div class="dashboard-card qr-history-card">
 
-                        </tr>
+                <div class="qr-history-header">
 
-                    </tbody>
+                    <h2>📋 DANH SÁCH NGƯỜI CHƠI</h2>
 
-                </table>
+                    <button
+                        type="button"
+                        class="gold-button"
+                        onclick="loadQRPlayers()">
+
+                        🔄 LÀM MỚI
+
+                    </button>
+
+                </div>
+
+                <div class="qr-filter">
+
+                    <input
+                        type="search"
+                        id="qrSearchInput"
+                        placeholder="🔍 Tìm tên người chơi..."
+                        oninput="filterQRPlayers()"
+                    >
+
+                    <select
+                        id="qrFilterStatus"
+                        onchange="filterQRPlayers()">
+
+                        <option value="all">
+                            Tất cả người chơi
+                        </option>
+
+                        <option value="played">
+                            Đã nhận thưởng
+                        </option>
+
+                        <option value="pending">
+                            Chưa chơi
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="qr-table-wrapper">
+
+                    <table class="qr-table">
+
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Họ và tên</th>
+                                <th>Trò chơi</th>
+                                <th>Phần thưởng</th>
+                                <th>Số tiền</th>
+                                <th>Thời gian</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="qrPlayersBody">
+
+                            <tr>
+                                <td colspan="7">
+                                    Chưa có người tham gia.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
 
             </div>
 
         </div>
 
-    </div>
-
-</section>
-
-<!-- ================= END QR ================= -->
+    </section>
 
 </main>
 
@@ -778,10 +976,20 @@
 
         <h1 id="resultAmount"></h1>
 
-        <p>
-            Chúc bạn một năm mới bình an và may mắn!
-        </p>
+        <!-- KET QUA XUC XAC TRONG MODAL -->
 
+        <div id="resultDiceDetails" class="result-dice-details" hidden>
+
+            <div id="resultDiceFaces" class="result-dice-faces"></div>
+
+            <p>
+                Tổng điểm:
+                <strong id="resultDiceTotal">0</strong>
+            </p>
+
+        </div>
+
+        <p>Chúc bạn một năm mới bình an và may mắn!</p>
 
         <button
             type="button"
@@ -799,7 +1007,12 @@
 
 <!-- ================= TOAST ================= -->
 
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div
+    id="toast"
+    class="toast"
+    role="status"
+    aria-live="polite">
+</div>
 
 
 <!-- ================= FOOTER ================= -->
@@ -810,7 +1023,7 @@
 
     <p>Chúc mừng năm mới - An khang thịnh vượng</p>
 
-    <small>Trò chơi giải trí với phần thưởng ảo.</small>
+    <small>Trò chơi giải trí với phần thưởng hấp dẫn</small>
 
 </footer>
 
@@ -819,7 +1032,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<!-- Thư viện tạo mã QR -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script src="config.js"></script>
@@ -827,14 +1039,13 @@
 <script src="app.js"></script>
 
 
-<!-- PASSWORD VISIBILITY -->
+<!-- ================= PASSWORD ================= -->
 
 <script>
 
 function togglePasswordVisibility() {
 
     const password = document.getElementById("password");
-
     const button = document.getElementById("togglePassword");
 
     if (password.type === "password") {
@@ -849,7 +1060,7 @@ function togglePasswordVisibility() {
 
         password.type = "password";
 
-        button.textContent = "👁";
+        button.textContent = "👁️";
 
         button.setAttribute("aria-label", "Hiện mật khẩu");
 
@@ -858,15 +1069,17 @@ function togglePasswordVisibility() {
 }
 
 
-// Ghi nhớ email, không lưu mật khẩu dạng văn bản
+// GHI NHO EMAIL
 
 document.addEventListener("DOMContentLoaded", () => {
 
     const emailInput = document.getElementById("email");
 
-    const rememberCheckbox = document.getElementById("rememberEmail");
+    const rememberCheckbox =
+        document.getElementById("rememberEmail");
 
-    const savedEmail = localStorage.getItem("tet2027_saved_email");
+    const savedEmail =
+        localStorage.getItem("tet2027_saved_email");
 
     if (savedEmail) {
 
@@ -878,9 +1091,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     rememberCheckbox.addEventListener("change", () => {
 
-        if (!rememberCheckbox.checked) {
+        if (rememberCheckbox.checked) {
 
-            localStorage.removeItem("tet2027_saved_email");
+            localStorage.setItem(
+                "tet2027_saved_email",
+                emailInput.value.trim()
+            );
+
+        } else {
+
+            localStorage.removeItem(
+                "tet2027_saved_email"
+            );
 
         }
 
@@ -905,3 +1127,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
 </body>
 </html>
+        

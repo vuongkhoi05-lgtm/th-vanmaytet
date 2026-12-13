@@ -1043,7 +1043,7 @@ async function animateGame(type, result) {
 
         case "dice":
 
-            await animateDice();
+            await animateDice(result);
 
             break;
 
@@ -1140,44 +1140,451 @@ async function animateSelectedChoice(icon) {
 
 async function animateDice() {
 
-    const faces = [
+// =====================================================
+// TẾT 2027 - XÚC XẮC 3D DÀNH CHO NGƯỜI CHƠI QR
+// =====================================================
 
-        "⚀", "⚁", "⚂",
-        "⚃", "⚄", "⚅"
+const guestDicePips = {
+    1: [5],
+    2: [1, 9],
+    3: [1, 5, 9],
+    4: [1, 3, 7, 9],
+    5: [1, 3, 5, 7, 9],
+    6: [1, 3, 4, 6, 7, 9]
+};
 
-    ];
+const guestDiceRotations = {
+    1: [0, 0],
+    2: [0, -90],
+    3: [-90, 0],
+    4: [90, 0],
+    5: [0, 90],
+    6: [0, 180]
+};
 
-    const diceOne = $("diceOne");
+// =====================================================
+// 1. KIỂM TRA KẾT QUẢ
+// =====================================================
 
-    const diceTwo = $("diceTwo");
+function isValidGuestDice(values) {
 
-    if (!diceOne || !diceTwo) return;
+    return Array.isArray(values)
 
-    diceOne.classList.add("rolling");
+        && values.length === 3
 
-    diceTwo.classList.add("rolling");
+        && values.every(value =>
+            Number.isInteger(value) &&
+            value >= 1 &&
+            value <= 6
+        );
 
-    for (let i = 0; i < 20; i++) {
+}
 
-        diceOne.textContent = faces[
-            Math.floor(Math.random() * 6)
-        ];
+// =====================================================
+// 2. TẠO 6 MẶT XÚC XẮC
+// =====================================================
 
-        diceTwo.textContent = faces[
-            Math.floor(Math.random() * 6)
-        ];
+function createGuestDiceFaces() {
 
-        await sleep(100);
+    return Array.from(
+        { length: 6 },
+        (_, index) => {
+
+            const face = index + 1;
+
+            const pips = guestDicePips[face]
+                .map(position => `
+
+                    <span
+                        class="guest-dice-pip"
+                        style="
+                            grid-row:${Math.ceil(position / 3)};
+                            grid-column:${(position - 1) % 3 + 1};
+                        "
+                    ></span>
+
+                `).join("");
+
+            return `
+
+                <div
+                    class="guest-dice-face face-${face}"
+                    data-face="${face}"
+                >
+
+                    ${pips}
+
+                </div>
+
+            `;
+
+        }
+    ).join("");
+
+}
+
+// =====================================================
+// 3. TẠO 3 VIÊN XÚC XẮC
+// =====================================================
+
+function renderGuestDice3D() {
+
+    return `
+
+        <section class="guest-dice3d">
+
+            <div class="guest-dice-heading">
+
+                <h2>🎲 XÚC XẮC TÀI LỘC</h2>
+
+                <p>
+                    3 viên xúc xắc - 24 phần thưởng
+                </p>
+
+            </div>
+
+            <div
+                class="guest-dice-arena"
+                id="guestDiceArena"
+            >
+
+                ${Array.from(
+                    { length: 3 },
+                    (_, index) => `
+
+                        <div
+                            class="guest-dice-scene"
+                            id="guestDiceScene${index + 1}"
+                        >
+
+                            <div
+                                class="guest-dice-cube"
+                                id="guestDiceCube${index + 1}"
+                            >
+
+                                ${createGuestDiceFaces()}
+
+                            </div>
+
+                        </div>
+
+                    `
+                ).join("")}
+
+            </div>
+
+            <div class="guest-dice-scoreboard">
+
+                ${Array.from(
+                    { length: 3 },
+                    (_, index) => `
+
+                        <div class="guest-dice-score">
+
+                            <span>
+                                Xúc xắc ${index + 1}
+                            </span>
+
+                            <strong
+                                id="guestDiceValue${index + 1}"
+                            >
+                                ?
+                            </strong>
+
+                        </div>
+
+                    `
+                ).join("")}
+
+            </div>
+
+            <div class="guest-dice-total">
+
+                <span>TỔNG ĐIỂM</span>
+
+                <strong id="guestDiceTotal">
+                    0
+                </strong>
+
+            </div>
+
+            <div
+                class="guest-dice-status"
+                id="guestDiceStatus"
+                aria-live="polite"
+            >
+
+                Sẵn sàng thử vận may!
+
+            </div>
+
+            <div
+                class="guest-dice-reward"
+                id="guestDiceReward"
+                hidden
+            >
+
+                <h3>🧧 PHẦN THƯỞNG CỦA BẠN</h3>
+
+                <p id="guestDicePrizeName"></p>
+
+                <strong id="guestDicePrizeAmount">
+                    0đ
+                </strong>
+
+                <p id="guestDiceMessage"></p>
+
+            </div>
+
+        </section>
+
+    `;
+
+}
+
+// =====================================================
+// 4. HIỆU ỨNG ĐỔ XÚC XẮC
+// =====================================================
+
+async function animateDice(result) {
+
+    const values = result?.dice_result;
+
+    if (!isValidGuestDice(values)) {
+
+        throw new Error(
+            "Kết quả xúc xắc không hợp lệ. Hãy kiểm tra phần thưởng đã lưu."
+        );
 
     }
 
-    diceOne.classList.remove("rolling");
+    const status = document.getElementById(
+        "guestDiceStatus"
+    );
 
-    diceTwo.classList.remove("rolling");
+    const rewardPanel = document.getElementById(
+        "guestDiceReward"
+    );
 
-    await sleep(500);
+    if (!status || !rewardPanel) {
+
+        throw new Error(
+            "Không tìm thấy giao diện xúc xắc."
+        );
+
+    }
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    rewardPanel.hidden = true;
+
+    status.textContent =
+        "🎲 Đang đổ xúc xắc...";
+
+    document.getElementById(
+        "guestDiceTotal"
+    ).textContent = "?";
+
+    // Chuẩn bị từng viên xúc xắc
+
+    for (let i = 1; i <= 3; i++) {
+
+        const cube = document.getElementById(
+            "guestDiceCube" + i
+        );
+
+        const scene = document.getElementById(
+            "guestDiceScene" + i
+        );
+
+        const score = document.getElementById(
+            "guestDiceValue" + i
+        );
+
+        if (!cube || !scene || !score) {
+
+            throw new Error(
+                "Thiếu thành phần xúc xắc " + i
+            );
+
+        }
+
+        score.textContent = "?";
+
+        cube.style.transition = "none";
+
+        cube.style.transform = `
+            rotateX(-20deg)
+            rotateY(25deg)
+        `;
+
+        scene.style.transition = "none";
+
+        scene.style.transform =
+            "translate(0px, 0px)";
+
+    }
+
+    // Buộc trình duyệt cập nhật vị trí ban đầu
+
+    document.getElementById(
+        "guestDiceArena"
+    ).getBoundingClientRect();
+
+    // Bắt đầu xoay 3D
+
+    for (let i = 1; i <= 3; i++) {
+
+        const cube = document.getElementById(
+            "guestDiceCube" + i
+        );
+
+        const scene = document.getElementById(
+            "guestDiceScene" + i
+        );
+
+        const value = values[i - 1];
+
+        const rotation =
+            guestDiceRotations[value];
+
+        const randomTurnsX =
+            3 + Math.floor(Math.random() * 4);
+
+        const randomTurnsY =
+            4 + Math.floor(Math.random() * 4);
+
+        const rotateX =
+            randomTurnsX * 360 + rotation[0];
+
+        const rotateY =
+            randomTurnsY * 360 + rotation[1];
+
+        const moveX =
+            Math.random() * 16 - 8;
+
+        const moveY =
+            Math.random() * 28 - 14;
+
+        const duration =
+            1.7 + i * 0.2;
+
+        cube.style.transition = reducedMotion
+
+            ? "none"
+
+            : `transform ${duration}s
+                cubic-bezier(.12,.65,.2,1)`;
+
+        cube.style.transform = `
+
+            rotateX(${rotateX}deg)
+
+            rotateY(${rotateY}deg)
+
+        `;
+
+        scene.style.transition = reducedMotion
+
+            ? "none"
+
+            : `transform ${duration}s ease-out`;
+
+        scene.style.transform = `
+
+            translate(
+                ${moveX}px,
+                ${moveY}px
+            )
+
+        `;
+
+    }
+
+    // Chờ 3 viên xúc xắc dừng lại
+
+    await new Promise(resolve =>
+
+        setTimeout(
+            resolve,
+            reducedMotion ? 0 : 2400
+        )
+
+    );
+
+    // Hiển thị số điểm từng viên
+
+    values.forEach((value, index) => {
+
+        document.getElementById(
+
+            "guestDiceValue" + (index + 1)
+
+        ).textContent = value;
+
+    });
+
+    // Tính tổng điểm
+
+    const total = values.reduce(
+
+        (sum, value) => sum + value,
+
+        0
+
+    );
+
+    document.getElementById(
+        "guestDiceTotal"
+    ).textContent = total;
+
+    // Hiển thị phần thưởng
+
+    showGuestDiceReward(result);
 
 }
+
+// =====================================================
+// 5. HIỂN THỊ PHẦN THƯỞNG
+// =====================================================
+
+function showGuestDiceReward(result) {
+
+    document.getElementById(
+        "guestDicePrizeName"
+    ).textContent = result.prize_name;
+
+    document.getElementById(
+        "guestDicePrizeAmount"
+    ).textContent =
+
+        Number(result.amount || 0)
+            .toLocaleString("vi-VN") + "đ";
+
+    document.getElementById(
+        "guestDiceMessage"
+    ).textContent =
+
+        result.message || "Chúc mừng năm mới!";
+
+    document.getElementById(
+        "guestDiceReward"
+    ).hidden = false;
+
+    document.getElementById(
+        "guestDiceStatus"
+    ).textContent =
+
+        "🎉 Đã có kết quả!";
+}
+
+}
+
+// =====================================================
+// END - XÚC XẮC 3D QR
+// =====================================================
 
 // =====================================================
 // 17. HIỆU ỨNG MÁY QUAY TÀI LỘC

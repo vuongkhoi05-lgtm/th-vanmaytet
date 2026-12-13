@@ -2026,3 +2026,897 @@ footer small {
 #qrPage .qr-history-header button:active {
     transform: scale(0.97);
 }
+/* =====================================================
+   TẾT 2027 - XÚC XẮC TÀI LỘC 3D
+   ===================================================== */
+
+/* ẨN CÁC THÀNH PHẦN */
+
+#dice3DGame[hidden],
+#diceSettingsPanel[hidden],
+#normalSettingsPanel[hidden],
+#diceRewardPanel[hidden],
+#resultDiceDetails[hidden],
+#gameVisual[hidden] {
+    display: none !important;
+}
+
+/* =====================================================
+   1. KHUNG TRÒ CHƠI
+   ===================================================== */
+
+.dice3d-game {
+    width: 100%;
+    max-width: 950px;
+    box-sizing: border-box;
+    margin: 20px auto;
+    padding: 25px;
+    border: 2px solid #e6bc58;
+    border-radius: 24px;
+    background: radial-gradient(
+        ellipse at center,
+        #ae1730,
+        #65000d
+    );
+    color: #fff5d5;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,.3);
+}
+
+.dice3d-heading {
+    margin-bottom: 20px;
+}
+
+.dice3d-heading h2,
+.dice3d-heading h3 {
+    color: #ffe28a;
+    font-size: 25px;
+    margin: 15px 0;
+}
+
+.dice3d-heading p {
+    color: #ffeac4;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.dice3d-label {
+    display: inline-block;
+    padding: 8px 18px;
+    border: 1px solid #edc66e;
+    border-radius: 30px;
+    background: rgba(255,215,100,.12);
+    color: #ffe39a;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* =====================================================
+   2. SÂN ĐỔ XÚC XẮC
+   ===================================================== */
+
+.dice-arena {
+    --dice-size: 110px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 65px;
+    min-height: 240px;
+    padding: 40px 20px;
+    margin: 20px auto;
+    box-sizing: border-box;
+
+    background: radial-gradient(
+        ellipse at center,
+        #bc2338,
+        #790013
+    );
+
+    border: 2px solid #dcaa49;
+    border-radius: 25px;
+
+    box-shadow:
+        inset 0 0 35px rgba(0,0,0,.35),
+        0 8px 20px rgba(0,0,0,.2);
+}
+
+/* =====================================================
+   3. KHÔNG GIAN 3D
+   ===================================================== */
+
+.dice-scene {
+    position: relative;
+    width: var(--dice-size);
+    height: var(--dice-size);
+
+    perspective: 850px;
+    flex-shrink: 0;
+    z-index: 1;
+}
+
+.dice-scene::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 20px;
+    left: 0;
+    bottom: -40px;
+
+    background: rgba(0,0,0,.45);
+
+    filter: blur(12px);
+    border-radius: 50%;
+
+    pointer-events: none;
+}
+
+/* =====================================================
+   4. KHỐI XÚC XẮC 3D
+   ===================================================== */
+
+.dice-cube {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    transform-style: preserve-3d;
+
+    transform:
+        rotateX(-20deg)
+        rotateY(25deg);
+
+    will-change: transform;
+}
+
+/* =====================================================
+   5. THIẾT KẾ 6 MẶT XÚC XẮC
+   ===================================================== */
+
+.dice-face {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    box-sizing: border-box;
+
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+
+    align-items: center;
+    justify-items: center;
+
+    padding: 12%;
+
+    background: linear-gradient(
+        145deg,
+        #ffffff,
+        #f5f0df,
+        #d4cdbd
+    );
+
+    border: 1px solid #c9c0af;
+    border-radius: 10%;
+
+    box-shadow:
+        inset 3px 3px 8px rgba(255,255,255,.9),
+        inset -3px -3px 8px rgba(0,0,0,.12);
+
+    backface-visibility: hidden;
+}
+
+/* MẶT 1 */
+
+.dice-face.face-1 {
+    transform:
+        rotateY(0deg)
+        translateZ(calc(var(--dice-size) / 2));
+}
+
+/* MẶT 2 */
+
+.dice-face.face-2 {
+    transform:
+        rotateY(90deg)
+        translateZ(calc(var(--dice-size) / 2));
+}
+
+/* MẶT 3 */
+
+.dice-face.face-3 {
+    transform:
+        rotateX(90deg)
+        translateZ(calc(var(--dice-size) / 2));
+}
+
+/* MẶT 4 */
+
+.dice-face.face-4 {
+    transform:
+        rotateX(-90deg)
+        translateZ(calc(var(--dice-size) / 2));
+}
+
+/* MẶT 5 */
+
+.dice-face.face-5 {
+    transform:
+        rotateY(-90deg)
+        translateZ(calc(var(--dice-size) / 2));
+}
+
+/* MẶT 6 */
+
+.dice-face.face-6 {
+    transform:
+        rotateY(180deg)
+        translateZ(calc(var(--dice-size) / 2));
+}
+
+/* =====================================================
+   6. CHẤM TRÊN XÚC XẮC
+   ===================================================== */
+
+.dice-pip {
+    display: block;
+
+    width: 65%;
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle at 35% 30%,
+        #555555,
+        #171717,
+        #000000
+    );
+
+    box-shadow:
+        inset 1px 2px 4px rgba(0,0,0,.7),
+        0 1px 1px rgba(255,255,255,.8);
+}
+
+/* CHẤM ĐỎ MẶT 1 */
+
+.face-1 .dice-pip {
+    width: 100%;
+
+    background: radial-gradient(
+        circle at 35% 30%,
+        #ff5252,
+        #cb001e,
+        #730014
+    );
+}
+
+/* CHẤM ĐỎ MẶT 4 */
+
+.face-4 .dice-pip {
+    background: radial-gradient(
+        circle at 35% 30%,
+        #ff5252,
+        #b0001b,
+        #720011
+    );
+}
+
+/* =====================================================
+   7. BẢNG ĐIỂM 3 VIÊN XÚC XẮC
+   ===================================================== */
+
+.dice-scoreboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 15px;
+    max-width: 650px;
+    margin: 25px auto;
+}
+
+.dice-score-card {
+    padding: 18px 8px;
+
+    border: 1px solid #d4a744;
+    border-radius: 18px;
+
+    background: linear-gradient(
+        145deg,
+        #8b071e,
+        #54000c
+    );
+}
+
+.dice-score-card span {
+    display: block;
+    margin-bottom: 8px;
+
+    color: #ffe6aa;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.dice-score-card strong {
+    display: block;
+
+    color: #ffe184;
+    font-size: 38px;
+    font-weight: 900;
+}
+
+/* =====================================================
+   8. TỔNG ĐIỂM
+   ===================================================== */
+
+.dice-total-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    max-width: 260px;
+    padding: 20px;
+    margin: 20px auto;
+
+    border: 2px solid #ffe5a0;
+    border-radius: 20px;
+
+    background: linear-gradient(
+        135deg,
+        #fff0bf,
+        #dca83e
+    );
+
+    color: #760016;
+}
+
+.dice-total-card span {
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.dice-total-card strong {
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1.3;
+}
+
+/* =====================================================
+   9. HIỂN THỊ PHẦN THƯỞNG
+   ===================================================== */
+
+.dice-reward-panel {
+    padding: 25px;
+    margin: 25px auto;
+
+    border: 2px solid #e6bb59;
+    border-radius: 22px;
+
+    background: linear-gradient(
+        145deg,
+        #fff5d5,
+        #f3ce74
+    );
+
+    color: #780014;
+
+    box-shadow: 0 8px 25px rgba(0,0,0,.25);
+
+    animation: diceRewardAppear .5s ease-out;
+}
+
+#diceRewardName {
+    color: #850018;
+    font-size: 24px;
+    font-weight: 900;
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+}
+
+#diceRewardAmount {
+    display: block;
+    color: #a60020;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 900;
+    margin: 15px 0;
+    overflow-wrap: anywhere;
+}
+
+#diceRewardMessage {
+    color: #754600;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+@keyframes diceRewardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* =====================================================
+   10. TRẠNG THÁI ĐỔ XÚC XẮC
+   ===================================================== */
+
+.dice-rolling-status {
+    min-height: 25px;
+    margin: 15px 0;
+
+    color: #ffe39c;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+/* =====================================================
+   11. TRANG CÀI ĐẶT 24 PHẦN THƯỞNG
+   ===================================================== */
+
+.dice-settings-panel {
+    width: 100%;
+    box-sizing: border-box;
+
+    margin: 20px auto;
+    padding: 25px;
+
+    background: linear-gradient(
+        145deg,
+        #930d25,
+        #59000d
+    );
+
+    border: 2px solid #dcb252;
+    border-radius: 22px;
+
+    color: #fff2cf;
+}
+
+.dice-settings-panel h2,
+.dice-settings-panel h3 {
+    color: #ffe08a;
+    margin-bottom: 15px;
+}
+
+.dice-settings-panel p {
+    line-height: 1.7;
+}
+
+/* =====================================================
+   12. THỐNG KÊ TỶ LỆ
+   ===================================================== */
+
+.dice-settings-stats,
+.dice-settings-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.dice-settings-stat,
+.dice-stat-card {
+    padding: 18px 10px;
+
+    border: 1px solid #d5a742;
+    border-radius: 16px;
+
+    background: rgba(255,220,130,.1);
+
+    text-align: center;
+}
+
+#diceSettingsCount,
+#diceActiveCount,
+#diceTotalWeight,
+#diceTotalProbability {
+    display: block;
+
+    color: #ffe17f;
+    font-size: 26px;
+    font-weight: 900;
+
+    margin: 8px 0;
+}
+
+/* =====================================================
+   13. BẢNG 24 PHẦN THƯỞNG
+   ===================================================== */
+
+.dice-settings-table-wrapper {
+    width: 100%;
+
+    overflow-x: auto;
+
+    margin: 20px 0;
+
+    border: 1px solid #cda147;
+    border-radius: 15px;
+}
+
+.dice-settings-table {
+    width: 100%;
+    min-width: 780px;
+
+    border-collapse: collapse;
+    background: rgba(60,0,10,.35);
+}
+
+.dice-settings-table th {
+    padding: 15px 10px;
+
+    background: linear-gradient(
+        135deg,
+        #f8df8c,
+        #d5a038
+    );
+
+    color: #710013;
+    font-size: 14px;
+    font-weight: 900;
+
+    text-align: center;
+    white-space: nowrap;
+}
+
+.dice-settings-table td {
+    padding: 12px 8px;
+
+    border-bottom: 1px solid rgba(255,220,120,.18);
+
+    color: #fff4d4;
+    text-align: center;
+
+    vertical-align: middle;
+}
+
+.dice-settings-table tbody tr:nth-child(even) {
+    background: rgba(255,255,255,.035);
+}
+
+.dice-settings-table tbody tr:hover {
+    background: rgba(255,220,130,.08);
+}
+
+.dice-setting-faces {
+    color: #fff6de;
+    font-size: 30px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.dice-settings-table small {
+    color: #f5d795;
+}
+
+/* =====================================================
+   14. Ô NHẬP TÊN, TIỀN VÀ TRỌNG SỐ
+   ===================================================== */
+
+.dice-name-input,
+.dice-amount-input,
+.dice-weight-input {
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 12px 10px;
+
+    border: 1px solid #d2a744;
+    border-radius: 9px;
+
+    background: #fff6de;
+    color: #700014;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    outline: none;
+
+    transition:
+        border-color .2s,
+        box-shadow .2s;
+}
+
+.dice-name-input {
+    min-width: 160px;
+}
+
+.dice-amount-input {
+    min-width: 105px;
+    text-align: center;
+}
+
+.dice-weight-input {
+    min-width: 80px;
+    text-align: center;
+}
+
+.dice-name-input:focus,
+.dice-amount-input:focus,
+.dice-weight-input:focus {
+    border-color: #ffe398;
+
+    box-shadow:
+        0 0 0 3px rgba(255,220,120,.25);
+}
+
+.dice-probability {
+    min-width: 85px;
+
+    color: #ffe28a !important;
+
+    font-size: 15px;
+    font-weight: 900;
+
+    font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================
+   15. CÁC NÚT CÀI ĐẶT
+   ===================================================== */
+
+.dice-settings-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+    margin: 20px 0;
+}
+
+#resetDiceWeightsBtn,
+#reloadDiceSettingsBtn,
+#saveDiceSettingsBtn {
+    min-height: 45px;
+
+    padding: 13px 20px;
+
+    border: 1px solid #e9c76e;
+    border-radius: 12px;
+
+    background: linear-gradient(
+        145deg,
+        #fff1bf,
+        #e3b64e
+    );
+
+    color: #780017;
+
+    font-size: 14px;
+    font-weight: 900;
+
+    cursor: pointer;
+
+    transition:
+        transform .2s,
+        box-shadow .2s;
+}
+
+#resetDiceWeightsBtn:hover:not(:disabled),
+#reloadDiceSettingsBtn:hover:not(:disabled),
+#saveDiceSettingsBtn:hover:not(:disabled) {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 6px 18px rgba(255,200,70,.2);
+}
+
+#saveDiceSettingsBtn {
+    background: linear-gradient(
+        145deg,
+        #ffecaa,
+        #d79b27
+    );
+}
+
+#resetDiceWeightsBtn:disabled,
+#reloadDiceSettingsBtn:disabled,
+#saveDiceSettingsBtn:disabled {
+    opacity: .5;
+
+    cursor: not-allowed;
+    transform: none;
+}
+
+#diceSettingsMessage {
+    min-height: 24px;
+    margin: 15px 0;
+
+    text-align: center;
+
+    color: #ffe7a5;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+/* =====================================================
+   16. MODAL KẾT QUẢ
+   ===================================================== */
+
+.result-dice-details {
+    margin: 20px auto;
+    padding: 18px;
+
+    border: 1px solid #d8b152;
+    border-radius: 15px;
+
+    background: rgba(255,219,120,.1);
+
+    text-align: center;
+}
+
+#resultDiceFaces {
+    display: block;
+
+    font-size: 45px;
+    line-height: 1.5;
+
+    margin-bottom: 10px;
+}
+
+#resultDiceTotal {
+    color: #d39b21;
+
+    font-size: 30px;
+    font-weight: 900;
+}
+
+/* =====================================================
+   17. GIAO DIỆN TABLET
+   ===================================================== */
+
+@media (max-width: 900px) {
+
+    .dice-arena {
+        --dice-size: 90px;
+
+        gap: 45px;
+        min-height: 210px;
+    }
+
+    .dice-settings-stats,
+    .dice-settings-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+/* =====================================================
+   18. GIAO DIỆN ĐIỆN THOẠI
+   ===================================================== */
+
+@media (max-width: 600px) {
+
+    .dice3d-game {
+        padding: 12px;
+        border-radius: 16px;
+    }
+
+    .dice3d-heading h2,
+    .dice3d-heading h3 {
+        font-size: 20px;
+    }
+
+    .dice-arena {
+        --dice-size: 65px;
+
+        gap: 24px;
+        min-height: 175px;
+        padding: 35px 10px;
+
+        border-radius: 18px;
+    }
+
+    .dice-scene {
+        perspective: 600px;
+    }
+
+    .dice-scoreboard {
+        gap: 7px;
+    }
+
+    .dice-score-card {
+        padding: 12px 5px;
+        border-radius: 12px;
+    }
+
+    .dice-score-card span {
+        font-size: 11px;
+    }
+
+    .dice-score-card strong {
+        font-size: 28px;
+    }
+
+    .dice-total-card {
+        max-width: 200px;
+        padding: 12px;
+    }
+
+    .dice-total-card strong {
+        font-size: 38px;
+    }
+
+    .dice-reward-panel {
+        padding: 15px;
+    }
+
+    #diceRewardName {
+        font-size: 20px;
+    }
+
+    #diceRewardAmount {
+        font-size: 30px;
+    }
+
+    .dice-settings-panel {
+        padding: 12px;
+    }
+
+    .dice-settings-stats,
+    .dice-settings-summary {
+        gap: 8px;
+    }
+
+    #diceSettingsCount,
+    #diceActiveCount,
+    #diceTotalWeight,
+    #diceTotalProbability {
+        font-size: 22px;
+    }
+
+    .dice-settings-actions {
+        flex-direction: column;
+    }
+
+    #resetDiceWeightsBtn,
+    #reloadDiceSettingsBtn,
+    #saveDiceSettingsBtn {
+        width: 100%;
+    }
+
+    #resultDiceFaces {
+        font-size: 36px;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .dice-arena {
+        --dice-size: 52px;
+
+        gap: 20px;
+    }
+
+}
+
+/* =====================================================
+   19. HỖ TRỢ GIẢM CHUYỂN ĐỘNG
+   ===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .dice-cube,
+    .dice-scene,
+    .dice-reward-panel {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}
+
+/* =====================================================
+   END - XÚC XẮC TÀI LỘC 3D
+   ===================================================== */

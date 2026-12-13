@@ -3099,3 +3099,749 @@ db.auth.onAuthStateChange((event, session) => {
 // =====================================================
 // KẾT THÚC HỆ THỐNG QR MỜI CHƠI
 // =====================================================
+
+// =====================================================
+// NÂNG CẤP XÚC XẮC 3D - 24 PHẦN THƯỞNG
+// DÁN VÀO CUỐI APP.JS CŨ
+// =====================================================
+
+const oldRenderGameVisual = renderGameVisual;
+const oldPlaySelectedGame = playSelectedGame;
+const oldLoadSettings = loadSettings;
+const oldShowResult = showResult;
+
+const diceDots = {
+    1: [5],
+    2: [1, 9],
+    3: [1, 5, 9],
+    4: [1, 3, 7, 9],
+    5: [1, 3, 5, 7, 9],
+    6: [1, 3, 4, 6, 7, 9]
+};
+
+const diceRotations = {
+    1: [0, 0],
+    2: [0, -90],
+    3: [-90, 0],
+    4: [90, 0],
+    5: [0, 90],
+    6: [0, 180]
+};
+
+let diceRollCount = 0;
+let diceConfigOwner = null;
+let diceConfigBusy = false;
+let diceLoadVersion = 0;
+
+function diceElement(id) {
+    return document.getElementById(id);
+}
+
+function validDiceResult(values) {
+    return Array.isArray(values)
+        && values.length === 3
+        && values.every(n =>
+            Number.isInteger(n) && n >= 1 && n <= 6
+        );
+}
+
+// =====================================================
+// 1. HIỂN THỊ 3 VIÊN XÚC XẮC
+// =====================================================
+
+renderGameVisual = function(type) {
+
+    const panel = diceElement("dice3DGame");
+    const visual = diceElement("gameVisual");
+
+    panel.hidden = type !== "dice";
+    visual.hidden = type === "dice";
+
+    if (type !== "dice") {
+        return oldRenderGameVisual(type);
+    }
+
+    visual.innerHTML = "";
+
+    diceElement("gameChoices").innerHTML = "";
+
+    diceElement("playGameBtn").textContent =
+        "🎲 ĐỔ XÚC XẮC";
+
+    initializeDice3D();
+};
+
+function initializeDice3D() {
+
+    diceRollCount = 0;
+
+    document.querySelectorAll(
+        "#diceArena .dice-face"
+    ).forEach(face => {
+
+        const value = Number(face.dataset.face);
+
+        face.innerHTML = diceDots[value].map(position => `
+            <span class="dice-pip"
+                style="
+                    grid-row:${Math.ceil(position / 3)};
+                    grid-column:${(position - 1) % 3 + 1};
+                ">
+            </span>
+        `).join("");
+
+    });
+
+    for (let i = 1; i <= 3; i++) {
+
+        const cube = diceElement("diceCube" + i);
+        const scene = diceElement("diceScene" + i);
+
+        cube.style.transition = "none";
+
+        cube.style.transform =
+            "rotateX(-20deg) rotateY(25deg)";
+
+        scene.style.transform = "";
+
+        diceElement("diceValue" + i).textContent = "?";
+    }
+
+    diceElement("diceTotal").textContent = "0";
+
+    diceElement("diceRewardPanel").hidden = true;
+
+    diceElement("diceRollingStatus").textContent =
+        "Sẵn sàng thử vận may!";
+}
+
+// =====================================================
+// 2. PHÂN LOẠI TRÒ CHƠI
+// =====================================================
+
+playSelectedGame = async function() {
+
+    if (selectedGame === "dice") {
+        return playDice3D();
+    }
+
+    return oldPlaySelectedGame();
+};
+
+// =====================================================
+// 3. ĐỔ XÚC XẮC VÀ LẤY KẾT QUẢ SUPABASE
+// =====================================================
+
+async function playDice3D() {
+
+    if (!currentUser || drawing ||
+        selectedGame !== "dice") return;
+
+    drawing = true;
+
+    const button = diceElement("playGameBtn");
+    const status = diceElement("diceRollingStatus");
+
+    button.disabled = true;
+
+    button.textContent = "ĐANG ĐỔ XÚC XẮC...";
+
+    status.textContent = "Đang lấy kết quả...";
+
+    diceElement("diceRewardPanel").hidden = true;
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "draw_game",
+            {
+                p_game_type: "dice"
+            }
+        );
+
+        if (error) throw error;
+
+        const result = data;
+
+        if (!result ||
+            !validDiceResult(result.dice_result)) {
+
+            throw new Error(
+                "Kết quả xúc xắc không hợp lệ. Hãy kiểm tra lịch sử."
+            );
+        }
+
+        status.textContent = "🎲 Đang đổ xúc xắc...";
+
+        await animateDice3D(result.dice_result);
+
+        displayDiceReward(result);
+
+        showResult(result);
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent = error.message;
+
+        notify(error.message);
+
+    } finally {
+
+        drawing = false;
+
+        button.disabled = false;
+
+        button.textContent = "🎲 ĐỔ LẠI";
+
+    }
+}
+
+// =====================================================
+// 4. HIỆU ỨNG XOAY 3D
+// =====================================================
+
+async function animateDice3D(values) {
+
+    diceRollCount++;
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    for (let i = 1; i <= 3; i++) {
+
+        const cube = diceElement("diceCube" + i);
+
+        const scene = diceElement("diceScene" + i);
+
+        const value = values[i - 1];
+
+        const [x, y] = diceRotations[value];
+
+        const randomX = Math.random() * 20 - 10;
+
+        const randomY = Math.random() * 30 - 15;
+
+        const rotateX = diceRollCount * 1080 + x;
+
+        const rotateY = diceRollCount * 1440 + y;
+
+        diceElement("diceValue" + i).textContent = "?";
+
+        cube.style.transition = reducedMotion
+            ? "none"
+            : `transform ${1.6 + i * 0.15}s
+                cubic-bezier(.12,.65,.2,1)`;
+
+        cube.style.transform = `
+            rotateX(${rotateX}deg)
+            rotateY(${rotateY}deg)
+        `;
+
+        scene.style.transition = reducedMotion
+            ? "none"
+            : "transform 1.8s ease-out";
+
+        scene.style.transform = `
+            translate(${randomX}px, ${randomY}px)
+        `;
+    }
+
+    await new Promise(resolve =>
+        setTimeout(resolve, reducedMotion ? 0 : 2150)
+    );
+
+    values.forEach((value, index) => {
+
+        diceElement(
+            "diceValue" + (index + 1)
+        ).textContent = value;
+
+    });
+
+    diceElement("diceTotal").textContent =
+        values.reduce((sum, value) => sum + value, 0);
+}
+
+// =====================================================
+// 5. HIỂN THỊ PHẦN THƯỞNG
+// =====================================================
+
+function displayDiceReward(result) {
+
+    diceElement("diceRewardName").textContent =
+        result.prize_name;
+
+    diceElement("diceRewardAmount").textContent =
+        money(result.amount);
+
+    diceElement("diceRewardMessage").textContent =
+        result.message || "";
+
+    diceElement("diceRewardPanel").hidden = false;
+
+    diceElement("diceRollingStatus").textContent =
+        "🎉 Đã có kết quả!";
+}
+
+// =====================================================
+// 6. MODAL KẾT QUẢ XÚC XẮC
+// =====================================================
+
+showResult = function(result) {
+
+    const details = diceElement("resultDiceDetails");
+
+    const values = result.dice_result;
+
+    const isDice = validDiceResult(values);
+
+    details.hidden = !isDice;
+
+    if (isDice) {
+
+        const symbols = [
+            "⚀", "⚁", "⚂",
+            "⚃", "⚄", "⚅"
+        ];
+
+        diceElement("resultDiceFaces").textContent =
+            values.map(value =>
+                symbols[value - 1]
+            ).join(" ");
+
+        diceElement("resultDiceTotal").textContent =
+            values.reduce((sum, value) =>
+                sum + value, 0
+            );
+    }
+
+    oldShowResult(result);
+};
+
+// =====================================================
+// 7. PHÂN LOẠI TRANG CÀI ĐẶT
+// =====================================================
+
+loadSettings = async function() {
+
+    const gameType =
+        diceElement("settingsGameSelect").value;
+
+    const isDice = gameType === "dice";
+
+    diceElement("normalSettingsPanel").hidden = isDice;
+
+    diceElement("diceSettingsPanel").hidden = !isDice;
+
+    if (isDice) {
+
+        return loadDiceSettings();
+
+    }
+
+    return oldLoadSettings();
+};
+
+// =====================================================
+// 8. KHÓA NÚT CÀI ĐẶT
+// =====================================================
+
+function disableDiceSettings(disabled) {
+
+    [
+        "saveDiceSettingsBtn",
+        "resetDiceWeightsBtn",
+        "reloadDiceSettingsBtn"
+    ].forEach(id => {
+
+        diceElement(id).disabled = disabled;
+
+    });
+}
+
+// =====================================================
+// 9. TẢI 24 PHẦN THƯỞNG
+// =====================================================
+
+async function loadDiceSettings() {
+
+    if (!currentUser || diceConfigBusy) return;
+
+    const owner = currentUser.id;
+
+    const version = ++diceLoadVersion;
+
+    const body = diceElement("diceSettingsBody");
+
+    const message = diceElement("diceSettingsMessage");
+
+    diceConfigOwner = null;
+
+    disableDiceSettings(true);
+
+    message.textContent = "";
+
+    body.innerHTML = `
+        <tr>
+            <td colspan="6">
+                Đang tải 24 phần thưởng...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "get_dice_settings"
+        );
+
+        if (error) throw error;
+
+        if (version !== diceLoadVersion ||
+            currentUser?.id !== owner) return;
+
+        if (!Array.isArray(data) ||
+            data.length !== 24) {
+
+            throw new Error(
+                "Không nhận được đủ 24 phần thưởng."
+            );
+        }
+
+        body.innerHTML = data.map((item, index) => {
+
+            const values = [
+                Number(item.dice_1),
+                Number(item.dice_2),
+                Number(item.dice_3)
+            ];
+
+            const symbols = [
+                "⚀", "⚁", "⚂",
+                "⚃", "⚄", "⚅"
+            ];
+
+            const faces = values.map(value =>
+                symbols[value - 1]
+            ).join(" ");
+
+            return `
+                <tr data-combination-id="${Number(item.combination_id)}">
+
+                    <td>${index + 1}</td>
+
+                    <td>
+
+                        <div class="dice-setting-faces">
+                            ${faces}
+                        </div>
+
+                        <small>
+                            ${values.join(" - ")}
+                        </small>
+
+                    </td>
+
+                    <td>
+
+                        <input
+                            class="dice-name-input"
+                            maxlength="200"
+                            value="${escapeHTML(item.prize_name)}"
+                        >
+
+                    </td>
+
+                    <td>
+
+                        <input
+                            class="dice-amount-input"
+                            type="number"
+                            min="0"
+                            max="2147483647"
+                            step="1"
+                            value="${Number(item.amount)}"
+                        >
+
+                    </td>
+
+                    <td>
+
+                        <input
+                            class="dice-weight-input"
+                            type="number"
+                            min="0"
+                            max="1000000"
+                            step="any"
+                            value="${Number(item.weight)}"
+                            oninput="updateDiceProbability()"
+                        >
+
+                    </td>
+
+                    <td class="dice-probability">
+                        0%
+                    </td>
+
+                </tr>
+            `;
+
+        }).join("");
+
+        diceConfigOwner = owner;
+
+        updateDiceProbability();
+
+    } catch (error) {
+
+        if (version === diceLoadVersion &&
+            currentUser?.id === owner) {
+
+            message.textContent = error.message;
+
+        }
+
+    } finally {
+
+        if (version === diceLoadVersion &&
+            currentUser?.id === owner) {
+
+            disableDiceSettings(!diceConfigOwner);
+
+            diceElement(
+                "reloadDiceSettingsBtn"
+            ).disabled = false;
+
+        }
+    }
+}
+
+// =====================================================
+// 10. TỰ ĐỘNG TÍNH TỶ LỆ
+// =====================================================
+
+function updateDiceProbability() {
+
+    const rows = [
+        ...document.querySelectorAll(
+            "#diceSettingsBody tr[data-combination-id]"
+        )
+    ];
+
+    const weights = rows.map(row => {
+
+        const value = Number(
+            row.querySelector(
+                ".dice-weight-input"
+            ).value
+        );
+
+        return Number.isFinite(value) && value >= 0
+            ? value
+            : 0;
+
+    });
+
+    const total = weights.reduce(
+        (sum, value) => sum + value, 0
+    );
+
+    rows.forEach((row, index) => {
+
+        const probability = total > 0
+            ? weights[index] / total * 100
+            : 0;
+
+        row.querySelector(
+            ".dice-probability"
+        ).textContent =
+            probability.toFixed(4) + "%";
+
+    });
+
+    diceElement("diceSettingsCount").textContent =
+        rows.length;
+
+    diceElement("diceActiveCount").textContent =
+        weights.filter(value => value > 0).length;
+
+    diceElement("diceTotalWeight").textContent =
+        total.toLocaleString("vi-VN");
+
+    diceElement("diceTotalProbability").textContent =
+        total > 0 ? "100%" : "0%";
+}
+
+// =====================================================
+// 11. CHIA ĐỀU 24 PHẦN THƯỞNG
+// =====================================================
+
+function resetDiceWeights() {
+
+    if (!currentUser || diceConfigBusy ||
+        diceConfigOwner !== currentUser.id) return;
+
+    document.querySelectorAll(
+        "#diceSettingsBody .dice-weight-input"
+    ).forEach(input => {
+
+        input.value = 1;
+
+    });
+
+    updateDiceProbability();
+
+    diceElement("diceSettingsMessage").textContent =
+        "Đã chia đều 24 giải. Nhấn LƯU để áp dụng.";
+
+    notify("Mỗi giải có tỷ lệ khoảng 4,1667%.");
+}
+
+// =====================================================
+// 12. LƯU CÀI ĐẶT 24 PHẦN THƯỞNG
+// =====================================================
+
+async function saveDiceSettings() {
+
+    if (!currentUser || diceConfigBusy ||
+        diceConfigOwner !== currentUser.id) return;
+
+    const owner = currentUser.id;
+
+    const message =
+        diceElement("diceSettingsMessage");
+
+    const rows = [
+        ...document.querySelectorAll(
+            "#diceSettingsBody tr[data-combination-id]"
+        )
+    ];
+
+    const settings = rows.map(row => ({
+
+        combination_id:
+            Number(row.dataset.combinationId),
+
+        prize_name:
+            row.querySelector(
+                ".dice-name-input"
+            ).value.trim(),
+
+        amount:
+            row.querySelector(
+                ".dice-amount-input"
+            ).valueAsNumber,
+
+        weight:
+            row.querySelector(
+                ".dice-weight-input"
+            ).valueAsNumber
+
+    }));
+
+    if (settings.length !== 24) {
+
+        message.textContent =
+            "Phải có đủ 24 phần thưởng.";
+
+        return;
+    }
+
+    const invalid = settings.some(item =>
+
+        !item.prize_name ||
+
+        item.prize_name.length > 200 ||
+
+        !Number.isInteger(item.amount) ||
+
+        item.amount < 0 ||
+
+        item.amount > 2147483647 ||
+
+        !Number.isFinite(item.weight) ||
+
+        item.weight < 0 ||
+
+        item.weight > 1000000
+
+    );
+
+    if (invalid) {
+
+        message.textContent =
+            "Tên, số tiền hoặc trọng số không hợp lệ.";
+
+        return;
+    }
+
+    const totalWeight = settings.reduce(
+        (sum, item) => sum + item.weight, 0
+    );
+
+    if (totalWeight <= 0) {
+
+        message.textContent =
+            "Phải có ít nhất một giải có trọng số lớn hơn 0.";
+
+        return;
+    }
+
+    diceConfigBusy = true;
+
+    disableDiceSettings(true);
+
+    message.textContent = "Đang lưu cài đặt...";
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "save_dice_settings",
+            {
+                p_settings: settings
+            }
+        );
+
+        if (error) throw error;
+
+        if (data?.success !== true) {
+
+            throw new Error(
+                data?.message || "Không thể lưu cài đặt."
+            );
+        }
+
+        if (currentUser?.id === owner) {
+
+            message.textContent =
+                "🎉 Đã lưu thành công 24 phần thưởng!";
+
+            notify("Đã lưu tỷ lệ xúc xắc!");
+
+        }
+
+    } catch (error) {
+
+        if (currentUser?.id === owner) {
+
+            message.textContent = error.message;
+
+        }
+
+    } finally {
+
+        diceConfigBusy = false;
+
+        disableDiceSettings(
+            diceConfigOwner !== currentUser?.id
+        );
+
+    }
+}
+
+// =====================================================
+// END - XÚC XẮC 3D
+// =====================================================
