@@ -214,7 +214,81 @@
         </div>
 
         <div id="gamesGrid" class="game-grid"></div>
+  <!-- =====================================
+     CÀI ĐẶT LƯỢT CHƠI
+===================================== -->
 
+<div class="play-limit-panel">
+
+    <div class="play-limit-header">
+
+        <div>
+
+            <h3>♾️ Vô hạn lượt chơi</h3>
+
+            <p>
+                Cài đặt lượt chơi của tài khoản
+            </p>
+
+        </div>
+
+        <label class="unlimited-switch">
+
+            <input
+                type="checkbox"
+                id="unlimitedPlay"
+                onchange="toggleUnlimitedPlay()"
+            >
+
+            <span class="unlimited-slider"></span>
+
+        </label>
+
+    </div>
+
+    <div id="playLimitSettings">
+
+        <label for="playLimitInput">
+            Số lượt chơi
+        </label>
+
+        <div class="play-limit-actions">
+
+            <input
+                type="number"
+                id="playLimitInput"
+                min="1"
+                max="100000"
+                value="10"
+            >
+
+            <button
+                type="button"
+                onclick="savePlayLimit()">
+
+                💾 Lưu
+
+            </button>
+
+            <button
+                type="button"
+                onclick="resetPlayLimit()">
+
+                🔄 Đặt lại
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <div id="remainingMainPlays">
+
+        ♾️ Không giới hạn lượt chơi
+
+    </div>
+
+</div>
         <div id="gameStage" class="game-stage" hidden>
 
             <button

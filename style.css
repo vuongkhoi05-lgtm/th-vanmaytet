@@ -4199,3 +4199,266 @@ footer small {
         width: 100%;
     }
 }
+/* =====================================
+   CÀI ĐẶT VÔ HẠN LƯỢT CHƠI
+===================================== */
+
+.play-limit-panel {
+    max-width: 750px;
+    width: 100%;
+
+    margin: 20px auto 30px;
+    padding: 24px;
+
+    background: linear-gradient(
+        145deg,
+        #a0001c,
+        #57000d
+    );
+
+    border: 1px solid #efbd55;
+    border-radius: 20px;
+
+    box-shadow:
+        0 8px 25px #35000050,
+        inset 0 0 20px #ffb30010;
+
+    box-sizing: border-box;
+}
+
+.play-limit-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+}
+
+.play-limit-header h3 {
+    color: #ffdc66;
+    font-size: 21px;
+    font-weight: 800;
+
+    margin: 0 0 6px;
+}
+
+.play-limit-header p {
+    color: #ffe9bd;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Công tắc bật tắt */
+
+.unlimited-switch {
+    position: relative;
+
+    display: inline-block;
+
+    width: 65px;
+    height: 34px;
+
+    flex-shrink: 0;
+}
+
+.unlimited-switch input {
+    position: absolute;
+    opacity: 0;
+
+    width: 100%;
+    height: 100%;
+
+    cursor: pointer;
+}
+
+.unlimited-slider {
+    position: absolute;
+    inset: 0;
+
+    background: #53151e;
+
+    border: 1px solid #ffaf6650;
+    border-radius: 40px;
+
+    cursor: pointer;
+
+    transition: 0.35s;
+}
+
+.unlimited-slider::before {
+    content: "";
+
+    position: absolute;
+
+    width: 26px;
+    height: 26px;
+
+    left: 3px;
+    top: 3px;
+
+    background: white;
+
+    border-radius: 50%;
+
+    transition: 0.35s;
+
+    box-shadow: 0 2px 6px #00000050;
+}
+
+/* Khi bật */
+
+.unlimited-switch input:checked
++ .unlimited-slider {
+
+    background: linear-gradient(
+        135deg,
+        #00ce70,
+        #009e43
+    );
+
+    box-shadow: 0 0 15px #00ff6650;
+}
+
+.unlimited-switch input:checked
++ .unlimited-slider::before {
+
+    transform: translateX(31px);
+}
+
+.unlimited-switch input:focus-visible
++ .unlimited-slider {
+    outline: 3px solid #ffda65;
+}
+
+/* Cài đặt số lượt */
+
+#playLimitSettings {
+    margin-top: 20px;
+
+    padding-top: 18px;
+
+    border-top: 1px solid #ffffff25;
+}
+
+#playLimitSettings[hidden] {
+    display: none !important;
+}
+
+#playLimitSettings label {
+    display: block;
+
+    color: #ffe6a1;
+
+    margin-bottom: 10px;
+
+    font-weight: 600;
+}
+
+.play-limit-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+}
+
+#playLimitInput {
+    flex: 1;
+
+    min-width: 100px;
+
+    padding: 13px;
+
+    background: #450009;
+
+    border: 1px solid #efbc58;
+    border-radius: 12px;
+
+    color: #ffdf75;
+
+    font-size: 18px;
+    font-weight: bold;
+
+    text-align: center;
+}
+
+.play-limit-actions button {
+    padding: 14px 20px;
+
+    background: linear-gradient(
+        135deg,
+        #fff09b,
+        #ffb700
+    );
+
+    border: none;
+    border-radius: 12px;
+
+    color: #790000;
+
+    font-size: 14px;
+    font-weight: 800;
+
+    cursor: pointer;
+}
+
+.play-limit-actions button:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 15px #ffcc0050;
+}
+
+/* Hiển thị lượt còn lại */
+
+#remainingMainPlays {
+    margin-top: 18px;
+    padding: 15px;
+
+    background: #00000025;
+
+    border: 1px solid #ffdb5435;
+    border-radius: 12px;
+
+    color: #ffde68;
+
+    font-size: 20px;
+    font-weight: 800;
+
+    text-align: center;
+}
+
+#remainingMainPlays.no-plays {
+    color: #ff8d8d;
+}
+
+#remainingMainPlays.unlimited-active {
+    color: #63ffac;
+}
+
+/* Điện thoại */
+
+@media (max-width: 600px) {
+
+    .play-limit-panel {
+        padding: 16px;
+    }
+
+    .play-limit-header h3 {
+        font-size: 17px;
+    }
+
+    .play-limit-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    #playLimitInput {
+        grid-column: 1 / -1;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #remainingMainPlays {
+        font-size: 16px;
+    }
+}
