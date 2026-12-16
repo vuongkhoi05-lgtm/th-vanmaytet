@@ -1341,43 +1341,20 @@ async function animateDice(result) {
     const values = result?.dice_result;
 
     if (!isValidGuestDice(values)) {
-
-        throw new Error(
-            "Kết quả xúc xắc không hợp lệ. Hãy kiểm tra phần thưởng đã lưu."
-        );
-
+        throw new Error("Kết quả xúc xắc không hợp lệ!");
     }
 
-    const status = document.getElementById(
-        "guestDiceStatus"
-    );
-
-    const rewardPanel = document.getElementById(
-        "guestDiceReward"
-    );
-
-    if (!status || !rewardPanel) {
-
-        throw new Error(
-            "Không tìm thấy giao diện xúc xắc."
-        );
-
-    }
-
-    const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const status = document.getElementById("guestDiceStatus");
+    const totalElement = document.getElementById("guestDiceTotal");
+    const rewardPanel = document.getElementById("guestDiceReward");
 
     rewardPanel.hidden = true;
 
-    status.textContent =
-        "🎲 Đang đổ xúc xắc...";
+    status.textContent = "🎲 Đang đổ xúc xắc...";
 
-    document.getElementById(
-        "guestDiceTotal"
-    ).textContent = "?";
+    totalElement.textContent = "?";
 
-    // Chuẩn bị từng viên xúc xắc
+    // XOAY 3 VIÊN XÚC XẮC
 
     for (let i = 1; i <= 3; i++) {
 
@@ -1393,105 +1370,85 @@ async function animateDice(result) {
             "guestDiceValue" + i
         );
 
-        if (!cube || !scene || !score) {
-
-            throw new Error(
-                "Thiếu thành phần xúc xắc " + i
-            );
-
-        }
-
         score.textContent = "?";
-
-        cube.style.transition = "none";
-
-        cube.style.transform = `
-            rotateX(-20deg)
-            rotateY(25deg)
-        `;
-
-        scene.style.transition = "none";
-
-        scene.style.transform =
-            "translate(0px, 0px)";
-
-    }
-
-    // Buộc trình duyệt cập nhật vị trí ban đầu
-
-    document.getElementById(
-        "guestDiceArena"
-    ).getBoundingClientRect();
-
-    // Bắt đầu xoay 3D
-
-    for (let i = 1; i <= 3; i++) {
-
-        const cube = document.getElementById(
-            "guestDiceCube" + i
-        );
-
-        const scene = document.getElementById(
-            "guestDiceScene" + i
-        );
 
         const value = values[i - 1];
 
-        const rotation =
-            guestDiceRotations[value];
+        const [x, y] = guestDiceRotations[value];
 
-        const randomTurnsX =
-            3 + Math.floor(Math.random() * 4);
-
-        const randomTurnsY =
-            4 + Math.floor(Math.random() * 4);
-
-        const rotateX =
-            randomTurnsX * 360 + rotation[0];
-
-        const rotateY =
-            randomTurnsY * 360 + rotation[1];
-
-        const moveX =
-            Math.random() * 16 - 8;
-
-        const moveY =
-            Math.random() * 28 - 14;
-
-        const duration =
-            1.7 + i * 0.2;
-
-        cube.style.transition = reducedMotion
-
-            ? "none"
-
-            : `transform ${duration}s
-                cubic-bezier(.12,.65,.2,1)`;
+        cube.style.transition =
+            "transform 2.5s cubic-bezier(.12,.65,.2,1)";
 
         cube.style.transform = `
-
-            rotateX(${rotateX}deg)
-
-            rotateY(${rotateY}deg)
-
+            rotateX(${1440 + x}deg)
+            rotateY(${1800 + y}deg)
         `;
 
-        scene.style.transition = reducedMotion
-
-            ? "none"
-
-            : `transform ${duration}s ease-out`;
+        scene.style.transition = "transform 2.5s ease-out";
 
         scene.style.transform = `
-
             translate(
-                ${moveX}px,
-                ${moveY}px
+                ${Math.random() * 16 - 8}px,
+                ${Math.random() * 28 - 14}px
             )
-
         `;
+    }
+
+    // CHỜ XÚC XẮC DỪNG
+
+    await new Promise(resolve =>
+        setTimeout(resolve, 2600)
+    );
+
+    // HIỆN ĐIỂM TỪNG VIÊN
+
+    for (let i = 0; i < 3; i++) {
+
+        document.getElementById(
+            "guestDiceValue" + (i + 1)
+        ).textContent = values[i];
 
     }
+
+    // TÍNH TỔNG ĐIỂM
+
+    const total =
+        Number(values[0]) +
+        Number(values[1]) +
+        Number(values[2]);
+
+    // HIỂN THỊ TỔNG ĐIỂM
+
+    totalElement.textContent = String(total);
+
+    totalElement.style.display = "block";
+    totalElement.style.visibility = "visible";
+    totalElement.style.opacity = "1";
+
+    status.textContent =
+        "🎲 Kết quả: " +
+        values.join(" + ") +
+        " = " + total + " điểm";
+
+    // CHỜ 3 GIÂY ĐỂ NGƯỜI CHƠI XEM ĐIỂM
+
+    await new Promise(resolve =>
+        setTimeout(resolve, 3000)
+    );
+
+    // SAU ĐÓ MỚI HIỆN PHẦN THƯỞNG
+
+    showGuestDiceReward(result);
+
+    status.textContent =
+        "🎉 Tổng điểm: " + total + " điểm";
+
+    // GIỮ KẾT QUẢ THÊM 3 GIÂY
+
+    await new Promise(resolve =>
+        setTimeout(resolve, 3000)
+    );
+}
 
     // Chờ 3 viên xúc xắc dừng lại
 
@@ -1605,7 +1562,7 @@ await new Promise(resolve =>
 // HIỂN THỊ PHẦN THƯỞNG
 // ==========================================
 
-showGuestDiceReward(result);
+showGuestDiceReward(result);{
 
 status.textContent =
     "🎉 Chúc mừng bạn đã nhận được kết quả!";
