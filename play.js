@@ -808,18 +808,20 @@ function selectGuestChoice(button) {
 
     button.setAttribute("aria-pressed", "true");
 
-    activeChoice = button.dataset.choice;
+   activeChoice = button.dataset.choice;
 
-    if (activeGame === "envelope") {
+$("guestPlayBtn").disabled = false;
 
-    showLixiPopup(activeChoice);
+$("guestGameStatus").textContent =
+    "Bạn đã chọn vị trí " + activeChoice;
 
-}
-
-    $("guestPlayBtn").disabled = false;
+if (activeGame === "envelope") {
 
     $("guestGameStatus").textContent =
-        "Bạn đã chọn vị trí " + activeChoice;
+        "🧧 Bạn đã chọn Lì xì " +
+        String(activeChoice).padStart(2, "0");
+
+    showLixiPopup(activeChoice);
 
 }
 

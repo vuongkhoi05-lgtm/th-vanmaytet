@@ -19,7 +19,7 @@
 
     <title>Tết 2027 - Lễ Hội May Mắn</title>
 
-    <link rel="stylesheet" href="play.css?v=20271218">
+    <link rel="stylesheet" href="play.css?v=20271219">
 
 </head>
 
@@ -835,10 +835,94 @@
     ========================================== -->
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+     <!-- =====================================
+     PHONG BAO LÌ XÌ PHÓNG TO
+===================================== -->
+
+<dialog id="lixiPopup">
+
+    <h2 id="lixiTitle">
+        🧧 Lì xì 01
+    </h2>
+
+    <div class="lixi-big-wrapper">
+
+        <!-- Tờ tiền -->
+
+        <div id="lixiMoney">
+
+            <div class="money-header">
+                ✦ LỘC XUÂN 2027 ✦
+            </div>
+
+            <div id="lixiAmount"></div>
+
+            <div class="money-footer">
+                VẠN SỰ NHƯ Ý
+            </div>
+
+        </div>
+
+        <!-- Thân bao -->
+
+        <div class="lixi-body">
+
+            <div class="lixi-decoration">
+                🌸
+            </div>
+
+            <div class="lixi-year">
+                2027
+            </div>
+
+            <div class="lixi-wish">
+                AN KHANG THỊNH VƯỢNG
+            </div>
+
+        </div>
+
+        <!-- Nắp bao -->
+
+        <div id="lixiTop">
+
+            <div class="lixi-flap"></div>
+
+            <div class="lixi-seal">
+                福
+            </div>
+
+            <div class="lixi-tear-line"></div>
+
+        </div>
+
+    </div>
+
+    <p id="lixiInstruction">
+        Bạn có muốn mở bao lì xì này?
+    </p>
+
+    <div class="lixi-buttons">
+
+        <button
+            type="button"
+            id="lixiOpenBtn">
+            🧧 MỞ LÌ XÌ
+        </button>
+
+        <button
+            type="button"
+            id="lixiCancelBtn"
+            onclick="closeLixiPopup()">
+            Chọn lại
+        </button>
+
+    </div>
+
+</dialog>
 
     <script src="config.js"></script>
 
-    <script src="play.js?v=20271217"></script>
+    <script src="play.js?v=20271219"></script>
 
 </body>
 
