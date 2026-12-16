@@ -1325,17 +1325,29 @@ async function animateWheel(result) {
 
     // Hiệu ứng quay
 
-    wheel.style.transition =
-        "transform 5.5s cubic-bezier(.12,.75,.12,1)";
+   // Cố định tâm quay
 
-    wheel.style.transform =
-        `rotate(${guestWheelRotation}deg)`;
+wheel.style.transformOrigin = "50% 50%";
 
-    // Chờ vòng quay dừng
+// Chờ trình duyệt cập nhật giao diện
 
-    await sleep(5600);
+await new Promise(resolve => {
+    requestAnimationFrame(() => {
+        requestAnimationFrame(resolve);
+    });
+});
 
-    // Hiện thông báo sau khi dừng
+// Quay nhanh rồi chậm dần
+
+wheel.style.transition =
+    "transform 5.5s cubic-bezier(0.12,0.65,0.15,1)";
+
+wheel.style.transform =
+    `rotate(${guestWheelRotation}deg)`;
+
+// Chờ vòng quay dừng
+
+await sleep(5600);
 
     $("guestGameStatus").textContent =
         "🎉 Chúc mừng bạn đã nhận được phần thưởng!";
