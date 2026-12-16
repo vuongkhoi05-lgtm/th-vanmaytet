@@ -1518,13 +1518,12 @@ async function animateDice(result) {
 
     // Tính tổng điểm
 
-    const total = values.reduce(
+  const finalDiceTotal = values.reduce(
+    (sum, value) => sum + value,
+    0
+);
 
-        (sum, value) => sum + value,
-
-        0
-
-    );
+   
 
     document.getElementById(
         "guestDiceTotal"
@@ -1532,7 +1531,84 @@ async function animateDice(result) {
 
     // Hiển thị phần thưởng
 
-    showGuestDiceReward(result);
+// ==========================================
+// HIỂN THỊ KẾT QUẢ TỪNG VIÊN XÚC XẮC
+// ==========================================
+
+for (let i = 0; i < values.length; i++) {
+
+    const score = document.getElementById(
+        "guestDiceValue" + (i + 1)
+    );
+
+    score.textContent = values[i];
+
+    score.animate(
+        [
+            { transform: "scale(0.5)", opacity: 0 },
+            { transform: "scale(1.3)", opacity: 1 },
+            { transform: "scale(1)", opacity: 1 }
+        ],
+        {
+            duration: 400,
+            easing: "ease-out"
+        }
+    );
+
+    await new Promise(resolve =>
+        setTimeout(resolve, 400)
+    );
+}
+
+// ==========================================
+// HIỂN THỊ TỔNG ĐIỂM
+// ==========================================
+
+const total = values.reduce(
+    (sum, value) => sum + value,
+    0
+);
+
+const totalElement = document.getElementById(
+    "guestDiceTotal"
+);
+
+status.textContent = "🎲 Kết quả: " +
+    values.join(" - ") +
+    " | Tổng điểm: " + finalDiceTotal;
+
+totalElement.animate(
+    [
+        { transform: "scale(0.5)", opacity: 0 },
+        { transform: "scale(1.25)", opacity: 1 },
+        { transform: "scale(1)", opacity: 1 }
+    ],
+    {
+        duration: 500,
+        easing: "ease-out"
+    }
+);
+
+status.textContent = "🎲 Kết quả: " +
+    values.join(" - ") +
+    " | Tổng điểm: " + total;
+
+// ==========================================
+// CHỜ 2 GIÂY TRƯỚC KHI HIỆN PHẦN THƯỞNG
+// ==========================================
+
+await new Promise(resolve =>
+    setTimeout(resolve, 2000)
+);
+
+// ==========================================
+// HIỂN THỊ PHẦN THƯỞNG
+// ==========================================
+
+showGuestDiceReward(result);
+
+status.textContent =
+    "🎉 Chúc mừng bạn đã nhận được kết quả!";
 
 }
 
