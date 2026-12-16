@@ -642,55 +642,124 @@ function renderGameVisual(gameType) {
 // 9. TẠO VÒNG QUAY 24 Ô
 // =====================================================
 
+// ============================================
+// VÒNG QUAY MAY MẮN 24 Ô - QR
+// ============================================
+
+const guestWheelSegments = [
+    { code: "p1", label: "1.000đ" },
+    { code: "p2", label: "5.000đ" },
+    { code: "wheel_plus_1", label: "+1 LƯỢT" },
+    { code: "p3", label: "10.000đ" },
+    { code: "p4", label: "20.000đ" },
+    { code: "wheel_double", label: "X2 TIỀN" },
+    { code: "p5", label: "50.000đ" },
+    { code: "p6", label: "100.000đ" },
+    { code: "wheel_plus_2", label: "+2 LƯỢT" },
+    { code: "p7", label: "200.000đ" },
+    { code: "p8", label: "May mắn" },
+    { code: "wheel_lucky_wish", label: "+1 LƯỢT + CHÚC TẾT" },
+    { code: "p9", label: "500.000đ" },
+    { code: "p2", label: "5.000đ" },
+    { code: "p3", label: "10.000đ" },
+    { code: "wheel_plus_1", label: "+1 LƯỢT" },
+    { code: "p4", label: "20.000đ" },
+    { code: "p5", label: "50.000đ" },
+    { code: "wheel_double", label: "X2 TIỀN" },
+    { code: "p6", label: "100.000đ" },
+    { code: "wheel_plus_2", label: "+2 LƯỢT" },
+    { code: "p7", label: "200.000đ" },
+    { code: "wheel_lucky_wish", label: "+1 LƯỢT + CHÚC TẾT" },
+    { code: "p9", label: "500.000đ" }
+];
+
+let guestWheelRotation = 0;
+
+// ============================================
+// TẠO GIAO DIỆN VÒNG QUAY
+// ============================================
+
 function renderWheel() {
 
     const visual = $("guestGameVisual");
 
+    guestWheelRotation = 0;
+
     const colors = [
-
-        "#b70d28",
-        "#e8b83e",
-        "#850b20",
-        "#f9dc79"
-
+        "#a90020",
+        "#e5a52d",
+        "#780014",
+        "#f5d36b"
     ];
 
-    const icons = [
+    const angle = 360 / guestWheelSegments.length;
 
-        "🧧", "💰", "🎁", "🌸",
-        "✨", "🍀", "🎊", "⭐"
+    // Tạo màu cho 24 ô
 
-    ];
+    const gradient = guestWheelSegments.map(
+        (item, index) => {
 
-    const segments = [];
+            const start = index * angle;
 
-    const labels = [];
+            const end = (index + 1) * angle;
 
-    for (let i = 0; i < 24; i++) {
+            const color = colors[index % colors.length];
 
-        const start = i * 15;
+            return `${color} ${start}deg ${end}deg`;
 
-        const end = start + 15;
+        }
 
-        segments.push(
-            `${colors[i % colors.length]} ${start}deg ${end}deg`
-        );
+    ).join(", ");
 
-        labels.push(`
-            <span
-                class="wheel-label"
-                style="
-                    transform:
-                    translate(-50%, -50%)
-                    rotate(${start + 7.5}deg)
-                    translateY(calc(-1 * var(--wheel-radius, 125px)));
-                "
-            >
-                ${icons[i % icons.length]}
-            </span>
-        `);
+    // Tạo tên phần thưởng
 
-    }
+    const labels = guestWheelSegments.map(
+        (item, index) => {
+
+            const rotation =
+                index * angle + angle / 2 - 90;
+
+            const textColor =
+                index % 2 === 0
+                    ? "#ffffff"
+                    : "#65000d";
+
+            const lines =
+                item.code === "wheel_lucky_wish"
+                    ? ["+1 LƯỢT +", "CHÚC TẾT"]
+                    : [item.label];
+
+            const text = lines.map(
+                (line, lineIndex) => {
+
+                    const y =
+                        (lineIndex - (lines.length - 1) / 2) * 14;
+
+                    return `
+                        <text
+                            x="149"
+                            y="${y}"
+                            dy=".35em"
+                            text-anchor="middle"
+                            fill="${textColor}"
+                        >
+                            ${line}
+                        </text>
+                    `;
+
+                }
+            ).join("");
+
+            return `
+                <g transform="rotate(${rotation})">
+                    ${text}
+                </g>
+            `;
+
+        }
+    ).join("");
+
+    // Hiển thị vòng quay
 
     visual.innerHTML = `
 
@@ -703,20 +772,26 @@ function renderWheel() {
             <div
                 id="guestWheel"
                 class="guest-wheel"
-                style="
-                    background:
-                    conic-gradient(
-                        ${segments.join(",")}
-                    );
-                "
+                style="background: conic-gradient(${gradient});"
             >
 
-                ${labels.join("")}
+                <svg
+                    class="guest-wheel-text"
+                    viewBox="-200 -200 400 400"
+                    width="100%"
+                    height="100%"
+                    role="img"
+                    aria-label="Vòng quay 24 ô phần thưởng"
+                >
 
-                <div class="guest-wheel-center">
-                    LỘC
-                </div>
+                    ${labels}
 
+                </svg>
+
+            </div>
+
+            <div class="guest-wheel-center">
+                🧧
             </div>
 
         </div>
@@ -724,6 +799,8 @@ function renderWheel() {
     `;
 
 }
+
+
 
 // =====================================================
 // 10. TẠO CÁC Ô LỰA CHỌN
@@ -1025,9 +1102,9 @@ async function animateGame(type, result) {
 
         case "wheel":
 
-            await animateWheel();
+    await animateWheel(result);
 
-            break;
+    break;
 
         case "box":
 
@@ -1079,24 +1156,193 @@ async function animateGame(type, result) {
 // 14. HIỆU ỨNG VÒNG QUAY
 // =====================================================
 
-async function animateWheel() {
+// ============================================
+// XÁC ĐỊNH Ô TRÚNG THƯỞNG
+// ============================================
+
+function getGuestWinningIndexes(result) {
+
+    const normalize = value =>
+        String(value ?? "")
+            .normalize("NFC")
+            .toUpperCase()
+            .replace(/\s/g, "");
+
+    const prizeName = normalize(result.prize_name);
+
+    const amount = Number(result.amount);
+
+    let prizeCode = result.prize_code;
+
+    // Kiểm tra mã phần thưởng
+
+    const hasCode = guestWheelSegments.some(
+        item => item.code === prizeCode
+    );
+
+    // Nếu máy chủ không trả mã phù hợp,
+    // tìm theo tên phần thưởng
+
+    if (!hasCode) {
+
+        const matchedName = guestWheelSegments.find(
+            item => normalize(item.label) === prizeName
+        );
+
+        prizeCode = matchedName?.code;
+
+    }
+
+    // Tìm theo số tiền nếu không có mã
+
+    if (
+        !prizeCode &&
+        !result.prize_code &&
+        amount > 0 &&
+        !/LƯỢT|X2|NHÂN|CHÚC/.test(prizeName)
+    ) {
+
+        const matchedAmount = guestWheelSegments.find(
+            item => {
+
+                if (!item.label.endsWith("đ")) {
+                    return false;
+                }
+
+                const value = Number(
+                    item.label.replace(/\D/g, "")
+                );
+
+                return value === amount;
+
+            }
+        );
+
+        prizeCode = matchedAmount?.code;
+
+    }
+
+    // Tìm tất cả các ô có cùng phần thưởng
+
+    return guestWheelSegments
+        .map((item, index) => {
+
+            if (item.code !== prizeCode) {
+
+                return -1;
+
+            }
+
+            // Tránh chỉ nhầm mệnh giá
+
+            if (
+                item.label.endsWith("đ") &&
+                result.amount != null &&
+                result.amount !== ""
+            ) {
+
+                const value = Number(
+                    item.label.replace(/\D/g, "")
+                );
+
+                if (value !== amount) {
+
+                    return -1;
+
+                }
+
+            }
+
+            return index;
+
+        })
+        .filter(index => index !== -1);
+
+}
+
+// ============================================
+// HIỆU ỨNG QUAY NHANH RỒI CHẬM DẦN
+// ============================================
+
+async function animateWheel(result) {
 
     const wheel = $("guestWheel");
 
     if (!wheel) return;
 
-    const rotation =
-        360 * 6 + Math.floor(Math.random() * 360);
+    const matchingIndexes =
+        getGuestWinningIndexes(result);
+
+    // Nếu không tìm được ô phù hợp,
+    // giữ kết quả thực tế do Supabase trả về
+
+    if (!matchingIndexes.length) {
+
+        console.warn(
+            "Không tìm thấy ô phù hợp:",
+            result.prize_code,
+            result.prize_name
+        );
+
+        return;
+
+    }
+
+    // Chọn một trong các ô trùng phần thưởng
+
+    const selectedIndex = matchingIndexes[
+        Math.floor(
+            Math.random() * matchingIndexes.length
+        )
+    ];
+
+    const sectorAngle =
+        360 / guestWheelSegments.length;
+
+    // Tâm của ô trúng thưởng
+
+    const centerAngle =
+        selectedIndex * sectorAngle +
+        sectorAngle / 2;
+
+    // Góc quay hiện tại
+
+    const currentAngle =
+        ((guestWheelRotation % 360) + 360) % 360;
+
+    // Tính góc để kim chỉ đúng ô
+
+    const targetOffset =
+        (360 - centerAngle - currentAngle + 360) % 360;
+
+    // Quay 6 vòng
+
+    guestWheelRotation +=
+        360 * 6 + targetOffset;
+
+    $("guestGameStatus").textContent =
+        "🎡 Vòng quay đang tìm tài lộc...";
+
+    // Hiệu ứng quay
 
     wheel.style.transition =
-        "transform 4.5s cubic-bezier(0.12, 0.7, 0.12, 1)";
-
-    await sleep(50);
+        "transform 5.5s cubic-bezier(.12,.75,.12,1)";
 
     wheel.style.transform =
-        `rotate(${rotation}deg)`;
+        `rotate(${guestWheelRotation}deg)`;
 
-    await sleep(4700);
+    // Chờ vòng quay dừng
+
+    await sleep(5600);
+
+    // Hiện thông báo sau khi dừng
+
+    $("guestGameStatus").textContent =
+        "🎉 Chúc mừng bạn đã nhận được phần thưởng!";
+
+    // Giữ kết quả trước khi mở bảng thưởng
+
+    await sleep(1200);
 
 }
 

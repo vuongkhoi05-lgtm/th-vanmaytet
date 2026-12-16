@@ -3152,3 +3152,203 @@ button:disabled {
         font-size: 22px;
     }
 }
+/* =========================================
+   VÒNG QUAY MAY MẮN TẾT 2027
+========================================= */
+
+#guestGameVisual .guest-wheel-wrapper {
+    position: relative;
+
+    width: min(100%, 420px);
+    max-width: 100%;
+
+    aspect-ratio: 1 / 1;
+
+    margin: 40px auto 30px;
+
+    padding: 7px;
+
+    border: 3px solid #ffe394;
+    border-radius: 50%;
+
+    background: linear-gradient(
+        135deg,
+        #fff1a5,
+        #d69b27,
+        #855000,
+        #ffda61
+    );
+
+    box-shadow:
+        0 0 15px #ffb80066,
+        0 0 35px #ff940040,
+        0 12px 30px #4b000080;
+
+    box-sizing: border-box;
+}
+
+/* Vòng quay */
+
+#guestWheel {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    aspect-ratio: 1 / 1;
+
+    border: 4px solid #ffda65;
+    border-radius: 50%;
+
+    overflow: hidden;
+
+    transform: rotate(0deg);
+
+    transform-origin: center center;
+
+    will-change: transform;
+
+    box-sizing: border-box;
+}
+
+/* Chữ phần thưởng */
+
+#guestWheel .guest-wheel-text {
+    position: absolute;
+
+    inset: 0;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    font-family:
+        "Be Vietnam Pro",
+        Arial,
+        sans-serif;
+
+    font-size: 13px;
+    font-weight: 800;
+
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Kim chỉ phần thưởng */
+
+#guestGameVisual .guest-wheel-pointer {
+    position: absolute;
+
+    top: -27px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    z-index: 10;
+
+    color: #ffdf72;
+
+    font-size: 48px;
+
+    line-height: 1;
+
+    filter:
+        drop-shadow(0 4px 3px #620000);
+
+    pointer-events: none;
+}
+
+/* Tâm vòng quay */
+
+#guestGameVisual .guest-wheel-center {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%, -50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 21%;
+    height: 21%;
+
+    border: 4px solid #ffdf72;
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle,
+        #ffe18a,
+        #dea52b,
+        #976000
+    );
+
+    box-shadow:
+        0 0 15px #4d210090,
+        inset 0 0 12px #ffef95;
+
+    font-size: 32px;
+
+    z-index: 5;
+
+    pointer-events: none;
+
+    box-sizing: border-box;
+}
+
+/* =========================================
+   GIAO DIỆN ĐIỆN THOẠI
+========================================= */
+
+@media (max-width: 600px) {
+
+    #guestGameVisual .guest-wheel-wrapper {
+        width: 100%;
+
+        max-width: 380px;
+
+        padding: 5px;
+
+        margin: 35px auto 25px;
+    }
+
+    #guestWheel {
+        border-width: 3px;
+    }
+
+    #guestGameVisual .guest-wheel-pointer {
+        top: -23px;
+
+        font-size: 40px;
+    }
+
+    #guestGameVisual .guest-wheel-center {
+        font-size: 26px;
+
+        border-width: 3px;
+    }
+
+}
+
+/* Điện thoại màn hình nhỏ */
+
+@media (max-width: 375px) {
+
+    #guestGameVisual .guest-wheel-wrapper {
+        padding: 4px;
+    }
+
+    #guestGameVisual .guest-wheel-pointer {
+        font-size: 35px;
+
+        top: -20px;
+    }
+
+    #guestGameVisual .guest-wheel-center {
+        font-size: 22px;
+    }
+
+}
