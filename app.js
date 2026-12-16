@@ -4486,25 +4486,14 @@ setInterval(() => {
     }
 
 }, 1000);
-// ============================================
-// XÓA LỊCH SỬ NGƯỜI CHƠI QR
-// ============================================
-
 async function deleteQRHistory() {
 
-    if (
-        !currentUser ||
-        !personalQRData ||
-        qrManagementBusy
-    ) return;
-
-    if (personalQRData.user_id !== currentUser.id) return;
+    if (!currentUser || !personalQRData) return;
 
     const confirmed = confirm(
-        "Bạn có chắc chắn muốn xóa toàn bộ lịch sử QR đã chơi?\\n\\n" +
-        "Dữ liệu đã xóa không thể khôi phục.\\n" +
-        "Người chơi cũ có thể được chơi lại nếu hệ thống " +
-        "dựa vào bản ghi đã xóa."
+        "Bạn có chắc chắn muốn xóa toàn bộ lịch sử người chơi?\n\n" +
+        "Bao gồm người đã chơi và chưa chơi.\n" +
+        "Dữ liệu không thể khôi phục."
     );
 
     if (!confirmed) return;
@@ -4512,29 +4501,15 @@ async function deleteQRHistory() {
     const button =
         document.getElementById("deleteQRHistoryBtn");
 
-    const owner = currentUser.id;
-
-    qrManagementBusy = true;
-
     button.disabled = true;
-
     button.textContent = "ĐANG XÓA...";
 
     try {
 
-        const { data, error } = await db.rpc(
-            "qr_panel",
-            {
-                p_minutes: null,
-                p_clear: true
-            }
-        );
+        const { data, error } =
+            await db.rpc("delete_qr_history");
 
         if (error) throw error;
-
-        if (currentUser?.id !== owner) return;
-
-        // Làm mới danh sách
 
         qrPlayersCache = [];
 
@@ -4545,69 +4520,9 @@ async function deleteQRHistory() {
         await loadQRPlayers();
 
         notify(
-            "Đã xóa " +
-            Number(data.cleared || 0) +
-            " bản ghi lịch sử QR."
-        );
-
-    } catch (error) {
-
-        console.error(error);
-
-        notify(
-            "Không thể xóa lịch sử: " +
-            error.message
-        );
-
-    } finally {
-
-        qrManagementBusy = false;
-
-        button.disabled = false;
-
-        button.textContent =
-            "🗑️ XÓA LỊCH SỬ QR";
-
-    }
-
-}
-async function deleteQRHistory() {
-
-    if (!currentUser || !personalQRData) return;
-
-    const confirmed = confirm(
-        "Bạn có chắc chắn muốn xóa lịch sử tất cả " +
-        "người đã nhận thưởng qua QR?\n\n" +
-        "Dữ liệu đã xóa không thể khôi phục."
-    );
-
-    if (!confirmed) return;
-
-    const button = document.getElementById(
-        "deleteQRHistoryBtn"
-    );
-
-    button.disabled = true;
-    button.textContent = "Đang xóa...";
-
-    try {
-
-        const { data, error } = await db.rpc(
-            "qr_panel",
-            {
-                p_minutes: null,
-                p_clear: true
-            }
-        );
-
-        if (error) throw error;
-
-        await loadQRPlayers();
-
-        notify(
-            "Đã xóa " +
-            data.cleared +
-            " người đã nhận thưởng qua QR."
+            "Đã xóa lịch sử của " +
+            data +
+            " người chơi."
         );
 
     } catch (error) {
@@ -4619,7 +4534,7 @@ async function deleteQRHistory() {
         button.disabled = false;
 
         button.textContent =
-            "🗑️ Xóa người đã nhận thưởng";
+            "🗑️ XÓA LỊCH SỬ NGƯỜI CHƠI";
 
     }
 
