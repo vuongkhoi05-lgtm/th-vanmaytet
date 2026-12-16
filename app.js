@@ -3882,3 +3882,210 @@ async function saveDiceSettings() {
 // =====================================================
 // END - XÚC XẮC 3D
 // =====================================================
+// ===========================================
+// HIỆU ỨNG XÉ LÌ XÌ TẾT 2027
+// ===========================================
+let lixiOpening = false;
+async function animateLixiOpen(result) {
+
+    const popup = document.getElementById("lixiPopup");
+
+    const top = document.getElementById("lixiTop");
+
+    const moneyBox = document.getElementById("lixiMoney");
+
+    const amount = document.getElementById("lixiAmount");
+
+    const instruction =
+        document.getElementById("lixiInstruction");
+
+    const openBtn =
+        document.getElementById("lixiOpenBtn");
+
+    const cancelBtn =
+        document.getElementById("lixiCancelBtn");
+
+    // Kiểm tra giao diện
+
+    if (
+        !popup ||
+        !top ||
+        !moneyBox ||
+        !amount ||
+        !instruction ||
+        !openBtn ||
+        !cancelBtn
+    ) {
+        console.warn("Thiếu giao diện lì xì");
+        return;
+    }
+
+    return new Promise(resolve => {
+
+        let startX = null;
+        let torn = false;
+
+        lixiOpening = true;
+
+        // Đặt lại trạng thái
+
+        top.classList.remove("torn");
+
+        moneyBox.classList.remove("show-money");
+
+        top.style.transform = "";
+
+        amount.textContent = "";
+
+        cancelBtn.hidden = true;
+
+        openBtn.disabled = false;
+
+        openBtn.textContent = "XÉ BAO →";
+
+        instruction.textContent =
+            "Kéo sang phải để xé phong bao";
+
+        const wrapper =
+            popup.querySelector(".lixi-big-wrapper");
+
+        if (!popup.open) {
+            popup.showModal();
+        }
+
+        popup.oncancel = event => {
+            event.preventDefault();
+        };
+
+        // ===================================
+        // THỰC HIỆN XÉ PHONG BAO
+        // ===================================
+
+        function tearLixi() {
+
+            if (torn) return;
+
+            torn = true;
+
+            openBtn.disabled = true;
+
+            openBtn.textContent = "ĐANG MỞ...";
+
+            instruction.textContent =
+                "Đang mở phong bao may mắn...";
+
+            top.style.transform = "";
+
+            // Hiệu ứng xé
+
+            top.classList.add("torn");
+
+            // Hiệu ứng rung điện thoại
+
+            if (navigator.vibrate) {
+
+                navigator.vibrate([80, 40, 100]);
+
+            }
+
+            // Hiển thị tờ tiền sau khi xé
+
+            setTimeout(() => {
+
+                amount.textContent =
+                    Number(result.amount || 0)
+                        .toLocaleString("vi-VN") + "đ";
+
+                moneyBox.classList.add("show-money");
+
+                instruction.textContent =
+                    "🎉 Chúc mừng bạn!";
+
+            }, 650);
+
+            // Hoàn thành hiệu ứng
+
+            setTimeout(() => {
+
+                openBtn.disabled = false;
+
+                openBtn.textContent = "🎁 NHẬN THƯỞNG";
+
+                openBtn.onclick = () => {
+
+                    lixiOpening = false;
+
+                    popup.oncancel = null;
+
+                    popup.close();
+
+                    resolve();
+
+                };
+
+            }, 2000);
+
+        }
+
+        // Xé bằng nút bấm
+
+        openBtn.onclick = tearLixi;
+
+        // ===================================
+        // XÉ BẰNG CHUỘT VÀ CẢM ỨNG
+        // ===================================
+
+        if (wrapper) {
+
+            wrapper.onpointerdown = event => {
+
+                if (torn || !event.isPrimary) return;
+
+                startX = event.clientX;
+
+                wrapper.setPointerCapture(
+                    event.pointerId
+                );
+
+            };
+
+            wrapper.onpointermove = event => {
+
+                if (startX === null || torn) return;
+
+                const distance = Math.max(
+                    0,
+                    event.clientX - startX
+                );
+
+                top.style.transform = `
+                    translateX(${distance * 0.5}px)
+                    rotate(${distance * 0.08}deg)
+                `;
+
+                if (distance >= 80) {
+
+                    tearLixi();
+
+                }
+
+            };
+
+            wrapper.onpointerup =
+            wrapper.onpointercancel = () => {
+
+                startX = null;
+
+                if (!torn) {
+
+                    top.style.transform = "";
+
+                }
+
+            };
+
+        }
+
+    });
+
+}
