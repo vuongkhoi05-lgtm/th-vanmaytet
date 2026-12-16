@@ -1129,7 +1129,6 @@ async function animateSelectedChoice(icon) {
 // 16. HIỆU ỨNG XÚC XẮC
 // =====================================================
 
-async function animateDice() {
 
 // =====================================================
 // TẾT 2027 - XÚC XẮC 3D DÀNH CHO NGƯỜI CHƠI QR
@@ -1571,7 +1570,7 @@ function showGuestDiceReward(result) {
         "🎉 Đã có kết quả!";
 }
 
-}
+
 
 // =====================================================
 // END - XÚC XẮC 3D QR
