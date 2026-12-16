@@ -4134,7 +4134,7 @@ function updateQRManagement(data) {
 
         input.value = data.minutes;
 
-        unit.value = "1";
+        unit.value = "60";
 
         qrSettingsOwner = currentUser.id;
 
@@ -4297,9 +4297,10 @@ async function renewMyQR() {
     const button =
         document.getElementById("renewQRBtn");
 
-    const minutes =
-        Number(input.value) * Number(unit.value);
+    const seconds =
+    Number(input.value) * Number(unit.value);
 
+const minutes = seconds / 60;
     if (
         !Number.isInteger(minutes) ||
         minutes < 1 ||
