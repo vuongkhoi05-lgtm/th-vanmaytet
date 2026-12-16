@@ -782,7 +782,111 @@
                 <p id="qrStatus">
                     Đang tải mã QR...
                 </p>
+                 <!-- ======================================
+     QUẢN LÝ THỜI GIAN VÀ LƯỢT QUÉT QR
+====================================== -->
 
+<div class="qr-management">
+
+    <h3>⚙️ CÀI ĐẶT MÃ QR</h3>
+
+    <!-- Đồng hồ đếm ngược -->
+
+    <div class="qr-countdown-box">
+
+        <div class="qr-info-label">
+            ⏰ Thời gian còn lại
+        </div>
+
+        <div id="qrCountdown">
+            00:15:00
+        </div>
+
+    </div>
+
+    <!-- Số lượt quét -->
+
+    <div class="qr-scan-box">
+
+        <div class="qr-info-label">
+            👥 Lượt quét mã QR
+        </div>
+
+        <div id="qrScanCount">
+            0 / 50
+        </div>
+
+        <div class="qr-progress">
+
+            <div id="qrProgressBar"></div>
+
+        </div>
+
+    </div>
+
+    <!-- Cài đặt thời gian -->
+
+    <div class="qr-time-setting">
+
+        <label for="qrTimeInput">
+            Thời gian sử dụng mã QR
+        </label>
+
+        <div class="qr-time-row">
+
+            <input
+                type="number"
+                id="qrTimeInput"
+                min="1"
+                max="525600"
+                step="1"
+                value="15"
+                required
+            >
+
+            <select id="qrTimeUnit">
+
+                <option value="1">
+                    Phút
+                </option>
+
+                <option value="60">
+                    Giờ
+                </option>
+
+                <option value="1440">
+                    Ngày
+                </option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+    <!-- Tạo mã mới -->
+
+    <button
+        type="button"
+        id="renewQRBtn"
+        class="qr-renew-btn"
+        onclick="renewMyQR()">
+
+        🔄 TẠO MÃ QR MỚI
+
+    </button>
+
+    <div class="qr-management-note">
+
+        Mã QR sẽ tự động đổi sau 50 lượt quét.
+
+        <br>
+
+        Khi hết thời gian, mã QR sẽ biến mất.
+
+    </div>
+
+</div>
                 <div class="qr-link-group">
 
                     <label for="qrInviteLink">
@@ -880,7 +984,15 @@
             <div class="dashboard-card qr-history-card">
 
                 <div class="qr-history-header">
+                     <button
+    type="button"
+    id="deleteQRHistoryBtn"
+    class="delete-qr-history-btn"
+    onclick="deleteQRHistory()">
 
+    🗑️ XÓA LỊCH SỬ QR
+
+</button>
                     <h2>📋 DANH SÁCH NGƯỜI CHƠI</h2>
 
                     <button
@@ -1125,86 +1237,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 </script>
 
-<!-- PHONG BAO LÌ XÌ PHÓNG TO -->
-
-<dialog id="lixiPopup">
-
-    <h2 id="lixiTitle">
-        Lì xì 01
-    </h2>
-
-    <div class="lixi-big-wrapper">
-
-        <!-- Tờ tiền bên trong -->
-        <div class="lixi-money" id="lixiMoney">
-
-            <div class="money-header">
-                ✦ LỘC XUÂN 2027 ✦
-            </div>
-
-            <div id="lixiAmount"></div>
-
-            <div class="money-footer">
-                VẠN SỰ NHƯ Ý
-            </div>
-
-        </div>
-
-        <!-- Thân phong bao -->
-        <div class="lixi-body">
-
-            <div class="lixi-decoration">
-                🌸
-            </div>
-
-            <div class="lixi-year">
-                2027
-            </div>
-
-            <div class="lixi-wish">
-                AN KHANG THỊNH VƯỢNG
-            </div>
-
-        </div>
-
-        <!-- Nắp phong bao -->
-        <div class="lixi-top" id="lixiTop">
-
-            <div class="lixi-flap"></div>
-
-            <div class="lixi-seal">
-                福
-            </div>
-
-            <div class="lixi-tear-line"></div>
-
-        </div>
-
-    </div>
-
-    <p id="lixiInstruction">
-        Bạn đã chọn bao lì xì này!
-    </p>
-
-    <div class="lixi-buttons">
-
-        <button
-            type="button"
-            id="lixiOpenBtn"
-            onclick="confirmLixiOpen()">
-            🧧 MỞ LÌ XÌ
-        </button>
-
-        <button
-            type="button"
-            id="lixiCancelBtn"
-            onclick="closeLixiPopup()">
-            Chọn lại
-        </button>
-
-    </div>
-
-</dialog>
 </body>
 </html>
         

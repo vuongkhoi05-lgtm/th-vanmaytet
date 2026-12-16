@@ -29,6 +29,7 @@ const sessionKey = `tet2027_session_${qrToken}`;
 
 const deviceKey = "tet2027_guest_device";
 
+let qrTicket = null;
 let sessionToken = null;
 let deviceToken = null;
 let guestPlayer = null;
@@ -234,6 +235,8 @@ async function initializeGuestPage() {
 
     try {
 
+        // Kiểm tra mã QR
+
         if (!validUUID(qrToken)) {
 
             showInvalid("Mã QR không hợp lệ.");
@@ -244,11 +247,23 @@ async function initializeGuestPage() {
 
         deviceToken = getDeviceToken();
 
+        // Ghi nhận lượt quét trên Supabase
+
+        const result = await callRPC(
+            "qr_scan",
+            {
+                p_qr_token: qrToken,
+                p_device_token: deviceToken
+            }
+        );
+
+        qrTicket = result?.ticket;
+
+        // Kiểm tra phiên chơi trước đó
+
         sessionToken = localStorage.getItem(
             sessionKey
         );
-
-        // Khôi phục phiên chơi đã lưu
 
         if (validUUID(sessionToken)) {
 
@@ -258,25 +273,20 @@ async function initializeGuestPage() {
 
         }
 
-        // Kiểm tra mã QR
+        // Kiểm tra mã hết hạn hoặc đã đổi
 
-        const result = await callRPC(
-            "check_qr_code",
-            {
-                p_qr_token: qrToken
-            }
-        );
-
-        if (!result?.success) {
+        if (!result?.success || !qrTicket) {
 
             showInvalid(
                 result?.message ||
-                "Mã QR đã bị khóa."
+                "Mã QR đã hết hạn. Vui lòng quét mã mới."
             );
 
             return;
 
         }
+
+        // Hiển thị giao diện đăng ký
 
         showScreen("registerScreen");
 
@@ -285,7 +295,8 @@ async function initializeGuestPage() {
         console.error(error);
 
         showInvalid(
-            "Không thể kết nối: " + error.message
+            "Không thể kết nối: " +
+            error.message
         );
 
     }
@@ -377,13 +388,13 @@ async function registerGuest(event) {
     try {
 
         const result = await callRPC(
-            "register_qr_player",
-            {
-                p_qr_token: qrToken,
-                p_player_name: name,
-                p_device_token: deviceToken
-            }
-        );
+    "qr_join",
+    {
+        p_ticket: qrTicket,
+        p_player_name: name,
+        p_device_token: deviceToken
+    }
+);
 
         if (result?.has_played) {
 

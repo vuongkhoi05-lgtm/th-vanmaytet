@@ -3912,3 +3912,290 @@ footer small {
         line-height: 18px !important;
     }
 }
+/* =======================================
+   QUẢN LÝ MÃ QR TẾT 2027
+======================================= */
+
+.qr-management {
+    width: 100%;
+
+    margin: 25px auto;
+    padding: 22px;
+
+    border: 1px solid #e6b653;
+    border-radius: 20px;
+
+    background: linear-gradient(
+        145deg,
+        #9c001c,
+        #59000d
+    );
+
+    box-shadow:
+        inset 0 0 20px #ffb30010,
+        0 8px 25px #35000050;
+
+    text-align: center;
+
+    box-sizing: border-box;
+}
+
+.qr-management h3 {
+    color: #ffdb69;
+
+    font-size: 19px;
+    font-weight: 800;
+
+    margin-bottom: 20px;
+}
+
+/* Đồng hồ và số lượt */
+
+.qr-countdown-box,
+.qr-scan-box {
+    width: 100%;
+
+    padding: 18px;
+    margin-bottom: 15px;
+
+    background: rgba(0, 0, 0, 0.2);
+
+    border: 1px solid #ffcf6535;
+    border-radius: 15px;
+
+    box-sizing: border-box;
+}
+
+.qr-info-label {
+    color: #ffe8af;
+
+    font-size: 14px;
+
+    margin-bottom: 10px;
+}
+
+#qrCountdown {
+    font-size: clamp(25px, 6vw, 38px);
+    font-weight: 900;
+
+    color: #ffdd59;
+
+    letter-spacing: 2px;
+
+    font-variant-numeric: tabular-nums;
+
+    text-shadow: 0 0 15px #ffb30060;
+
+    overflow-wrap: anywhere;
+}
+
+/* Sắp hết giờ */
+
+#qrCountdown.qr-warning {
+    color: #ff9b45;
+}
+
+#qrCountdown.qr-expired {
+    color: #ff7777;
+
+    font-size: 24px;
+}
+
+/* Lượt quét */
+
+#qrScanCount {
+    font-size: 32px;
+    font-weight: 900;
+
+    color: #fff2b4;
+
+    margin-bottom: 15px;
+}
+
+/* Thanh tiến trình */
+
+.qr-progress {
+    width: 100%;
+    height: 12px;
+
+    overflow: hidden;
+
+    border-radius: 20px;
+
+    background: #310008;
+}
+
+#qrProgressBar {
+    width: 0%;
+    height: 100%;
+
+    border-radius: 20px;
+
+    background: linear-gradient(
+        90deg,
+        #ff9e00,
+        #ffdc55,
+        #fff2a5
+    );
+
+    transition: width 0.5s ease;
+}
+
+/* Nhập thời gian */
+
+.qr-time-setting {
+    margin: 20px 0;
+}
+
+.qr-time-setting label {
+    display: block;
+
+    margin-bottom: 10px;
+
+    color: #ffe7a0;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.qr-time-row {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 10px;
+}
+
+#qrTimeInput,
+#qrTimeUnit {
+    width: 100%;
+    min-width: 0;
+
+    padding: 14px;
+
+    border: 1px solid #efc35e;
+    border-radius: 12px;
+
+    background: #47000b;
+
+    color: #ffebad;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    text-align: center;
+
+    outline: none;
+
+    box-sizing: border-box;
+}
+
+/* Nút tạo mã */
+
+#qrPage .qr-renew-btn {
+    width: 100%;
+
+    padding: 16px;
+
+    border: none;
+    border-radius: 14px;
+
+    background: linear-gradient(
+        135deg,
+        #fff1a1,
+        #ffca39,
+        #ffa400
+    );
+
+    color: #760000;
+
+    font-size: 16px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+#qrPage .qr-renew-btn:hover {
+    transform: translateY(-3px);
+
+    box-shadow: 0 5px 20px #ffbe0055;
+}
+
+.qr-management-note {
+    margin-top: 15px;
+
+    color: #ffdda1;
+
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* Nút xóa lịch sử */
+
+#qrPage .qr-history-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#qrPage .qr-history-header .delete-qr-history-btn {
+    padding: 13px 20px;
+
+    background: linear-gradient(
+        135deg,
+        #ed2535,
+        #a00016
+    ) !important;
+
+    border: 1px solid #ff826e;
+
+    border-radius: 12px;
+
+    color: white !important;
+
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+#qrPage .delete-qr-history-btn:hover {
+    box-shadow: 0 0 18px #ff302766;
+}
+
+#qrPage .qr-renew-btn:disabled,
+#qrPage .delete-qr-history-btn:disabled {
+    opacity: 0.5;
+
+    cursor: wait;
+}
+
+/* Điện thoại */
+
+@media (max-width: 600px) {
+
+    .qr-management {
+        padding: 15px;
+    }
+
+    .qr-management h3 {
+        font-size: 17px;
+    }
+
+    #qrScanCount {
+        font-size: 27px;
+    }
+
+    #qrPage .qr-history-header {
+        flex-direction: column;
+    }
+
+    #qrPage .qr-history-header button {
+        width: 100%;
+    }
+}

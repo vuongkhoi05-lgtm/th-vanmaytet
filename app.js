@@ -2408,11 +2408,13 @@ async function loadQRPage() {
 
     try {
 
-        const { data, error } = await db
-            .from("user_qr_codes")
-            .select("id, user_id, qr_token, active")
-            .eq("user_id", userId)
-            .maybeSingle();
+        const { data, error } = await db.rpc(
+    "qr_panel",
+    {
+        p_minutes: null,
+        p_clear: false
+    }
+);
 
         if (
             currentUser?.id !== userId ||
@@ -2461,10 +2463,12 @@ async function loadQRPage() {
             personalQRData.inviteLink
         );
 
-        status.textContent =
-            "Quét mã QR để tham gia thử vận may!";
+     status.textContent =
+    "Quét mã QR để tham gia thử vận may!";
 
-        await loadQRPlayers();
+updateQRManagement(data);
+
+await loadQRPlayers();
 
     } catch (error) {
 
@@ -4087,5 +4091,283 @@ async function animateLixiOpen(result) {
         }
 
     });
+
+}
+// ============================================
+// QUẢN LÝ THỜI GIAN QR
+// ============================================
+
+let qrExpireTime = 0;
+
+let qrManagementBusy = false;
+
+let qrLastRefresh = 0;
+
+let qrSettingsOwner = null;
+
+// ============================================
+// CẬP NHẬT THÔNG TIN QR
+// ============================================
+
+function updateQRManagement(data) {
+
+    if (!data || !currentUser) return;
+
+    if (data.user_id !== currentUser.id) return;
+
+    const input =
+        document.getElementById("qrTimeInput");
+
+    const unit =
+        document.getElementById("qrTimeUnit");
+
+    // Đồng bộ thời gian máy chủ
+
+    qrExpireTime =
+        Date.now() +
+        new Date(data.expires).getTime() -
+        new Date(data.server_time).getTime();
+
+    // Hiển thị thời gian đã cài đặt
+
+    if (qrSettingsOwner !== currentUser.id) {
+
+        input.value = data.minutes;
+
+        unit.value = "1";
+
+        qrSettingsOwner = currentUser.id;
+
+    }
+
+    qrLastRefresh = Date.now();
+
+    updateQRCountdown();
+
+}
+
+// ============================================
+// ĐỒNG HỒ ĐẾM NGƯỢC
+// ============================================
+
+function updateQRCountdown() {
+
+    if (
+        !currentUser ||
+        !personalQRData ||
+        personalQRData.user_id !== currentUser.id
+    ) return;
+
+    const countdown =
+        document.getElementById("qrCountdown");
+
+    const scanCount =
+        document.getElementById("qrScanCount");
+
+    const progress =
+        document.getElementById("qrProgressBar");
+
+    const status =
+        document.getElementById("qrStatus");
+
+    const qrImage =
+        document.querySelector(
+            "#qrPage .qr-image-wrapper"
+        );
+
+    const linkInput =
+        document.getElementById("qrInviteLink");
+
+    if (!countdown || !scanCount || !progress) return;
+
+    const remaining = Math.max(
+        0,
+        Math.ceil(
+            (qrExpireTime - Date.now()) / 1000
+        )
+    );
+
+    const hours = Math.floor(remaining / 3600);
+
+    const minutes = Math.floor(
+        (remaining % 3600) / 60
+    );
+
+    const seconds = remaining % 60;
+
+    const format = number =>
+        String(number).padStart(2, "0");
+
+    const used = Number(
+        personalQRData.used || 0
+    );
+
+    // Hiển thị lượt quét
+
+    scanCount.textContent =
+        used + " / 50";
+
+    progress.style.width =
+        Math.min(100, used / 50 * 100) + "%";
+
+    // Kiểm tra mã còn hiệu lực
+
+    const isActive =
+        remaining > 0 &&
+        personalQRData.active;
+
+    if (isActive) {
+
+        countdown.textContent =
+            format(hours) + ":" +
+            format(minutes) + ":" +
+            format(seconds);
+
+        countdown.classList.remove("qr-expired");
+
+        countdown.classList.toggle(
+            "qr-warning",
+            remaining <= 60
+        );
+
+        if (qrImage) {
+
+            qrImage.style.removeProperty("display");
+
+        }
+
+        linkInput.value =
+            personalQRData.inviteLink;
+
+        status.textContent =
+            "🟢 Mã QR đang hoạt động";
+
+    } else {
+
+        countdown.textContent =
+            "ĐÃ HẾT HẠN";
+
+        countdown.classList.add("qr-expired");
+
+        if (qrImage) {
+
+            qrImage.style.display = "none";
+
+        }
+
+        linkInput.value = "";
+
+        status.textContent =
+            "🔴 Mã QR đã hết hạn. Hãy tạo mã mới.";
+
+    }
+
+    // Khóa nút tải, sao chép và mở mã cũ
+
+    document.querySelectorAll(
+        "#qrPage .qr-main-card > .qr-actions button"
+    ).forEach(button => {
+
+        button.disabled = !isActive;
+
+    });
+
+}
+
+// ============================================
+// TẠO MÃ QR MỚI
+// ============================================
+
+async function renewMyQR() {
+
+    if (
+        !currentUser ||
+        !personalQRData ||
+        qrManagementBusy
+    ) return;
+
+    if (personalQRData.user_id !== currentUser.id) return;
+
+    const input =
+        document.getElementById("qrTimeInput");
+
+    const unit =
+        document.getElementById("qrTimeUnit");
+
+    const button =
+        document.getElementById("renewQRBtn");
+
+    const minutes =
+        Number(input.value) * Number(unit.value);
+
+    if (
+        !Number.isInteger(minutes) ||
+        minutes < 1 ||
+        minutes > 525600
+    ) {
+
+        notify(
+            "Thời gian phải từ 1 phút đến 365 ngày."
+        );
+
+        return;
+
+    }
+
+    const confirmed = confirm(
+        "Bạn muốn tạo mã QR mới?\\n" +
+        "Mã cũ sẽ hết hiệu lực."
+    );
+
+    if (!confirmed) return;
+
+    const owner = currentUser.id;
+
+    qrManagementBusy = true;
+
+    button.disabled = true;
+
+    button.textContent = "ĐANG TẠO MÃ...";
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "qr_panel",
+            {
+                p_minutes: minutes,
+                p_clear: false
+            }
+        );
+
+        if (error) throw error;
+
+        if (currentUser?.id !== owner) return;
+
+        if (!data?.active) {
+
+            throw new Error(
+                "Mã QR đang bị khóa."
+            );
+
+        }
+
+        await loadQRPage();
+
+        notify("Đã tạo mã QR mới thành công!");
+
+    } catch (error) {
+
+        notify(error.message);
+
+    } finally {
+
+        qrManagementBusy = false;
+
+        button.disabled = false;
+
+        button.textContent =
+            "🔄 TẠO MÃ QR MỚI";
+
+    }
 
 }
