@@ -574,7 +574,7 @@ function renderGameVisual(gameType) {
         <span class="lixi-mini">
 
             <span class="lixi-mini-seal">
-                福
+              Phúc,Lộc,Thọ
             </span>
 
             <span class="lixi-mini-flower">
