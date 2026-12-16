@@ -569,23 +569,26 @@ function renderGameVisual(gameType) {
 
             renderChoices(
                 "envelope",
-                12,
+                24,
                 "🧧",
                 "Lì xì"
             );
 
             break;
 
-        case "number":
+        case "envelope":
 
-            renderChoices(
-                "number",
-                24,
-                "",
-                ""
-            );
+    renderChoices(
+        "envelope",
+        24,
+        `<span class="lixi-mini">
+            <span class="lixi-mini-seal">福</span>
+            <span class="lixi-mini-flower">✿</span>
+        </span>`,
+        "Lì xì"
+    );
 
-            break;
+    break;
 
         case "slot":
 
@@ -808,6 +811,12 @@ function selectGuestChoice(button) {
     button.setAttribute("aria-pressed", "true");
 
     activeChoice = button.dataset.choice;
+
+    if (activeGame === "envelope") {
+
+    showLixiPopup(activeChoice);
+
+}
 
     $("guestPlayBtn").disabled = false;
 
@@ -1040,7 +1049,7 @@ async function animateGame(type, result) {
 
         case "envelope":
 
-            await animateSelectedChoice("💰");
+            await animateLixiOpen(result);
 
             break;
 
@@ -2183,3 +2192,235 @@ document.addEventListener(
 // =====================================================
 // KẾT THÚC FILE PLAY.JS
 // =====================================================
+// ===========================================
+// LÌ XÌ TẾT 2027
+// ===========================================
+
+let lixiOpening = false;
+
+// Hiển thị phong bao ở giữa màn hình
+
+function showLixiPopup(number) {
+
+    if (isPlaying || hasPlayed) return;
+
+    const popup = document.getElementById("lixiPopup");
+
+    document.getElementById("lixiTitle").textContent =
+        "🧧 Lì xì " + String(number).padStart(2, "0");
+
+    document.getElementById("lixiTop")
+        .classList.remove("torn");
+
+    document.getElementById("lixiMoney")
+        .classList.remove("show-money");
+
+    document.getElementById("lixiAmount").textContent = "";
+
+    document.getElementById("lixiInstruction").textContent =
+        "Bạn có muốn mở bao lì xì này?";
+
+    const openBtn = document.getElementById("lixiOpenBtn");
+
+    openBtn.disabled = false;
+    openBtn.textContent = "🧧 MỞ LÌ XÌ";
+    openBtn.onclick = confirmLixiOpen;
+
+    document.getElementById("lixiCancelBtn").hidden = false;
+
+    lixiOpening = false;
+
+    if (!popup.open) {
+        popup.showModal();
+    }
+
+}
+
+// Đóng phong bao để chọn lại
+
+function closeLixiPopup() {
+
+    if (lixiOpening) return;
+
+    document.getElementById("lixiPopup").close();
+
+}
+
+// Sử dụng chức năng xác nhận có sẵn của web
+
+function confirmLixiOpen() {
+
+    if (isPlaying || hasPlayed || !activeChoice) return;
+
+    closeLixiPopup();
+
+    requestPlay();
+
+}
+
+// ===========================================
+// XÉ PHONG BAO VÀ HIỆN TIỀN
+// ===========================================
+
+function animateLixiOpen(result) {
+
+    return new Promise(resolve => {
+
+        const popup = document.getElementById("lixiPopup");
+
+        const top = document.getElementById("lixiTop");
+
+        const money = document.getElementById("lixiMoney");
+
+        const amount = document.getElementById("lixiAmount");
+
+        const instruction =
+            document.getElementById("lixiInstruction");
+
+        const openBtn =
+            document.getElementById("lixiOpenBtn");
+
+        const cancelBtn =
+            document.getElementById("lixiCancelBtn");
+
+        const wrapper =
+            popup.querySelector(".lixi-big-wrapper");
+
+        let startX = null;
+        let torn = false;
+
+        lixiOpening = true;
+
+        top.classList.remove("torn");
+        money.classList.remove("show-money");
+
+        top.style.transform = "";
+
+        amount.textContent = "";
+
+        cancelBtn.hidden = true;
+
+        openBtn.disabled = false;
+
+        openBtn.textContent = "XÉ BAO →";
+
+        instruction.textContent =
+            "Kéo sang phải để xé phong bao";
+
+        popup.oncancel = event => {
+            if (lixiOpening) event.preventDefault();
+        };
+
+        if (!popup.open) {
+            popup.showModal();
+        }
+
+        // Thực hiện xé bao
+
+        function tearLixi() {
+
+            if (torn) return;
+
+            torn = true;
+
+            openBtn.disabled = true;
+
+            openBtn.textContent = "ĐANG MỞ...";
+
+            instruction.textContent =
+                "Đang mở phong bao may mắn...";
+
+            top.style.transform = "";
+
+            top.classList.add("torn");
+
+            // Hiển thị đúng số tiền từ Supabase
+
+            setTimeout(() => {
+
+                amount.textContent =
+                    formatMoney(result.amount);
+
+                money.classList.add("show-money");
+
+                instruction.textContent =
+                    "🎉 Chúc mừng bạn!";
+
+            }, 650);
+
+            // Chờ hiệu ứng hoàn thành
+
+            setTimeout(() => {
+
+                openBtn.disabled = false;
+
+                openBtn.textContent = "NHẬN THƯỞNG 🎉";
+
+                openBtn.onclick = () => {
+
+                    lixiOpening = false;
+
+                    popup.close();
+
+                    resolve();
+
+                };
+
+            }, 2000);
+
+        }
+
+        // Xé bằng nút bấm
+
+        openBtn.onclick = tearLixi;
+
+        // Xé bằng chuột hoặc ngón tay
+
+        wrapper.onpointerdown = event => {
+
+            if (torn || !event.isPrimary) return;
+
+            startX = event.clientX;
+
+            wrapper.setPointerCapture(event.pointerId);
+
+        };
+
+        wrapper.onpointermove = event => {
+
+            if (startX === null || torn) return;
+
+            const distance = Math.max(
+                0,
+                event.clientX - startX
+            );
+
+            top.style.transform = `
+                translateX(${distance * 0.5}px)
+                rotate(${distance * 0.08}deg)
+            `;
+
+            if (distance >= 80) {
+
+                tearLixi();
+
+            }
+
+        };
+
+        wrapper.onpointerup =
+        wrapper.onpointercancel = () => {
+
+            startX = null;
+
+            if (!torn) {
+
+                top.style.transform = "";
+
+            }
+
+        };
+
+    });
+
+}

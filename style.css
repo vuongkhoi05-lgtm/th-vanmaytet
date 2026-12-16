@@ -2920,3 +2920,630 @@ footer small {
 /* =====================================================
    END - XÚC XẮC TÀI LỘC 3D
    ===================================================== */
+
+   /* ======================================
+   LÌ XÌ TẾT 2027 - 24 PHONG BAO
+====================================== */
+
+#guestGameChoices .envelope-choices {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 15px;
+    width: 100%;
+    margin: 25px auto;
+}
+
+/* Khung từng bao */
+
+.envelope-choices .guest-choice {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 155px;
+    min-width: 0;
+    padding: 15px 5px;
+
+    background: linear-gradient(
+        145deg,
+        #df1938,
+        #980018
+    );
+
+    border: 1.5px solid #ed8b40;
+    border-radius: 16px;
+
+    box-shadow:
+        0 5px 15px #45000060,
+        inset 0 1px 5px #ff806040;
+
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* Di chuột vào bao */
+
+.envelope-choices .guest-choice:hover:not(:disabled) {
+    transform: translateY(-7px) scale(1.04);
+
+    border-color: #ffdf65;
+
+    box-shadow:
+        0 0 20px #ffba3890,
+        0 10px 25px #59000080;
+}
+
+/* Bao được lựa chọn */
+
+.envelope-choices .guest-choice.selected {
+    background: linear-gradient(
+        145deg,
+        #ff3828,
+        #b60010
+    );
+
+    border: 2px solid #ffdf65;
+
+    box-shadow: 0 0 25px #ffcc00aa;
+}
+
+/* Phong bao nhỏ */
+
+.lixi-mini {
+    width: 58px;
+    height: 88px;
+    display: block;
+    position: relative;
+
+    background: linear-gradient(
+        135deg,
+        #ff4935,
+        #e10b1c,
+        #ad0010
+    );
+
+    border: 1px solid #ffae49;
+    border-radius: 5px;
+
+    box-shadow:
+        0 6px 10px #59000080,
+        inset 0 0 8px #ff7250;
+
+    transition: transform 0.3s;
+}
+
+/* Nắp phong bao */
+
+.lixi-mini::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 34%;
+
+    background: linear-gradient(
+        #ff6041,
+        #d60016
+    );
+
+    border-bottom: 1px solid #ffce63;
+    border-radius: 4px 4px 50% 50%;
+
+    box-shadow: 0 3px 5px #71000070;
+}
+
+/* Chữ Phúc */
+
+.lixi-mini-seal {
+    position: absolute;
+    top: 17px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: 29px;
+    height: 29px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #8f0008;
+    color: #ffdf78;
+
+    border: 1.5px solid #ffd35b;
+    border-radius: 50%;
+
+    font-size: 21px;
+    font-family: serif;
+    font-weight: bold;
+
+    z-index: 2;
+}
+
+/* Hoa mai */
+
+.lixi-mini-flower {
+    position: absolute;
+    bottom: 7px;
+    left: 8px;
+
+    color: #ffd16a;
+    font-size: 16px;
+    line-height: 1;
+
+    text-shadow:
+        12px -9px #ffce69,
+        26px 2px #ffb646;
+}
+
+.envelope-choices .choice-label {
+    color: #ffe6a0;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.envelope-choices .guest-choice:hover .lixi-mini {
+    transform: rotate(-6deg) scale(1.1);
+}
+
+/* Giao diện điện thoại */
+
+@media (max-width: 768px) {
+
+    #guestGameChoices .envelope-choices {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .envelope-choices .guest-choice {
+        min-height: 125px;
+        padding: 12px 3px;
+    }
+
+    .lixi-mini {
+        width: 46px;
+        height: 70px;
+    }
+
+    .lixi-mini-seal {
+        width: 24px;
+        height: 24px;
+        top: 13px;
+        font-size: 17px;
+    }
+
+    .lixi-mini-flower {
+        font-size: 12px;
+    }
+
+    .envelope-choices .choice-label {
+        font-size: 12px;
+    }
+}
+/* =====================================
+   PHONG BAO LÌ XÌ PHÓNG TO
+===================================== */
+
+#lixiPopup {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+
+    width: min(95vw, 450px);
+    max-height: 98dvh;
+
+    background: transparent;
+    border: none;
+    outline: none;
+
+    text-align: center;
+    color: #ffdc78;
+
+    padding: 20px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+#lixiPopup::backdrop {
+    background: rgba(25, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+}
+
+#lixiPopup[open] {
+    animation: lixiAppear 0.5s ease;
+}
+
+@keyframes lixiAppear {
+
+    0% {
+        opacity: 0;
+        transform: scale(0.2) rotate(-15deg);
+    }
+
+    70% {
+        opacity: 1;
+        transform: scale(1.08) rotate(3deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+#lixiTitle {
+    font-size: 28px;
+    color: #ffda63;
+    margin-bottom: 20px;
+
+    text-shadow: 0 0 18px #ff9500;
+}
+
+/* Khung phong bao */
+
+.lixi-big-wrapper {
+    position: relative;
+
+    width: 220px;
+    height: 330px;
+
+    margin: 90px auto 30px;
+
+    filter: drop-shadow(
+        0 15px 25px rgba(255, 120, 0, 0.35)
+    );
+
+    touch-action: none;
+    user-select: none;
+}
+
+/* Thân phong bao */
+
+.lixi-body {
+    position: absolute;
+    bottom: 0;
+
+    width: 100%;
+    height: 65%;
+
+    background: linear-gradient(
+        145deg,
+        #ff3527,
+        #d50018,
+        #8d000d
+    );
+
+    border: 2px solid #ffbb48;
+    border-radius: 0 0 12px 12px;
+
+    box-shadow:
+        inset 0 0 25px #ff6740,
+        0 10px 30px #42000080;
+
+    z-index: 3;
+
+    clip-path: polygon(
+        0 5%, 10% 0%, 20% 5%,
+        30% 0%, 40% 5%, 50% 0%,
+        60% 5%, 70% 0%, 80% 5%,
+        90% 0%, 100% 5%,
+        100% 100%, 0 100%
+    );
+}
+
+/* Nắp phong bao */
+
+.lixi-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 40%;
+
+    background: linear-gradient(
+        145deg,
+        #ff4433,
+        #ce0011
+    );
+
+    border: 2px solid #ffbf52;
+    border-radius: 12px 12px 0 0;
+
+    z-index: 5;
+
+    cursor: grab;
+
+    transform-origin: right center;
+
+    clip-path: polygon(
+        0 0, 100% 0,
+        100% 100%, 90% 90%,
+        80% 100%, 70% 90%,
+        60% 100%, 50% 90%,
+        40% 100%, 30% 90%,
+        20% 100%, 10% 90%,
+        0 100%
+    );
+}
+
+.lixi-flap {
+    position: absolute;
+    top: 0;
+
+    width: 100%;
+    height: 65%;
+
+    background: linear-gradient(
+        #ff6343,
+        #b6000c
+    );
+
+    border-bottom: 2px solid #ffcf67;
+    border-radius: 10px 10px 50% 50%;
+
+    box-shadow: 0 5px 10px #65000070;
+}
+
+/* Con dấu chữ Phúc */
+
+.lixi-seal {
+    position: absolute;
+
+    top: 36px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: 76px;
+    height: 76px;
+
+    display: grid;
+    place-items: center;
+
+    background: radial-gradient(
+        #c61609,
+        #700000
+    );
+
+    border: 4px double #ffda6a;
+    border-radius: 50%;
+
+    color: #ffdb66;
+
+    font-size: 52px;
+    font-family: serif;
+    font-weight: bold;
+
+    box-shadow:
+        0 0 20px #ffaf00,
+        inset 0 0 12px #500000;
+}
+
+/* Đường xé */
+
+.lixi-tear-line {
+    position: absolute;
+    bottom: 14px;
+    left: 5%;
+
+    width: 90%;
+
+    border-top: 2px dashed #ffe58b;
+}
+
+/* Hoa trang trí */
+
+.lixi-decoration {
+    position: absolute;
+    top: 22%;
+
+    width: 100%;
+
+    font-size: 55px;
+
+    text-shadow:
+        -55px 25px #ffad35,
+        55px -15px #ffcc65;
+}
+
+.lixi-year {
+    position: absolute;
+    bottom: 43px;
+
+    width: 100%;
+
+    color: #ffdb73;
+    font-size: 32px;
+    font-weight: 900;
+
+    letter-spacing: 6px;
+}
+
+.lixi-wish {
+    position: absolute;
+    bottom: 18px;
+
+    width: 100%;
+
+    color: #ffe6a0;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* =====================================
+   TỜ TIỀN BÊN TRONG PHONG BAO
+===================================== */
+
+.lixi-money {
+    position: absolute;
+
+    top: 145px;
+    left: 5%;
+
+    width: 90%;
+    height: 115px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    background: linear-gradient(
+        135deg,
+        #fff2ac,
+        #ffce58,
+        #fff1a0
+    );
+
+    border: 5px double #af751b;
+    border-radius: 8px;
+
+    color: #8b2600;
+
+    box-shadow: 0 5px 20px #36000080;
+
+    z-index: 2;
+
+    visibility: hidden;
+}
+
+.money-header,
+.money-footer {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+#lixiAmount {
+    font-size: 25px;
+    font-weight: 900;
+    color: #bb0015;
+}
+
+/* =====================================
+   HIỆU ỨNG XÉ PHONG BAO
+===================================== */
+
+.lixi-top.torn {
+    animation: tearEnvelope 0.8s forwards;
+}
+
+@keyframes tearEnvelope {
+
+    0% {
+        transform: translate(0, 0) rotate(0);
+        opacity: 1;
+    }
+
+    25% {
+        transform: translate(12px, -8px) rotate(5deg);
+    }
+
+    50% {
+        transform: translate(45px, -35px) rotate(18deg);
+    }
+
+    100% {
+        transform: translate(220px, -150px) rotate(75deg);
+        opacity: 0;
+    }
+}
+
+/* Tờ tiền bay lên */
+
+.lixi-money.show-money {
+    visibility: visible;
+
+    animation: moneyFlyUp 1.2s ease forwards;
+}
+
+@keyframes moneyFlyUp {
+
+    0% {
+        transform: translateY(0) scale(1);
+    }
+
+    65% {
+        transform: translateY(-185px) scale(1.35);
+    }
+
+    100% {
+        transform: translateY(-155px) scale(1.22);
+    }
+}
+
+/* Nút chức năng */
+
+#lixiInstruction {
+    font-size: 16px;
+    color: #ffe8aa;
+    margin: 15px 0;
+}
+
+.lixi-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#lixiOpenBtn,
+#lixiCancelBtn {
+    padding: 14px 24px;
+
+    border: none;
+    border-radius: 15px;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+}
+
+#lixiOpenBtn {
+    color: #890000;
+
+    background: linear-gradient(
+        135deg,
+        #fff0a8,
+        #ffb700
+    );
+
+    box-shadow: 0 0 20px #ffb70066;
+}
+
+#lixiCancelBtn {
+    color: #fff;
+    background: #ffffff20;
+    border: 1px solid #ffdb70;
+}
+
+#lixiOpenBtn:hover,
+#lixiCancelBtn:hover {
+    transform: scale(1.05);
+}
+
+#lixiOpenBtn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+@media (max-width: 480px) {
+
+    .lixi-big-wrapper {
+        zoom: 0.85;
+    }
+
+    #lixiTitle {
+        font-size: 24px;
+    }
+}

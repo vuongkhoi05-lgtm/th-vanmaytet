@@ -1125,6 +1125,86 @@ document.addEventListener("DOMContentLoaded", () => {
 
 </script>
 
+<!-- PHONG BAO LÌ XÌ PHÓNG TO -->
+
+<dialog id="lixiPopup">
+
+    <h2 id="lixiTitle">
+        Lì xì 01
+    </h2>
+
+    <div class="lixi-big-wrapper">
+
+        <!-- Tờ tiền bên trong -->
+        <div class="lixi-money" id="lixiMoney">
+
+            <div class="money-header">
+                ✦ LỘC XUÂN 2027 ✦
+            </div>
+
+            <div id="lixiAmount"></div>
+
+            <div class="money-footer">
+                VẠN SỰ NHƯ Ý
+            </div>
+
+        </div>
+
+        <!-- Thân phong bao -->
+        <div class="lixi-body">
+
+            <div class="lixi-decoration">
+                🌸
+            </div>
+
+            <div class="lixi-year">
+                2027
+            </div>
+
+            <div class="lixi-wish">
+                AN KHANG THỊNH VƯỢNG
+            </div>
+
+        </div>
+
+        <!-- Nắp phong bao -->
+        <div class="lixi-top" id="lixiTop">
+
+            <div class="lixi-flap"></div>
+
+            <div class="lixi-seal">
+                福
+            </div>
+
+            <div class="lixi-tear-line"></div>
+
+        </div>
+
+    </div>
+
+    <p id="lixiInstruction">
+        Bạn đã chọn bao lì xì này!
+    </p>
+
+    <div class="lixi-buttons">
+
+        <button
+            type="button"
+            id="lixiOpenBtn"
+            onclick="confirmLixiOpen()">
+            🧧 MỞ LÌ XÌ
+        </button>
+
+        <button
+            type="button"
+            id="lixiCancelBtn"
+            onclick="closeLixiPopup()">
+            Chọn lại
+        </button>
+
+    </div>
+
+</dialog>
 </body>
 </html>
         

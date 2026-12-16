@@ -190,7 +190,25 @@ const games = [
 const gameChoices = {
     box: ["🎁", "🎁", "🎁", "🎁", "🎁", "🎁"],
     scratch: Array.from({ length: 24 }, () => "🎫"),
-    envelope: ["🧧", "🧧", "🧧", "🧧", "🧧", "🧧"],
+    envelope: ["🧧", "🧧", "🧧", "🧧", "🧧", "🧧"],envelope: Array.from({ length: 24 }, (_, index) => `
+
+    <span class="lixi-mini">
+
+        <span class="lixi-mini-seal">
+            福
+        </span>
+
+        <span class="lixi-mini-flower">
+            ✿
+        </span>
+
+    </span>
+
+    <span class="choice-label">
+        Lì xì ${String(index + 1).padStart(2, "0")}
+    </span>
+
+`),
     number: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
     tree: ["🌸", "🌸", "🌸", "🌸", "🌸"]
 };
@@ -615,6 +633,10 @@ function renderGameVisual(type) {
     if (!visual || !choices) return;
 
     choices.innerHTML = "";
+    choices.classList.toggle(
+    "envelope-choices",
+    type === "envelope"
+);
     visual.innerHTML = "";
 
     if (type === "wheel") {
@@ -1085,6 +1107,11 @@ function selectChoice(button) {
     button.classList.add("selected");
 
     selectedChoice = button.dataset.choice;
+    if (selectedGame === "envelope") {
+
+    showLixiPopup(selectedChoice);
+
+}
 
     if (selectedGame === "scratch") {
         playScratchCard();
@@ -1204,10 +1231,20 @@ async function playSelectedGame() {
 
         // 4. Hiệu ứng vòng quay
         if (selectedGame === "wheel") {
-            await spinWheelToResult(result);
-        } else {
-            await new Promise(resolve => setTimeout(resolve, 1800));
-        }
+
+    await spinWheelToResult(result);
+
+} else if (selectedGame === "envelope") {
+
+    await animateLixiOpen(result);
+
+} else {
+
+    await new Promise(resolve =>
+        setTimeout(resolve, 1800)
+    );
+
+}
 
         // 5. Cộng lượt thưởng nếu trúng phần thưởng bổ sung
         if (selectedGame === "wheel") {
