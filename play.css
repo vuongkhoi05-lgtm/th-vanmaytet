@@ -2545,3 +2545,155 @@ button:disabled {
             repeat(6, minmax(0, 1fr)) !important;
     }
 }
+/* =========================================
+   KHÔI PHỤC HÌNH PHONG BAO LÌ XÌ QR
+========================================= */
+
+#guestGameChoices .envelope-choices .choice-icon {
+    position: relative !important;
+
+    display: block !important;
+
+    width: 54px !important;
+    height: 82px !important;
+
+    min-width: 54px !important;
+    min-height: 82px !important;
+
+    margin: 0 auto !important;
+    padding: 0 !important;
+
+    font-size: 0 !important;
+
+    flex-shrink: 0 !important;
+
+    background: linear-gradient(
+        135deg,
+        #ff5135,
+        #e51020,
+        #a90012
+    ) !important;
+
+    border: 1px solid #ffc35b !important;
+    border-radius: 6px !important;
+
+    box-shadow:
+        0 6px 10px #55000080,
+        inset 0 0 10px #ff7650 !important;
+
+    overflow: hidden !important;
+}
+
+/* Ẩn hình cũ bên trong */
+
+#guestGameChoices .envelope-choices .choice-icon > * {
+    display: none !important;
+}
+
+/* Nắp phong bao */
+
+#guestGameChoices .envelope-choices .choice-icon::before {
+    content: "" !important;
+
+    position: absolute !important;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 29px;
+
+    display: block !important;
+
+    background: linear-gradient(
+        #ff6945,
+        #ce0015
+    );
+
+    border-bottom: 1px solid #ffd36a;
+    border-radius: 5px 5px 50% 50%;
+
+    box-shadow: 0 3px 5px #65000080;
+
+    z-index: 1;
+}
+
+/* Con dấu chữ Phúc */
+
+#guestGameChoices .envelope-choices .choice-icon::after {
+    content: "福" !important;
+
+    position: absolute !important;
+
+    top: 16px !important;
+    left: 50% !important;
+
+    transform: translateX(-50%) !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 29px !important;
+    height: 29px !important;
+
+    background: radial-gradient(
+        #b8170b,
+        #760000
+    ) !important;
+
+    border: 1.5px solid #ffda65 !important;
+    border-radius: 50% !important;
+
+    color: #ffe078 !important;
+
+    font-family: serif !important;
+    font-size: 20px !important;
+    font-weight: bold !important;
+
+    line-height: 1 !important;
+
+    z-index: 2;
+}
+
+/* Hoa mai trang trí */
+
+#guestGameChoices .envelope-choices .choice-icon {
+    background:
+        radial-gradient(
+            circle at 25% 82%,
+            #ffdb61 0 3px,
+            transparent 4px
+        ),
+        radial-gradient(
+            circle at 50% 72%,
+            #ffdb61 0 3px,
+            transparent 4px
+        ),
+        radial-gradient(
+            circle at 75% 82%,
+            #ffdb61 0 3px,
+            transparent 4px
+        ),
+        linear-gradient(
+            135deg,
+            #ff5135,
+            #e51020,
+            #a90012
+        ) !important;
+}
+
+/* Hiệu ứng khi chọn */
+
+#guestGameChoices
+.envelope-choices
+.guest-choice.selected
+.choice-icon {
+    transform: scale(1.08) rotate(-5deg);
+
+    box-shadow:
+        0 0 18px #ffce47,
+        inset 0 0 12px #ff7550 !important;
+
+    transition: 0.3s ease;
+}
