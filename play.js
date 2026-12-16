@@ -1450,124 +1450,7 @@ async function animateDice(result) {
     );
 }
 
-    // Chờ 3 viên xúc xắc dừng lại
-
-    await new Promise(resolve =>
-
-        setTimeout(
-            resolve,
-            reducedMotion ? 0 : 2400
-        )
-
-    );
-
-    // Hiển thị số điểm từng viên
-
-    values.forEach((value, index) => {
-
-        document.getElementById(
-
-            "guestDiceValue" + (index + 1)
-
-        ).textContent = value;
-
-    });
-
-    // Tính tổng điểm
-
-  const finalDiceTotal = values.reduce(
-    (sum, value) => sum + value,
-    0
-);
-
-   
-
-    document.getElementById(
-        "guestDiceTotal"
-    ).textContent = total;
-
-    // Hiển thị phần thưởng
-
-// ==========================================
-// HIỂN THỊ KẾT QUẢ TỪNG VIÊN XÚC XẮC
-// ==========================================
-
-for (let i = 0; i < values.length; i++) {
-
-    const score = document.getElementById(
-        "guestDiceValue" + (i + 1)
-    );
-
-    score.textContent = values[i];
-
-    score.animate(
-        [
-            { transform: "scale(0.5)", opacity: 0 },
-            { transform: "scale(1.3)", opacity: 1 },
-            { transform: "scale(1)", opacity: 1 }
-        ],
-        {
-            duration: 400,
-            easing: "ease-out"
-        }
-    );
-
-    await new Promise(resolve =>
-        setTimeout(resolve, 400)
-    );
-}
-
-// ==========================================
-// HIỂN THỊ TỔNG ĐIỂM
-// ==========================================
-
-const total = values.reduce(
-    (sum, value) => sum + value,
-    0
-);
-
-const totalElement = document.getElementById(
-    "guestDiceTotal"
-);
-
-status.textContent = "🎲 Kết quả: " +
-    values.join(" - ") +
-    " | Tổng điểm: " + finalDiceTotal;
-
-totalElement.animate(
-    [
-        { transform: "scale(0.5)", opacity: 0 },
-        { transform: "scale(1.25)", opacity: 1 },
-        { transform: "scale(1)", opacity: 1 }
-    ],
-    {
-        duration: 500,
-        easing: "ease-out"
-    }
-);
-
-status.textContent = "🎲 Kết quả: " +
-    values.join(" - ") +
-    " | Tổng điểm: " + total;
-
-// ==========================================
-// CHỜ 2 GIÂY TRƯỚC KHI HIỆN PHẦN THƯỞNG
-// ==========================================
-
-await new Promise(resolve =>
-    setTimeout(resolve, 2000)
-);
-
-// ==========================================
-// HIỂN THỊ PHẦN THƯỞNG
-// ==========================================
-
-showGuestDiceReward(result);{
-
-status.textContent =
-    "🎉 Chúc mừng bạn đã nhận được kết quả!";
-
-}
+    
 
 // =====================================================
 // 5. HIỂN THỊ PHẦN THƯỞNG
@@ -2000,11 +1883,27 @@ function showGuestResult(result, celebrate = true) {
     $("guestResultAmount").textContent =
         formatMoney(result.amount);
 
-    $("resultGameName").textContent =
+     $("resultGameName").textContent =
+    games[result.game_type]?.name ||
+    "Trò chơi may mắn";
 
-        games[result.game_type]?.name ||
+if (
+    result.game_type === "dice" &&
+    isValidGuestDice(result.dice_result)
+) {
 
-        "Trò chơi may mắn";
+    const values = result.dice_result;
+
+    const total = values.reduce(
+        (sum, value) => sum + value,
+        0
+    );
+
+    $("resultGameName").textContent +=
+        " | Xúc xắc: " +
+        values.join(" + ") +
+        " = " + total + " điểm";
+}
 
     $("resultPlayedTime").textContent =
 
