@@ -2292,3 +2292,256 @@ button:disabled {
 /* =====================================================
    END - XÚC XẮC 3D QR
    ===================================================== */
+   /* ========================================
+   FIX GIAO DIỆN LÌ XÌ QR TRÊN ĐIỆN THOẠI
+======================================== */
+
+#guestGameChoices .envelope-choices {
+    display: grid !important;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr)) !important;
+
+    gap: 10px !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+
+    margin: 20px auto !important;
+    padding: 0 !important;
+
+    box-sizing: border-box;
+}
+
+/* Khung từng bao */
+
+#guestGameChoices .envelope-choices .guest-choice {
+    position: relative !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    justify-content: center !important;
+    align-items: center !important;
+
+    width: 100% !important;
+    height: 135px !important;
+
+    min-width: 0 !important;
+    min-height: 135px !important;
+
+    padding: 10px 3px !important;
+    margin: 0 !important;
+
+    gap: 12px !important;
+
+    background: linear-gradient(
+        145deg,
+        #dc1838,
+        #a0001b
+    ) !important;
+
+    border: 1.5px solid #e99945 !important;
+    border-radius: 15px !important;
+
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+
+    box-shadow: 0 5px 12px #45000050;
+}
+
+/* Chặn kích thước chữ cũ */
+
+#guestGameChoices .envelope-choices .choice-icon {
+    display: flex !important;
+
+    justify-content: center !important;
+    align-items: center !important;
+
+    width: 100% !important;
+    height: 78px !important;
+
+    font-size: 0 !important;
+    line-height: 1 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    overflow: visible !important;
+}
+
+/* Phong bao đỏ */
+
+.qr-lixi-envelope {
+    position: relative !important;
+
+    display: block !important;
+
+    width: 50px !important;
+    height: 76px !important;
+
+    min-width: 50px !important;
+
+    flex-shrink: 0;
+
+    margin: 0 auto !important;
+
+    background: linear-gradient(
+        135deg,
+        #ff5035,
+        #eb1020,
+        #ac0010
+    );
+
+    border: 1px solid #ffbd54;
+    border-radius: 5px;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 5px 8px #55000080,
+        inset 0 0 8px #ff7650;
+}
+
+/* Nắp phong bao */
+
+.qr-lixi-flap {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 27px;
+
+    background: linear-gradient(
+        #ff6140,
+        #ca0012
+    );
+
+    border-bottom: 1px solid #ffbc54;
+
+    border-radius: 4px 4px 50% 50%;
+
+    box-shadow: 0 3px 5px #68000070;
+}
+
+/* Chữ Phúc */
+
+.qr-lixi-seal {
+    position: absolute !important;
+
+    top: 14px !important;
+    left: 50% !important;
+
+    transform: translateX(-50%) !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 27px !important;
+    height: 27px !important;
+
+    background: #920008;
+
+    border: 1.5px solid #ffda65;
+    border-radius: 50%;
+
+    color: #ffe078 !important;
+
+    font-size: 18px !important;
+    font-family: serif !important;
+    font-weight: bold !important;
+
+    line-height: 1 !important;
+    letter-spacing: 0 !important;
+
+    white-space: nowrap;
+    overflow: hidden;
+
+    z-index: 2;
+}
+
+/* Hoa mai */
+
+.qr-lixi-flower {
+    position: absolute !important;
+
+    bottom: 9px !important;
+    left: 7px !important;
+
+    font-size: 13px !important;
+    line-height: 1 !important;
+
+    color: #ffdf74 !important;
+
+    text-shadow:
+        11px -8px #ffd263,
+        22px 1px #ffbd43;
+}
+
+/* Tên lì xì */
+
+#guestGameChoices .envelope-choices .choice-label {
+    position: static !important;
+
+    display: block !important;
+
+    width: 100% !important;
+
+    font-size: 12px !important;
+    font-weight: 700 !important;
+
+    line-height: 18px !important;
+
+    color: #ffe6a0 !important;
+
+    text-align: center !important;
+    white-space: nowrap !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Bao được lựa chọn */
+
+#guestGameChoices
+.envelope-choices
+.guest-choice.selected {
+
+    border: 2px solid #ffdf53 !important;
+
+    background: linear-gradient(
+        145deg,
+        #ff3827,
+        #bd0018
+    ) !important;
+
+    box-shadow: 0 0 18px #ffcc0080 !important;
+
+    transform: translateY(-3px);
+}
+
+/* Máy tính bảng */
+
+@media (min-width: 700px) {
+
+    #guestGameChoices .envelope-choices {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr)) !important;
+    }
+}
+
+/* Máy tính */
+
+@media (min-width: 1000px) {
+
+    #guestGameChoices .envelope-choices {
+        grid-template-columns:
+            repeat(6, minmax(0, 1fr)) !important;
+    }
+}
