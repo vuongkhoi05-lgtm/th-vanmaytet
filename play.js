@@ -565,26 +565,24 @@ function renderGameVisual(gameType) {
 
             break;
 
-        case "envelope":
-
-            renderChoices(
-                "envelope",
-                24,
-                "🧧",
-                "Lì xì"
-            );
-
-            break;
-
-        case "envelope":
+       case "envelope":
 
     renderChoices(
         "envelope",
         24,
-        `<span class="lixi-mini">
-            <span class="lixi-mini-seal">福</span>
-            <span class="lixi-mini-flower">✿</span>
-        </span>`,
+        `
+        <span class="lixi-mini">
+
+            <span class="lixi-mini-seal">
+                福
+            </span>
+
+            <span class="lixi-mini-flower">
+                ✿
+            </span>
+
+        </span>
+        `,
         "Lì xì"
     );
 
