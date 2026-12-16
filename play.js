@@ -561,16 +561,7 @@ function renderGameVisual(gameType) {
 
         case "dice":
 
-            visual.innerHTML = `
-                <div class="guest-dice-area">
-                    <div class="guest-dice" id="diceOne">
-                        ⚀
-                    </div>
-                    <div class="guest-dice" id="diceTwo">
-                        ⚄
-                    </div>
-                </div>
-            `;
+           visual.innerHTML = renderGuestDice3D();
 
             break;
 
