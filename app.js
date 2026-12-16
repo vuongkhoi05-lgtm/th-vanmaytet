@@ -4491,10 +4491,10 @@ async function deleteQRHistory() {
     if (!currentUser || !personalQRData) return;
 
     const confirmed = confirm(
-        "Bạn có chắc chắn muốn xóa toàn bộ lịch sử người chơi?\n\n" +
-        "Bao gồm người đã chơi và chưa chơi.\n" +
-        "Dữ liệu không thể khôi phục."
-    );
+    "Bạn có chắc chắn muốn xóa toàn bộ lịch sử người chơi?\n\n" +
+    "Bao gồm cả người đã chơi và chưa chơi.\n" +
+    "Dữ liệu đã xóa không thể khôi phục."
+);
 
     if (!confirmed) return;
 
