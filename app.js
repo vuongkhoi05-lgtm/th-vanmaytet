@@ -4371,3 +4371,256 @@ async function renewMyQR() {
     }
 
 }
+// ============================================
+// ĐỒNG BỘ MÃ QR VỚI SUPABASE
+// ============================================
+
+async function refreshQRManagement() {
+
+    if (
+        !currentUser ||
+        !personalQRData ||
+        qrManagementBusy
+    ) return;
+
+    if (personalQRData.user_id !== currentUser.id) return;
+
+    const owner = currentUser.id;
+
+    const previousQR = personalQRData;
+
+    qrManagementBusy = true;
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "qr_panel",
+            {
+                p_minutes: null,
+                p_clear: false
+            }
+        );
+
+        if (error) throw error;
+
+        if (
+            currentUser?.id !== owner ||
+            personalQRData !== previousQR
+        ) return;
+
+        if (!data) return;
+
+        // Mã QR đã được máy chủ thay đổi
+
+        if (
+            data.qr_token !== personalQRData.qr_token ||
+            !data.active
+        ) {
+
+            await loadQRPage();
+
+            if (data.active) {
+
+                notify("Mã QR mới đã được cập nhật!");
+
+            }
+
+            return;
+
+        }
+
+        const oldCount = personalQRData.used;
+
+        Object.assign(personalQRData, data);
+
+        updateQRManagement(data);
+
+        // Có lượt quét mới
+
+        if (oldCount !== data.used) {
+
+            await loadQRPlayers();
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Lỗi đồng bộ QR:",
+            error.message
+        );
+
+    } finally {
+
+        qrManagementBusy = false;
+
+        qrLastRefresh = Date.now();
+
+    }
+
+}
+
+// Cập nhật đồng hồ mỗi giây
+
+setInterval(() => {
+
+    const qrPage =
+        document.getElementById("qrPage");
+
+    if (
+        !qrPage ||
+        !qrPage.classList.contains("active") ||
+        document.hidden ||
+        !currentUser ||
+        !personalQRData
+    ) return;
+
+    updateQRCountdown();
+
+    // Đồng bộ Supabase mỗi 5 giây
+
+    if (Date.now() - qrLastRefresh >= 5000) {
+
+        refreshQRManagement();
+
+    }
+
+}, 1000);
+// ============================================
+// XÓA LỊCH SỬ NGƯỜI CHƠI QR
+// ============================================
+
+async function deleteQRHistory() {
+
+    if (
+        !currentUser ||
+        !personalQRData ||
+        qrManagementBusy
+    ) return;
+
+    if (personalQRData.user_id !== currentUser.id) return;
+
+    const confirmed = confirm(
+        "Bạn có chắc chắn muốn xóa toàn bộ lịch sử QR đã chơi?\\n\\n" +
+        "Dữ liệu đã xóa không thể khôi phục.\\n" +
+        "Người chơi cũ có thể được chơi lại nếu hệ thống " +
+        "dựa vào bản ghi đã xóa."
+    );
+
+    if (!confirmed) return;
+
+    const button =
+        document.getElementById("deleteQRHistoryBtn");
+
+    const owner = currentUser.id;
+
+    qrManagementBusy = true;
+
+    button.disabled = true;
+
+    button.textContent = "ĐANG XÓA...";
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "qr_panel",
+            {
+                p_minutes: null,
+                p_clear: true
+            }
+        );
+
+        if (error) throw error;
+
+        if (currentUser?.id !== owner) return;
+
+        // Làm mới danh sách
+
+        qrPlayersCache = [];
+
+        updateQRStatistics();
+
+        renderQRPlayers([]);
+
+        await loadQRPlayers();
+
+        notify(
+            "Đã xóa " +
+            Number(data.cleared || 0) +
+            " bản ghi lịch sử QR."
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        notify(
+            "Không thể xóa lịch sử: " +
+            error.message
+        );
+
+    } finally {
+
+        qrManagementBusy = false;
+
+        button.disabled = false;
+
+        button.textContent =
+            "🗑️ XÓA LỊCH SỬ QR";
+
+    }
+
+}
+async function deleteQRHistory() {
+
+    if (!currentUser || !personalQRData) return;
+
+    const confirmed = confirm(
+        "Bạn có chắc chắn muốn xóa lịch sử tất cả " +
+        "người đã nhận thưởng qua QR?\n\n" +
+        "Dữ liệu đã xóa không thể khôi phục."
+    );
+
+    if (!confirmed) return;
+
+    const button = document.getElementById(
+        "deleteQRHistoryBtn"
+    );
+
+    button.disabled = true;
+    button.textContent = "Đang xóa...";
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "qr_panel",
+            {
+                p_minutes: null,
+                p_clear: true
+            }
+        );
+
+        if (error) throw error;
+
+        await loadQRPlayers();
+
+        notify(
+            "Đã xóa " +
+            data.cleared +
+            " người đã nhận thưởng qua QR."
+        );
+
+    } catch (error) {
+
+        notify("Lỗi: " + error.message);
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent =
+            "🗑️ Xóa người đã nhận thưởng";
+
+    }
+
+}
