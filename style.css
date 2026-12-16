@@ -3547,3 +3547,368 @@ footer small {
         font-size: 24px;
     }
 }
+/* =========================================
+   BỐ CỤC 24 BAO LÌ XÌ TẾT 2027
+========================================= */
+
+/* Loại bỏ khoảng trống phía trên */
+
+#gameStage:has(#gameChoices .lixi-mini) #gameVisual {
+    display: none !important;
+    min-height: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Khung chứa 24 bao */
+
+#gameChoices:has(.lixi-mini) {
+    display: grid !important;
+
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+
+    gap: 20px !important;
+
+    width: 100% !important;
+    max-width: 950px !important;
+
+    height: auto !important;
+    max-height: none !important;
+
+    margin: 30px auto 35px !important;
+    padding: 10px !important;
+
+    align-items: stretch;
+    justify-items: stretch;
+
+    overflow: visible !important;
+}
+
+/* =========================================
+   TỪNG Ô LÌ XÌ
+========================================= */
+
+#gameChoices:has(.lixi-mini) .game-choice {
+    position: relative !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 100% !important;
+    height: 175px !important;
+
+    min-width: 0 !important;
+    min-height: 175px !important;
+
+    padding: 18px 8px !important;
+    margin: 0 !important;
+
+    gap: 15px !important;
+
+    border: 1.5px solid #d99a45 !important;
+    border-radius: 18px !important;
+
+    background: linear-gradient(
+        145deg,
+        #dc1838 0%,
+        #b30022 55%,
+        #850014 100%
+    ) !important;
+
+    box-shadow:
+        inset 0 1px 8px rgba(255, 180, 110, 0.15),
+        0 8px 18px rgba(50, 0, 0, 0.35);
+
+    box-sizing: border-box !important;
+
+    overflow: hidden !important;
+
+    cursor: pointer;
+
+    transition: all 0.3s ease;
+}
+
+/* =========================================
+   CĂN GIỮA PHONG BAO
+========================================= */
+
+#gameChoices .lixi-mini {
+    position: relative !important;
+
+    display: block !important;
+
+    width: 65px !important;
+    height: 98px !important;
+
+    min-width: 65px;
+    min-height: 98px;
+
+    margin: 0 auto !important;
+    padding: 0 !important;
+
+    flex-shrink: 0;
+
+    border-radius: 6px;
+
+    background: linear-gradient(
+        135deg,
+        #ff5838,
+        #ed1020,
+        #b00012
+    );
+
+    border: 1px solid #ffc35a;
+
+    box-shadow:
+        0 8px 12px rgba(65, 0, 0, 0.5),
+        inset 0 0 10px rgba(255, 150, 60, 0.4);
+
+    transition: transform 0.3s ease;
+}
+
+/* Chữ Phúc */
+
+#gameChoices .lixi-mini-seal {
+    position: absolute !important;
+
+    top: 19px !important;
+    left: 50% !important;
+
+    transform: translateX(-50%) !important;
+
+    width: 34px !important;
+    height: 34px !important;
+
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+
+    font-size: 24px !important;
+
+    color: #ffe28a;
+
+    background: radial-gradient(
+        #b4140c,
+        #720000
+    );
+
+    border: 2px solid #ffcf53;
+    border-radius: 50%;
+
+    z-index: 2;
+}
+
+/* Hoa mai */
+
+#gameChoices .lixi-mini-flower {
+    position: absolute !important;
+
+    bottom: 10px !important;
+    left: 11px !important;
+
+    font-size: 17px !important;
+
+    color: #ffe171;
+
+    text-shadow:
+        13px -10px #ffd263,
+        28px 2px #ffbd43;
+}
+
+/* =========================================
+   TÊN LÌ XÌ NẰM TRONG KHUNG
+========================================= */
+
+#gameChoices:has(.lixi-mini) .choice-label {
+    position: static !important;
+
+    display: block !important;
+
+    width: 100% !important;
+    height: auto !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    color: #ffe6a3 !important;
+
+    font-size: 15px !important;
+    font-weight: 700 !important;
+
+    line-height: 22px !important;
+
+    text-align: center !important;
+    white-space: nowrap !important;
+
+    transform: none !important;
+
+    text-shadow: 0 2px 4px #620000;
+}
+
+/* =========================================
+   HIỆU ỨNG KHI DI CHUỘT
+========================================= */
+
+#gameChoices:has(.lixi-mini)
+.game-choice:hover:not(:disabled) {
+
+    transform: translateY(-6px) !important;
+
+    border-color: #ffe377 !important;
+
+    background: linear-gradient(
+        145deg,
+        #fa303c,
+        #b60019
+    ) !important;
+
+    box-shadow:
+        0 0 18px rgba(255, 198, 58, 0.45),
+        0 12px 25px rgba(70, 0, 0, 0.5);
+}
+
+#gameChoices .game-choice:hover .lixi-mini {
+    transform: scale(1.08) rotate(-4deg);
+}
+
+/* Bao được chọn */
+
+#gameChoices:has(.lixi-mini) .game-choice.selected {
+    border: 2px solid #ffdc56 !important;
+
+    background: linear-gradient(
+        145deg,
+        #ff472a,
+        #c30019
+    ) !important;
+
+    box-shadow:
+        0 0 25px rgba(255, 202, 40, 0.75),
+        inset 0 0 20px rgba(255, 190, 50, 0.2);
+}
+
+/* =========================================
+   NÚT THỬ VẬN MAY
+========================================= */
+
+#gameStage:has(#gameChoices .lixi-mini)
+#playGameBtn:not([hidden]) {
+
+    position: relative !important;
+
+    display: block !important;
+
+    width: min(100%, 320px) !important;
+
+    margin: 30px auto 15px !important;
+
+    padding: 17px 30px !important;
+
+    font-size: 18px;
+    font-weight: 800;
+
+    border-radius: 15px;
+
+    color: #850000;
+
+    background: linear-gradient(
+        135deg,
+        #fff0a0,
+        #ffcd45,
+        #ff9d00
+    );
+
+    box-shadow: 0 5px 20px #ffb30045;
+}
+
+#gameStage:has(#gameChoices .lixi-mini)
+#gameStatus {
+    margin-top: 15px !important;
+    text-align: center;
+    color: #ffe9b8;
+}
+
+/* =========================================
+   MÁY TÍNH BẢNG
+========================================= */
+
+@media (max-width: 900px) {
+
+    #gameChoices:has(.lixi-mini) {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr)) !important;
+
+        gap: 15px !important;
+    }
+
+    #gameChoices:has(.lixi-mini) .game-choice {
+        height: 160px !important;
+        min-height: 160px !important;
+    }
+}
+
+/* =========================================
+   ĐIỆN THOẠI
+========================================= */
+
+@media (max-width: 600px) {
+
+    #gameChoices:has(.lixi-mini) {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr)) !important;
+
+        gap: 10px !important;
+
+        padding: 0 !important;
+
+        margin: 20px auto 25px !important;
+    }
+
+    #gameChoices:has(.lixi-mini) .game-choice {
+        height: 130px !important;
+        min-height: 130px !important;
+
+        padding: 10px 3px !important;
+
+        gap: 10px !important;
+
+        border-radius: 13px !important;
+    }
+
+    #gameChoices .lixi-mini {
+        width: 48px !important;
+        height: 73px !important;
+
+        min-width: 48px !important;
+        min-height: 73px !important;
+    }
+
+    #gameChoices .lixi-mini-seal {
+        width: 26px !important;
+        height: 26px !important;
+
+        top: 13px !important;
+
+        font-size: 18px !important;
+    }
+
+    #gameChoices .lixi-mini-flower {
+        font-size: 13px !important;
+
+        bottom: 8px !important;
+        left: 6px !important;
+
+        text-shadow:
+            11px -8px #ffcf65,
+            23px 1px #ffbd43;
+    }
+
+    #gameChoices:has(.lixi-mini) .choice-label {
+        font-size: 12px !important;
+        line-height: 18px !important;
+    }
+}
