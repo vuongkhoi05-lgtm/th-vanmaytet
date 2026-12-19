@@ -4462,3 +4462,192 @@ footer small {
         font-size: 16px;
     }
 }
+/* =========================================
+   PHẦN THƯỞNG PHỤ TẾT 2027
+========================================= */
+
+#resultModal.bonus-result {
+    background: rgba(25, 0, 0, 0.85);
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+#resultModal.bonus-result .result-card {
+    position: relative;
+
+    width: min(92%, 460px);
+
+    padding: 40px 25px;
+
+    background: linear-gradient(
+        145deg,
+        #d60027,
+        #940015,
+        #58000c
+    );
+
+    border: 2px solid #ffdc72;
+
+    border-radius: 25px;
+
+    text-align: center;
+
+    box-shadow:
+        0 0 25px #ffbe0055,
+        0 0 60px #ff850030,
+        inset 0 0 30px #ffb30020;
+
+    animation: bonusPopup 0.55s ease forwards;
+
+    box-sizing: border-box;
+}
+
+/* Hiệu ứng xuất hiện */
+
+@keyframes bonusPopup {
+
+    0% {
+        opacity: 0;
+        transform: scale(0.3) rotate(-10deg);
+    }
+
+    65% {
+        opacity: 1;
+        transform: scale(1.08) rotate(3deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+}
+
+/* Biểu tượng chúc mừng */
+
+#resultModal.bonus-result .result-decoration {
+    font-size: 75px;
+
+    margin-bottom: 15px;
+
+    animation: bonusBounce 1.5s infinite;
+}
+
+@keyframes bonusBounce {
+
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+/* Tên phần thưởng */
+
+#resultModal.bonus-result #resultPrizeName {
+    font-size: clamp(22px, 5vw, 32px);
+
+    font-weight: 900;
+
+    color: #ffe16b;
+
+    margin: 20px 0;
+
+    line-height: 1.4;
+
+    text-shadow:
+        0 0 12px #ffad0080,
+        0 3px 5px #620000;
+}
+
+/* Nội dung phần thưởng */
+
+#resultModal.bonus-result #resultAmount {
+    display: block;
+
+    font-size: 19px !important;
+
+    font-weight: 600;
+
+    color: #fff1bd;
+
+    line-height: 1.7 !important;
+
+    white-space: pre-line;
+
+    padding: 18px;
+
+    margin: 20px 0;
+
+    background: #45000880;
+
+    border: 1px solid #ffdb6550;
+
+    border-radius: 15px;
+}
+
+/* Nút nhận thưởng */
+
+#resultModal.bonus-result .gold-button {
+    width: 100%;
+
+    padding: 18px 20px;
+
+    margin-top: 20px;
+
+    border: none;
+
+    border-radius: 15px;
+
+    background: linear-gradient(
+        135deg,
+        #fff0a8,
+        #ffcb42,
+        #ff9900
+    );
+
+    color: #870000;
+
+    font-size: 18px;
+
+    font-weight: 900;
+
+    cursor: pointer;
+
+    transition: 0.3s ease;
+
+    box-shadow: 0 5px 20px #ffb00055;
+}
+
+#resultModal.bonus-result .gold-button:hover {
+    transform: translateY(-3px);
+
+    box-shadow: 0 0 28px #ffcb0080;
+}
+
+#resultModal.bonus-result .gold-button:disabled {
+    opacity: 0.6;
+
+    cursor: wait;
+}
+
+@media (max-width: 600px) {
+
+    #resultModal.bonus-result .result-card {
+        padding: 28px 18px;
+    }
+
+    #resultModal.bonus-result .result-decoration {
+        font-size: 60px;
+    }
+
+    #resultModal.bonus-result #resultAmount {
+        font-size: 16px !important;
+    }
+
+    #resultModal.bonus-result .gold-button {
+        font-size: 16px;
+    }
+}

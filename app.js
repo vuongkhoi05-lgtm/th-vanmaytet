@@ -1055,9 +1055,6 @@ async function openSelectedMysteryBox() {
 
     );
 
-        if (useBonusForNextPlay) {
-    await consumeBonusIfSelected("box");
-}
 
         if (error) throw error;
 
@@ -1304,7 +1301,7 @@ async function playSelectedGame() {
 // =====================================================
 
 function showResult(result) {
-    consumeMainPlay();
+
     document.getElementById("resultPrizeName").textContent =
         result.prize_name;
 
@@ -5071,3 +5068,532 @@ async function mainAccountPlay(
     return response;
 
 }
+// ============================================
+// TẾT 2027 - XỬ LÝ PHẦN THƯỞNG PHỤ
+// ============================================
+
+(() => {
+
+    const originalShowResult = showResult;
+
+    const originalCloseResult = closeResult;
+
+    const originalSyncQuota = syncMainQuota;
+
+    const modal =
+        document.getElementById("resultModal");
+
+    const resultTitle =
+        document.getElementById("resultPrizeName");
+
+    const resultAmount =
+        document.getElementById("resultAmount");
+
+    const gameStatus =
+        document.getElementById("gameStatus");
+
+    const rewardButton =
+        modal.querySelector(
+            'button[onclick*="closeResult"]'
+        );
+
+    const originalButtonText =
+        rewardButton.textContent.trim();
+
+    let pendingReward = null;
+
+    let claimingReward = false;
+
+    let checkRequest = 0;
+
+
+    // ========================================
+    // ĐẶT LẠI GIAO DIỆN
+    // ========================================
+
+    function resetBonusModal() {
+
+        pendingReward = null;
+
+        rewardButton.disabled = false;
+
+        rewardButton.textContent =
+            originalButtonText;
+
+        modal.classList.remove("bonus-result");
+
+        resultAmount.style.removeProperty(
+            "display"
+        );
+
+        resultAmount.style.removeProperty(
+            "font-size"
+        );
+
+        resultAmount.style.removeProperty(
+            "line-height"
+        );
+
+        originalCloseResult();
+
+    }
+
+
+    // ========================================
+    // HIỂN THỊ PHẦN THƯỞNG PHỤ
+    // ========================================
+
+    function showBonusReward(result, ownerId) {
+
+        if (!ownerId) return;
+
+        if (currentUser?.id !== ownerId) return;
+
+        if (pendingReward?.id === result.claim_id) {
+            return;
+        }
+
+        pendingReward = {
+
+            id: result.claim_id,
+
+            owner: ownerId,
+
+            code: result.prize_code
+
+        };
+
+        const code = result.prize_code;
+
+        let title = "";
+
+        let description = "";
+
+        // Ẩn kết quả xúc xắc cũ
+
+        const diceDetails =
+            document.getElementById(
+                "resultDiceDetails"
+            );
+
+        if (diceDetails) {
+
+            diceDetails.hidden = true;
+
+        }
+
+        // ====================================
+        // PHÂN LOẠI PHẦN THƯỞNG
+        // ====================================
+
+        switch (code) {
+
+            case "wheel_plus_1":
+
+                title = "🎉 +1 LƯỢT QUAY";
+
+                description =
+                    "Bạn nhận được thêm 1 lượt chơi!";
+
+                break;
+
+
+            case "wheel_plus_2":
+
+                title = "🎊 +2 LƯỢT QUAY";
+
+                description =
+                    "Bạn nhận được thêm 2 lượt chơi!";
+
+                break;
+
+
+            case "wheel_double":
+
+                title = "💰 X2 TIỀN THƯỞNG";
+
+                description =
+                    "Lần tiếp theo trúng tiền trên vòng quay sẽ được nhân đôi!";
+
+                break;
+
+
+            case "wheel_lucky_wish":
+
+                title = "🧧 LỘC XUÂN MAY MẮN";
+
+                description =
+
+                    (result.message ||
+                        "Chúc bạn năm mới an khang thịnh vượng!")
+
+                    + "\n\n🎁 Nhận thêm 1 lượt chơi!";
+
+                break;
+
+
+            case "box_plus_1":
+
+                title = "🎁 +1 LƯỢT MỞ HỘP";
+
+                description =
+                    "Bạn nhận được thêm 1 lượt chơi!";
+
+                break;
+
+
+            case "box_plus_2":
+
+                title = "🎁 +2 LƯỢT MỞ HỘP";
+
+                description =
+                    "Bạn nhận được thêm 2 lượt chơi!";
+
+                break;
+
+
+            default:
+
+                title = "🎉 PHẦN THƯỞNG ĐẶC BIỆT";
+
+                description =
+                    result.prize_name || "";
+
+        }
+
+        // Chế độ vô hạn
+
+        if (
+            result.was_unlimited &&
+            code !== "wheel_double"
+        ) {
+
+            description =
+
+                (code === "wheel_lucky_wish"
+                    ? (result.message || "") + "\n\n"
+                    : "")
+
+                + "♾️ Bạn đang chơi ở chế độ vô hạn!";
+
+        }
+
+        // Hiển thị bảng kết quả
+
+        modal.classList.add("bonus-result");
+
+        resultTitle.textContent = title;
+
+        resultAmount.textContent = description;
+
+        resultAmount.style.display = "block";
+
+        rewardButton.disabled = false;
+
+        rewardButton.textContent =
+            "🎁 NHẬN THƯỞNG";
+
+        gameStatus.textContent =
+            "🎉 Bạn có phần thưởng đang chờ nhận!";
+
+        modal.hidden = false;
+
+        rewardButton.focus();
+
+        // Pháo hoa
+
+        if (typeof launchConfetti === "function") {
+
+            launchConfetti();
+
+        }
+
+    }
+
+
+    // ========================================
+    // KẾT NỐI VỚI HÀM HIỂN THỊ KẾT QUẢ CŨ
+    // ========================================
+
+    showResult = function(result) {
+
+        if (!result) return;
+
+        // Phần thưởng phụ
+
+        if (result.claim_id) {
+
+            showBonusReward(
+                result,
+                currentUser?.id
+            );
+
+            return;
+
+        }
+
+        // Phần thưởng tiền mặt
+
+        originalShowResult(result);
+
+        // Không hiện 0đ khi trúng may mắn
+
+        if (
+
+            (
+                result.game_type === "wheel" ||
+                result.game_type === "box"
+            )
+
+            && Number(result.amount) === 0
+
+        ) {
+
+            resultAmount.style.display = "none";
+
+        }
+
+    };
+
+
+    // ========================================
+    // NHẤN NÚT NHẬN THƯỞNG
+    // ========================================
+
+    closeResult = async function() {
+
+        // Phần thưởng thông thường
+
+        if (!pendingReward) {
+
+            resetBonusModal();
+
+            return;
+
+        }
+
+        if (claimingReward) return;
+
+        const reward = pendingReward;
+
+        if (currentUser?.id !== reward.owner) {
+
+            resetBonusModal();
+
+            return;
+
+        }
+
+        claimingReward = true;
+
+        rewardButton.disabled = true;
+
+        rewardButton.textContent =
+            "⏳ ĐANG NHẬN THƯỞNG...";
+
+        try {
+
+            const { data, error } = await db.rpc(
+
+                "main_reward",
+
+                {
+
+                    p_id: reward.id
+
+                }
+
+            );
+
+            if (error) throw error;
+
+            if (
+                currentUser?.id !== reward.owner ||
+                pendingReward !== reward
+            ) {
+
+                return;
+
+            }
+
+            // Cập nhật số lượt mới
+
+            paintMainQuota(
+
+                reward.owner,
+
+                data.main_state
+
+            );
+
+            resetBonusModal();
+
+            let message = "";
+
+            if (!data.claimed) {
+
+                message =
+                    "Phần thưởng này đã được xử lý.";
+
+            } else if (
+                reward.code === "wheel_double"
+            ) {
+
+                message =
+                    "💰 Đã kích hoạt X2 tiền thưởng!";
+
+            } else if (data.added > 0) {
+
+                message =
+                    "🎉 Đã cộng thêm " +
+                    data.added +
+                    " lượt chơi!";
+
+            } else {
+
+                message =
+                    "♾️ Đã nhận thưởng ở chế độ vô hạn!";
+
+            }
+
+            gameStatus.textContent = message;
+
+            notify(message);
+
+            if (data.pending) {
+
+                showBonusReward(
+                    data.pending,
+                    reward.owner
+                );
+
+            }
+
+        } catch (error) {
+
+            console.error(
+                "Lỗi nhận thưởng:",
+                error
+            );
+
+            if (pendingReward === reward) {
+
+                rewardButton.disabled = false;
+
+                rewardButton.textContent =
+                    "🔄 THỬ NHẬN LẠI";
+
+                notify(error.message);
+
+            }
+
+        } finally {
+
+            claimingReward = false;
+
+        }
+
+    };
+
+
+    // ========================================
+    // KHÔI PHỤC PHẦN THƯỞNG KHI TẢI LẠI WEB
+    // ========================================
+
+    syncMainQuota = async function(action = "init") {
+
+        const ownerId = currentUser?.id;
+
+        const requestId = ++checkRequest;
+
+        if (
+            pendingReward &&
+            pendingReward.owner !== ownerId
+        ) {
+
+            resetBonusModal();
+
+        }
+
+        const success =
+            await originalSyncQuota(action);
+
+        if (
+            !success ||
+            !ownerId ||
+            currentUser?.id !== ownerId ||
+            action !== "init" ||
+            claimingReward
+        ) {
+
+            return success;
+
+        }
+
+        const { data, error } = await db.rpc(
+
+            "main_reward",
+
+            {
+
+                p_id: null
+
+            }
+
+        );
+
+        if (
+            requestId !== checkRequest ||
+            currentUser?.id !== ownerId ||
+            claimingReward
+        ) {
+
+            return success;
+
+        }
+
+        if (error) {
+
+            notify(error.message);
+
+            return success;
+
+        }
+
+        if (data.pending) {
+
+            showBonusReward(
+
+                data.pending,
+
+                ownerId
+
+            );
+
+        } else if (pendingReward) {
+
+            resetBonusModal();
+
+        }
+
+        return success;
+
+    };
+
+
+    // Xóa giao diện thưởng khi đổi tài khoản
+
+    db.auth.onAuthStateChange((event, session) => {
+
+        if (
+            pendingReward &&
+            session?.user?.id !== pendingReward.owner
+        ) {
+
+            resetBonusModal();
+
+        }
+
+    });
+
+})();
