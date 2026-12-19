@@ -527,11 +527,11 @@ async function showPage(name) {
     page.classList.add("active");
 
     if (name === "home") renderHomeGames();
-    if (name === "games") {
+ if (name === "games") {
 
     renderGames();
 
-    updatePlayLimitUI();
+    await updatePlayLimitUI();
 
 }
     if (name === "rewards") await loadRewards();
@@ -1044,10 +1044,16 @@ async function openSelectedMysteryBox() {
     }
 
     try {
-        const { data, error } = await db.rpc("open_box_round", {
-            p_round_id: boxRoundId,
-            p_slot_no: Number(selectedChoice)
-        });
+        const { data, error } =
+    await mainAccountPlay(
+
+        "box",
+
+        boxRoundId,
+
+        Number(selectedChoice)
+
+    );
 
         if (useBonusForNextPlay) {
     await consumeBonusIfSelected("box");
@@ -1225,9 +1231,8 @@ async function playSelectedGame() {
         }
 
         // 3. Lấy kết quả từ Supabase
-        const { data, error } = await db.rpc("draw_game", {
-            p_game_type: selectedGame
-        });
+       const { data, error } =
+    await mainAccountPlay("scratch");
 
         if (error) throw error;
 
@@ -3303,12 +3308,8 @@ async function playDice3D() {
 
     try {
 
-        const { data, error } = await db.rpc(
-            "draw_game",
-            {
-                p_game_type: "dice"
-            }
-        );
+        const { data, error } =
+    await mainAccountPlay("dice");
 
         if (error) throw error;
 
@@ -4609,30 +4610,33 @@ function getPlayLimitSettings() {
 
 }
 
-// Lưu cài đặt
-
-function storePlayLimitSettings(settings) {
-
-    const key = getPlayLimitKey();
-
-    if (!key) return;
-
-    localStorage.setItem(
-        key,
-        JSON.stringify(settings)
-    );
-
-}
-
 // ===========================================
-// CẬP NHẬT GIAO DIỆN
+// QUẢN LÝ LƯỢT CHƠI BẰNG SUPABASE
 // ===========================================
 
-function updatePlayLimitUI() {
+const mainQuota = {
 
-    if (!currentUser) return;
+    busy: false,
 
-    const settings = getPlayLimitSettings();
+    owner: null,
+
+    state: null,
+
+    requestId: 0
+
+};
+
+// ===========================================
+// HIỂN THỊ LƯỢT CHƠI
+// ===========================================
+
+function paintMainQuota(userId, settings) {
+
+    if (currentUser?.id !== userId) return;
+
+    mainQuota.owner = userId;
+
+    mainQuota.state = settings;
 
     const toggle =
         document.getElementById("unlimitedPlay");
@@ -4661,6 +4665,8 @@ function updatePlayLimitUI() {
         "unlimited-active"
     );
 
+    // Chế độ vô hạn
+
     if (settings.unlimited) {
 
         remaining.textContent =
@@ -4670,24 +4676,242 @@ function updatePlayLimitUI() {
             "unlimited-active"
         );
 
-    } else {
+        return;
 
-        const left = Math.max(
-            0,
-            settings.limit - settings.used
+    }
+
+    // Chế độ giới hạn
+
+    const total =
+        Number(settings.limit) +
+        Number(settings.bonus);
+
+    remaining.textContent =
+        "🎮 Lượt chơi còn lại: " +
+        settings.left +
+        " / " +
+        total;
+
+    if (settings.bonus > 0) {
+
+        remaining.textContent +=
+            " (+" +
+            settings.bonus +
+            " lượt thưởng)";
+
+    }
+
+    if (settings.left <= 0) {
+
+        remaining.classList.add("no-plays");
+
+    }
+
+}
+
+// ===========================================
+// ĐỒNG BỘ LƯỢT CHƠI VỚI SUPABASE
+// ===========================================
+
+async function syncMainQuota(action = "init") {
+
+    const userId = currentUser?.id;
+
+    if (!userId) return false;
+
+    const toggle =
+        document.getElementById("unlimitedPlay");
+
+    const input =
+        document.getElementById("playLimitInput");
+
+    const remaining =
+        document.getElementById("remainingMainPlays");
+
+    if (!toggle || !input || !remaining) {
+
+        return false;
+
+    }
+
+    if (
+        action !== "init" &&
+        (drawing || mainQuota.busy)
+    ) {
+
+        if (mainQuota.owner === userId) {
+
+            paintMainQuota(
+                userId,
+                mainQuota.state
+            );
+
+        }
+
+        return false;
+
+    }
+
+    const requestId = ++mainQuota.requestId;
+
+    mainQuota.busy = true;
+
+    const controls = document.querySelectorAll(
+        ".play-limit-panel input, " +
+        ".play-limit-panel button"
+    );
+
+    controls.forEach(control => {
+
+        control.disabled = true;
+
+    });
+
+    remaining.textContent =
+        "⏳ Đang đồng bộ lượt chơi...";
+
+    try {
+
+        // Lấy dữ liệu cũ trên trình duyệt
+
+        const oldSettings = getPlayLimitSettings();
+
+        const limit = action === "save"
+
+            ? Number(input.value)
+
+            : oldSettings.limit;
+
+        if (
+            !Number.isInteger(limit) ||
+            limit < 1 ||
+            limit > 100000
+        ) {
+
+            throw new Error(
+                "Số lượt phải từ 1 đến 100.000."
+            );
+
+        }
+
+        const { data, error } = await db.rpc(
+
+            "main_limits",
+
+            {
+
+                p_action: action,
+
+                p_unlimited:
+                    action === "toggle"
+
+                        ? toggle.checked
+
+                        : oldSettings.unlimited,
+
+                p_limit: limit,
+
+                p_used: oldSettings.used
+
+            }
+
         );
 
-        remaining.textContent =
-            "🎮 Lượt chơi còn lại: " +
-            left + " / " + settings.limit;
+        if (
+            currentUser?.id !== userId ||
+            requestId !== mainQuota.requestId
+        ) {
 
-        if (left === 0) {
+            return false;
 
-            remaining.classList.add("no-plays");
+        }
+
+        if (error) throw error;
+
+        paintMainQuota(userId, data);
+
+        if (action === "toggle") {
+
+            notify(
+
+                data.unlimited
+
+                    ? "♾️ Đã bật vô hạn lượt chơi!"
+
+                    : "Đã bật giới hạn lượt chơi!"
+
+            );
+
+        }
+
+        if (action === "save") {
+
+            notify("Đã lưu số lượt chơi!");
+
+        }
+
+        if (action === "reset") {
+
+            notify("Đã đặt lại lượt chơi!");
+
+        }
+
+        return true;
+
+    } catch (error) {
+
+        console.error("Lỗi lượt chơi:", error);
+
+        if (
+            currentUser?.id === userId &&
+            requestId === mainQuota.requestId
+        ) {
+
+            if (mainQuota.owner === userId) {
+
+                paintMainQuota(
+                    userId,
+                    mainQuota.state
+                );
+
+            } else {
+
+                remaining.textContent =
+                    "❌ Không thể tải lượt chơi";
+
+            }
+
+            notify(error.message);
+
+        }
+
+        return false;
+
+    } finally {
+
+        if (requestId === mainQuota.requestId) {
+
+            mainQuota.busy = false;
+
+            controls.forEach(control => {
+
+                control.disabled = false;
+
+            });
 
         }
 
     }
+
+}
+
+// ===========================================
+// TẢI THÔNG TIN LƯỢT CHƠI
+// ===========================================
+
+function updatePlayLimitUI() {
+
+    return syncMainQuota("init");
 
 }
 
@@ -4697,78 +4921,17 @@ function updatePlayLimitUI() {
 
 function toggleUnlimitedPlay() {
 
-    if (!currentUser) return;
-
-    if (drawing) {
-
-        updatePlayLimitUI();
-
-        notify("Vui lòng chờ trò chơi kết thúc!");
-
-        return;
-
-    }
-
-    const settings = getPlayLimitSettings();
-
-    settings.unlimited =
-        document.getElementById(
-            "unlimitedPlay"
-        ).checked;
-
-    storePlayLimitSettings(settings);
-
-    updatePlayLimitUI();
-
-    if (settings.unlimited) {
-
-        notify("♾️ Đã bật vô hạn lượt chơi!");
-
-    } else {
-
-        notify("Đã bật giới hạn lượt chơi!");
-
-    }
+    return syncMainQuota("toggle");
 
 }
 
 // ===========================================
-// LƯU SỐ LƯỢT
+// LƯU GIỚI HẠN
 // ===========================================
 
 function savePlayLimit() {
 
-    if (!currentUser || drawing) return;
-
-    const value = Number(
-        document.getElementById(
-            "playLimitInput"
-        ).value
-    );
-
-    if (
-        !Number.isInteger(value) ||
-        value < 1 ||
-        value > 100000
-    ) {
-
-        notify("Nhập số lượt từ 1 đến 100.000!");
-
-        return;
-
-    }
-
-    const settings = getPlayLimitSettings();
-
-    settings.limit = value;
-
-    settings.unlimited = false;
-
-    storePlayLimitSettings(settings);
-
-    updatePlayLimitUI();
-
-    notify("Đã lưu giới hạn " + value + " lượt!");
+    return syncMainQuota("save");
 
 }
 
@@ -4778,51 +4941,28 @@ function savePlayLimit() {
 
 function resetPlayLimit() {
 
-    if (!currentUser || drawing) return;
-
     const confirmed = confirm(
-        "Bạn có muốn đặt lại số lượt chơi không?"
+        "Bạn muốn đặt lại lượt chơi?\n" +
+        "Các lượt thưởng còn dư cũng sẽ được đặt lại."
     );
 
     if (!confirmed) return;
 
-    const settings = getPlayLimitSettings();
-
-    settings.used = 0;
-
-    storePlayLimitSettings(settings);
-
-    updatePlayLimitUI();
-
-    notify("Đã khôi phục số lượt chơi!");
+    return syncMainQuota("reset");
 
 }
 
 // ===========================================
-// KIỂM TRA LƯỢT CHƠI
+// KIỂM TRA TRƯỚC KHI CHƠI
 // ===========================================
 
 function canPlayMainGame() {
 
     if (!currentUser) return false;
 
-    const settings = getPlayLimitSettings();
+    if (mainQuota.busy) {
 
-    if (settings.unlimited) return true;
-
-    if (settings.used >= settings.limit) {
-
-        notify("❌ Bạn đã hết lượt chơi!");
-
-        const status =
-            document.getElementById("gameStatus");
-
-        if (status) {
-
-            status.textContent =
-                "❌ Bạn đã hết lượt chơi!";
-
-        }
+        notify("Đang đồng bộ lượt chơi...");
 
         return false;
 
@@ -4833,21 +4973,101 @@ function canPlayMainGame() {
 }
 
 // ===========================================
-// TRỪ MỘT LƯỢT SAU KHI NHẬN THƯỞNG
+// NHẬN THƯỞNG VÀ TRỪ LƯỢT TRÊN SUPABASE
 // ===========================================
 
-function consumeMainPlay() {
+async function mainAccountPlay(
 
-    if (!currentUser) return;
+    game,
 
-    const settings = getPlayLimitSettings();
+    round = null,
 
-    if (settings.unlimited) return;
+    slot = null
 
-    settings.used += 1;
+) {
 
-    storePlayLimitSettings(settings);
+    const userId = currentUser?.id;
 
-    updatePlayLimitUI();
+    if (!userId || mainQuota.busy) {
+
+        return {
+
+            error: new Error(
+                "Vui lòng chờ đồng bộ lượt chơi."
+            )
+
+        };
+
+    }
+
+    if (mainQuota.owner !== userId) {
+
+        const loaded = await syncMainQuota();
+
+        if (!loaded) {
+
+            return {
+
+                error: new Error(
+                    "Không tải được lượt chơi."
+                )
+
+            };
+
+        }
+
+    }
+
+    if (currentUser?.id !== userId) {
+
+        return {
+            error: new Error("Phiên đăng nhập đã thay đổi.")
+        };
+
+    }
+
+    const response = await db.rpc(
+
+        "main_play",
+
+        {
+
+            p_game: game,
+
+            p_round: round,
+
+            p_slot: slot
+
+        }
+
+    );
+
+    if (currentUser?.id !== userId) {
+
+        return {
+            error: new Error("Phiên đăng nhập đã thay đổi.")
+        };
+
+    }
+
+    if (response.error) {
+
+        await syncMainQuota();
+
+        return response;
+
+    }
+
+    // Cập nhật lượt ngay khi nhận kết quả
+
+    paintMainQuota(
+
+        userId,
+
+        response.data.main_state
+
+    );
+
+    return response;
 
 }
