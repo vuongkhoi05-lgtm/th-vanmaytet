@@ -209,7 +209,14 @@ const gameChoices = {
     </span>
 
 `),
-    number: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
+    number: Array.from(
+    { length: 27 },
+    (_, index) => `
+        <span class="lucky-number">
+            ${index + 1}
+        </span>
+    `
+),
     tree: ["🌸", "🌸", "🌸", "🌸", "🌸"]
 };
 
