@@ -2281,87 +2281,141 @@ function createScratchEffect(result, onComplete) {
         lastPoint = null;
     });
 }
-// =====================================================
-// XỬ LÝ PHẦN THƯỞNG THẺ CÀO MAY MẮN
-// =====================================================
+// ============================================
+// PHIẾU CÀO - HỖ TRỢ VÔ HẠN LƯỢT CHƠI
+// ============================================
 
 async function playScratchCard() {
-    if (!canPlayMainGame()) return;
+
     if (!currentUser || drawing) return;
+
     if (selectedGame !== "scratch") return;
 
+    if (!canPlayMainGame()) return;
+
     if (!selectedChoice) {
+
         notify("Hãy chọn một phiếu cào!");
+
         return;
+
     }
 
     drawing = true;
 
-    const button = document.getElementById("playGameBtn");
-    const status = document.getElementById("gameStatus");
+    const button =
+        document.getElementById("playGameBtn");
+
+    const status =
+        document.getElementById("gameStatus");
 
     if (button) {
+
         button.disabled = true;
         button.hidden = true;
+
     }
 
     if (status) {
-        status.textContent = "Đang chuẩn bị phiếu cào...";
+
+        status.textContent =
+            "🎫 Đang chuẩn bị phiếu cào...";
+
     }
 
-    document.querySelectorAll(".scratch-ticket").forEach(ticket => {
-        ticket.disabled = true;
-    });
+    document.querySelectorAll(".scratch-ticket")
+        .forEach(ticket => {
+
+            ticket.disabled = true;
+
+        });
 
     try {
-        const { data, error } = await db.rpc("draw_game", {
-            p_game_type: "scratch"
-        });
+
+        // Sử dụng hệ thống quản lý lượt mới
+
+        const { data, error } =
+            await mainAccountPlay("scratch");
 
         if (error) throw error;
 
-        const result = Array.isArray(data) ? data[0] : data;
+        const result = Array.isArray(data)
+            ? data[0]
+            : data;
 
         if (!result || !result.prize_code) {
-            throw new Error("Không nhận được phần thưởng.");
+
+            throw new Error(
+                "Không nhận được phần thưởng."
+            );
+
         }
 
         if (status) {
+
             status.textContent =
-                "Dùng chuột hoặc ngón tay để cào phiếu!";
+                "🎫 Dùng chuột hoặc ngón tay để cào phiếu!";
+
         }
 
+        // Hiệu ứng cào phiếu
+
         createScratchEffect(result, () => {
+
             drawing = false;
+
             selectedChoice = null;
 
             if (button) {
+
                 button.hidden = false;
+
                 button.disabled = false;
-                button.textContent = "CHƠI LẠI";
+
+                button.textContent =
+                    "🎫 CÀO LẠI";
+
             }
 
+            // Hiển thị phần thưởng
+
             showResult(result);
+
         });
 
     } catch (error) {
-        console.error("Lỗi thẻ cào:", error);
+
+        console.error("Lỗi phiếu cào:", error);
 
         drawing = false;
+
+        selectedChoice = null;
 
         renderScratchCards();
 
         if (button) {
+
             button.hidden = false;
+
             button.disabled = false;
+
+            button.textContent =
+                "🎫 CHƠI LẠI";
+
         }
 
         if (status) {
-            status.textContent = "Không thể mở phiếu cào.";
+
+            status.textContent =
+                error.message ||
+                "Không thể mở phiếu cào.";
+
         }
 
         notify(error.message);
+
     }
+
 }
 
 // =====================================================
