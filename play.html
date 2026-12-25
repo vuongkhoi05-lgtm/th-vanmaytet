@@ -920,9 +920,174 @@
 
 </dialog>
 
-    <script src="config.js"></script>
+   <!-- KIỂM TRA LỖI KẾT NỐI QR -->
 
-    <script src="play.js?v=20271219"></script>
+<script>
+
+(function () {
+
+    function showQRConnectionError(message) {
+
+        const loading =
+            document.getElementById("loadingScreen");
+
+        if (!loading || loading.hidden ||
+            getComputedStyle(loading).display === "none") {
+            return;
+        }
+
+        loading.innerHTML = `
+
+            <div style="
+                text-align:center;
+                padding:25px;
+            ">
+
+                <div style="font-size:55px">
+                    ⚠️
+                </div>
+
+                <h2 style="color:#ffdc61">
+                    LỖI KẾT NỐI QR
+                </h2>
+
+                <p
+                    id="qrDebugError"
+                    style="
+                        color:#ffffff;
+                        overflow-wrap:anywhere;
+                        line-height:1.6;
+                    ">
+                </p>
+
+                <button
+                    onclick="location.reload()"
+                    style="
+                        background:#ffcd35;
+                        color:#730014;
+                        border:none;
+                        border-radius:12px;
+                        padding:15px 30px;
+                        font-weight:bold;
+                        cursor:pointer;
+                    ">
+
+                    🔄 THỬ LẠI
+
+                </button>
+
+            </div>
+
+        `;
+
+        document.getElementById(
+            "qrDebugError"
+        ).textContent = message;
+
+    }
+
+    window.showQRConnectionError =
+        showQRConnectionError;
+
+    window.addEventListener("error", function (event) {
+
+        if (!event.message) return;
+
+        showQRConnectionError(
+
+            event.message +
+
+            " | Dòng: " +
+
+            event.lineno +
+
+            " | Cột: " +
+
+            event.colno
+
+        );
+
+    });
+
+    window.addEventListener(
+        "unhandledrejection",
+
+        function (event) {
+
+            showQRConnectionError(
+
+                event.reason?.message ||
+
+                "Không thể kết nối máy chủ."
+
+            );
+
+        }
+
+    );
+
+    // Kiểm tra sau 15 giây
+
+    setTimeout(function () {
+
+        if (document.getElementById("qrDebugError")) {
+            return;
+        }
+
+        if (!window.supabase) {
+
+            showQRConnectionError(
+                "Không tải được thư viện Supabase."
+            );
+
+            return;
+
+        }
+
+        if (typeof CONFIG === "undefined") {
+
+            showQRConnectionError(
+                "Không tải được config.js."
+            );
+
+            return;
+
+        }
+
+        if (typeof initializeGuestPage !== "function") {
+
+            showQRConnectionError(
+                "File play.js chưa khởi động được."
+            );
+
+            return;
+
+        }
+
+        showQRConnectionError(
+            "Kết nối quá 15 giây. Vui lòng thử lại."
+        );
+
+    }, 15000);
+
+})();
+
+</script>
+
+<script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+    onerror="showQRConnectionError('Lỗi tải Supabase')">
+</script>
+
+<script
+    src="config.js?v=20271225"
+    onerror="showQRConnectionError('Lỗi tải config.js')">
+</script>
+
+<script
+    src="play.js?v=20271225"
+    onerror="showQRConnectionError('Lỗi tải play.js')">
+</script>
 
 </body>
 
