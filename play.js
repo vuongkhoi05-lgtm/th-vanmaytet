@@ -527,7 +527,26 @@ function openGame(gameType) {
 
     renderGameVisual(gameType);
 
-    showScreen("gameScreen");
+   showScreen("gameScreen");
+
+try {
+
+    $("guestPlayBtn").hidden = false;
+
+    $("guestGameVisual").hidden = false;
+
+    renderGameVisual(gameType);
+
+} catch (error) {
+
+    console.error("Lỗi mở trò chơi:", error);
+
+    $("guestGameStatus").textContent =
+        "Lỗi mở trò chơi: " + error.message;
+
+    $("guestPlayBtn").disabled = true;
+
+}
 
 }
 
