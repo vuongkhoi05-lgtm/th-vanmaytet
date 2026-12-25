@@ -1129,10 +1129,25 @@ case "slot":
 
         case "tree":
 
-            await animateSelectedChoice("🌸");
+    $("guestGameStatus").textContent =
+        "🌳 Cây tài lộc đang rung...";
 
-            break;
+    try {
 
+        await animateTetLuckyTree(
+            $("guestGameVisual")
+        );
+
+    } catch (animationError) {
+
+        console.error(animationError);
+
+    }
+
+    $("guestGameStatus").textContent =
+        "🎉 Lộc đầu xuân đã xuất hiện!";
+
+    break;
     }
 
 }
