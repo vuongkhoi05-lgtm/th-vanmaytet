@@ -2827,6 +2827,9 @@ function animateLixiOpen(result) {
 // ==========================================
 // HIỆU ỨNG LẮC CÂY RƠI LÌ XÌ
 // ==========================================
+// ==========================================
+// HIỆU ỨNG LẮC CÂY TÀI LỘC 2027
+// ==========================================
 
 async function animateTetLuckyTree(container) {
 
@@ -2840,42 +2843,63 @@ async function animateTetLuckyTree(container) {
         ".tet-tree-body"
     );
 
-    const gifts = [
-        ...stage.querySelectorAll(
-            ".tet-hanging-gift"
-        )
-    ];
+    const gifts = Array.from(
+        stage.querySelectorAll(".tet-hanging-gift")
+    );
 
-    if (!gifts.length) return;
+    if (!tree || !gifts.length) return;
 
     const wait = ms =>
         new Promise(resolve => setTimeout(resolve, ms));
 
-    const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
+    if (
+        window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches ||
+        !stage.animate
+    ) {
+        return;
+    }
 
-    if (reducedMotion || !stage.animate) return;
+    // ======================================
+    // 1. BẮT ĐẦU LẮC CÂY
+    // ======================================
 
-    // Lắc cây
+    stage.classList.remove("tree-revealing");
+
+    stage.classList.add("tree-active");
 
     tree.classList.add("is-shaking");
 
-    // Tạo 35 cánh hoa rơi
+    // ======================================
+    // 2. TẠO 60 CÁNH HOA MAI
+    // ======================================
 
-    for (let i = 0; i < 35; i++) {
+    for (let i = 0; i < 60; i++) {
 
         const petal = document.createElement("div");
 
-        petal.className = "tet-falling-petal";
+        petal.className = "tree-petal-2027";
 
         petal.style.left =
-            10 + Math.random() * 80 + "%";
+            12 + Math.random() * 76 + "%";
 
         petal.style.top =
-            10 + Math.random() * 40 + "%";
+            8 + Math.random() * 45 + "%";
+
+        const size = 5 + Math.random() * 8;
+
+        petal.style.width = size + "px";
+
+        petal.style.height = size * 1.4 + "px";
 
         stage.appendChild(petal);
+
+        const drift = (Math.random() - 0.5) *
+            stage.clientWidth * 0.35;
+
+        const fall = stage.clientHeight *
+            (0.35 + Math.random() * 0.3);
 
         const animation = petal.animate(
 
@@ -2884,16 +2908,44 @@ async function animateTetLuckyTree(container) {
                     transform:
                         "translate(0,0) rotate(0deg)",
 
-                    opacity: 1
+                    opacity: 0
                 },
 
                 {
                     transform: `
                         translate(
-                            ${Math.random() * 100 - 50}px,
-                            ${stage.clientHeight * 0.55}px
+                            ${drift * 0.4}px,
+                            ${fall * 0.15}px
                         )
-                        rotate(520deg)
+                        rotate(120deg)
+                    `,
+
+                    opacity: 1,
+
+                    offset: 0.25
+                },
+
+                {
+                    transform: `
+                        translate(
+                            ${-drift * 0.4}px,
+                            ${fall * 0.5}px
+                        )
+                        rotate(360deg)
+                    `,
+
+                    opacity: 1,
+
+                    offset: 0.6
+                },
+
+                {
+                    transform: `
+                        translate(
+                            ${drift}px,
+                            ${fall}px
+                        )
+                        rotate(720deg)
                     `,
 
                     opacity: 0
@@ -2901,9 +2953,9 @@ async function animateTetLuckyTree(container) {
             ],
 
             {
-                duration: 1300 + Math.random() * 1300,
+                duration: 1500 + Math.random() * 1700,
 
-                delay: Math.random() * 700,
+                delay: Math.random() * 1900,
 
                 easing: "ease-in",
 
@@ -2918,41 +2970,118 @@ async function animateTetLuckyTree(container) {
 
     }
 
-    await wait(1800);
+    // ======================================
+    // 3. TẠO 35 HẠT SÁNG
+    // ======================================
+
+    for (let i = 0; i < 35; i++) {
+
+        const star = document.createElement("div");
+
+        star.className = "tree-sparkle-2027";
+
+        star.textContent = "✦";
+
+        star.style.left =
+            10 + Math.random() * 80 + "%";
+
+        star.style.top =
+            5 + Math.random() * 70 + "%";
+
+        stage.appendChild(star);
+
+        const effect = star.animate(
+
+            [
+                {
+                    transform: "scale(0) rotate(0deg)",
+                    opacity: 0
+                },
+
+                {
+                    transform: "scale(1.5) rotate(90deg)",
+                    opacity: 1
+                },
+
+                {
+                    transform: "scale(0) rotate(180deg)",
+                    opacity: 0
+                }
+            ],
+
+            {
+                duration: 600 + Math.random() * 900,
+
+                delay: Math.random() * 2300,
+
+                fill: "both"
+            }
+
+        );
+
+        effect.finished
+            .catch(() => {})
+            .finally(() => star.remove());
+
+    }
+
+    // ======================================
+    // 4. CHỜ CÂY LẮC 3 GIÂY
+    // ======================================
+
+    await wait(3000);
 
     tree.classList.remove("is-shaking");
 
+    stage.classList.remove("tree-active");
+
+    stage.classList.add("tree-revealing");
+
     if (!stage.isConnected) return;
 
-    // Ngẫu nhiên chọn bao để biểu diễn
+    // ======================================
+    // 5. CHỌN BAO LÌ XÌ RƠI
+    // ======================================
 
-    const gift = gifts[
-        Math.floor(Math.random() * gifts.length)
-    ];
+    const randomIndex = Math.floor(
+        Math.random() * gifts.length
+    );
 
-    gift.classList.add("is-falling");
+    const winner = gifts[randomIndex];
 
-    const stageRect = stage.getBoundingClientRect();
+    winner.classList.add("tree-winner");
 
-    const giftRect = gift.getBoundingClientRect();
+    winner.style.transformOrigin = "center";
 
-    const moveX =
-        stageRect.left +
+    // Phát sáng trước khi rơi
+
+    await wait(600);
+
+    if (!stage.isConnected) return;
+
+    winner.classList.add("is-falling");
+
+    const stageRect =
+        stage.getBoundingClientRect();
+
+    const giftRect =
+        winner.getBoundingClientRect();
+
+    const x = stageRect.left +
         stageRect.width / 2 -
         giftRect.left -
         giftRect.width / 2;
 
-    const moveY =
-        stageRect.top +
-        stageRect.height * 0.78 -
+    const y = stageRect.top +
+        stageRect.height * 0.80 -
         giftRect.top -
         giftRect.height / 2;
 
-    gift.style.transformOrigin = "center";
+    // ======================================
+    // 6. BAO LÌ XÌ RƠI XUỐNG
+    // ======================================
 
-    // Bao lì xì rơi xuống
-
-    const falling = gift.animate(
+    const falling = winner.animate(
 
         [
             {
@@ -2963,37 +3092,37 @@ async function animateTetLuckyTree(container) {
             {
                 transform: `
                     translate(
-                        ${moveX * 0.4}px,
-                        ${moveY * 0.3}px
+                        ${x * 0.25}px,
+                        ${y * 0.10}px
                     )
-                    rotate(-24deg)
-                    scale(1.3)
+                    rotate(-22deg)
+                    scale(1.2)
                 `,
 
-                offset: 0.45
+                offset: 0.3
             },
 
             {
                 transform: `
                     translate(
-                        ${moveX}px,
-                        ${moveY}px
+                        ${x * 0.7}px,
+                        ${y * 0.55}px
                     )
-                    rotate(8deg)
-                    scale(2)
+                    rotate(20deg)
+                    scale(1.6)
                 `,
 
-                offset: 0.85
+                offset: 0.7
             },
 
             {
                 transform: `
                     translate(
-                        ${moveX}px,
-                        ${moveY - 12}px
+                        ${x}px,
+                        ${y}px
                     )
                     rotate(0deg)
-                    scale(2.3)
+                    scale(2)
                 `
             }
         ],
@@ -3010,44 +3139,81 @@ async function animateTetLuckyTree(container) {
 
     await falling.finished;
 
-    // Phóng to bao lì xì
+    // ======================================
+    // 7. BAO LÌ XÌ NẢY NHẸ
+    // ======================================
 
-    const finalY =
-        stageRect.top +
-        stageRect.height * 0.48 -
-        giftRect.top -
-        giftRect.height / 2;
-
-    const zoom = gift.animate(
+    const bounce = winner.animate(
 
         [
             {
                 transform: `
-                    translate(
-                        ${moveX}px,
-                        ${moveY - 12}px
-                    )
-                    scale(2.3)
+                    translate(${x}px, ${y}px)
+                    scale(2)
                 `
             },
 
             {
                 transform: `
-                    translate(
-                        ${moveX}px,
-                        ${finalY}px
-                    )
-                    scale(4.5)
-                `,
+                    translate(${x}px, ${y - 28}px)
+                    scale(2.2)
+                `
+            },
 
-                filter: "brightness(1.3)"
+            {
+                transform: `
+                    translate(${x}px, ${y}px)
+                    scale(2)
+                `
             }
         ],
 
         {
-            duration: 650,
+            duration: 400,
 
-            easing: "ease-out",
+            easing: "ease-in-out",
+
+            fill: "forwards"
+        }
+
+    );
+
+    await bounce.finished;
+
+    // ======================================
+    // 8. PHÓNG TO GIỮA MÀN HÌNH CÂY
+    // ======================================
+
+    const centerY =
+        stageRect.top +
+        stageRect.height / 2 -
+        giftRect.top -
+        giftRect.height / 2;
+
+    const zoom = winner.animate(
+
+        [
+            {
+                transform: `
+                    translate(${x}px, ${y}px)
+                    scale(2)
+                `
+            },
+
+            {
+                transform: `
+                    translate(${x}px, ${centerY}px)
+                    scale(5)
+                `,
+
+                filter: "brightness(1.2)"
+            }
+        ],
+
+        {
+            duration: 700,
+
+            easing: "cubic-bezier(.2,.8,.2,1)",
 
             fill: "forwards"
         }
@@ -3056,7 +3222,71 @@ async function animateTetLuckyTree(container) {
 
     await zoom.finished;
 
-    await wait(650);
+    // ======================================
+    // 9. PHÁO SÁNG XUNG QUANH BAO
+    // ======================================
 
-}
-    }}
+    for (let i = 0; i < 32; i++) {
+
+        const spark = document.createElement("div");
+
+        spark.className = "tree-sparkle-2027";
+
+        spark.textContent = "✦";
+
+        spark.style.left = "50%";
+
+        spark.style.top = "50%";
+
+        stage.appendChild(spark);
+
+        const angle = Math.random() * Math.PI * 2;
+
+        const distance =
+            stage.clientWidth *
+            (0.15 + Math.random() * 0.25);
+
+        const dx = Math.cos(angle) * distance;
+
+        const dy = Math.sin(angle) * distance;
+
+        const burst = spark.animate(
+
+            [
+                {
+                    transform:
+                        "translate(0,0) scale(1)",
+
+                    opacity: 1
+                },
+
+                {
+                    transform: `
+                        translate(${dx}px, ${dy}px)
+                        scale(0)
+                        rotate(360deg)
+                    `,
+
+                    opacity: 0
+                }
+            ],
+
+            {
+                duration: 600 + Math.random() * 500,
+
+                easing: "ease-out",
+
+                fill: "forwards"
+            }
+
+        );
+
+        burst.finished
+            .catch(() => {})
+            .finally(() => spark.remove());
+
+    }
+
+    await wait(900);
+
+    }}}

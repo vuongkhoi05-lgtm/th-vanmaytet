@@ -6989,3 +6989,466 @@ function renderTetLuckyTree(container) {
     };
 
 })();
+// ==========================================
+// HIỆU ỨNG LẮC CÂY TÀI LỘC 2027
+// ==========================================
+
+async function animateTetLuckyTree(container) {
+
+    const stage = container.querySelector(
+        ".tet-tree-stage"
+    );
+
+    if (!stage) return;
+
+    const tree = stage.querySelector(
+        ".tet-tree-body"
+    );
+
+    const gifts = Array.from(
+        stage.querySelectorAll(".tet-hanging-gift")
+    );
+
+    if (!tree || !gifts.length) return;
+
+    const wait = ms =>
+        new Promise(resolve => setTimeout(resolve, ms));
+
+    if (
+        window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches ||
+        !stage.animate
+    ) {
+        return;
+    }
+
+    // ======================================
+    // 1. BẮT ĐẦU LẮC CÂY
+    // ======================================
+
+    stage.classList.remove("tree-revealing");
+
+    stage.classList.add("tree-active");
+
+    tree.classList.add("is-shaking");
+
+    // ======================================
+    // 2. TẠO 60 CÁNH HOA MAI
+    // ======================================
+
+    for (let i = 0; i < 60; i++) {
+
+        const petal = document.createElement("div");
+
+        petal.className = "tree-petal-2027";
+
+        petal.style.left =
+            12 + Math.random() * 76 + "%";
+
+        petal.style.top =
+            8 + Math.random() * 45 + "%";
+
+        const size = 5 + Math.random() * 8;
+
+        petal.style.width = size + "px";
+
+        petal.style.height = size * 1.4 + "px";
+
+        stage.appendChild(petal);
+
+        const drift = (Math.random() - 0.5) *
+            stage.clientWidth * 0.35;
+
+        const fall = stage.clientHeight *
+            (0.35 + Math.random() * 0.3);
+
+        const animation = petal.animate(
+
+            [
+                {
+                    transform:
+                        "translate(0,0) rotate(0deg)",
+
+                    opacity: 0
+                },
+
+                {
+                    transform: `
+                        translate(
+                            ${drift * 0.4}px,
+                            ${fall * 0.15}px
+                        )
+                        rotate(120deg)
+                    `,
+
+                    opacity: 1,
+
+                    offset: 0.25
+                },
+
+                {
+                    transform: `
+                        translate(
+                            ${-drift * 0.4}px,
+                            ${fall * 0.5}px
+                        )
+                        rotate(360deg)
+                    `,
+
+                    opacity: 1,
+
+                    offset: 0.6
+                },
+
+                {
+                    transform: `
+                        translate(
+                            ${drift}px,
+                            ${fall}px
+                        )
+                        rotate(720deg)
+                    `,
+
+                    opacity: 0
+                }
+            ],
+
+            {
+                duration: 1500 + Math.random() * 1700,
+
+                delay: Math.random() * 1900,
+
+                easing: "ease-in",
+
+                fill: "both"
+            }
+
+        );
+
+        animation.finished
+            .catch(() => {})
+            .finally(() => petal.remove());
+
+    }
+
+    // ======================================
+    // 3. TẠO 35 HẠT SÁNG
+    // ======================================
+
+    for (let i = 0; i < 35; i++) {
+
+        const star = document.createElement("div");
+
+        star.className = "tree-sparkle-2027";
+
+        star.textContent = "✦";
+
+        star.style.left =
+            10 + Math.random() * 80 + "%";
+
+        star.style.top =
+            5 + Math.random() * 70 + "%";
+
+        stage.appendChild(star);
+
+        const effect = star.animate(
+
+            [
+                {
+                    transform: "scale(0) rotate(0deg)",
+                    opacity: 0
+                },
+
+                {
+                    transform: "scale(1.5) rotate(90deg)",
+                    opacity: 1
+                },
+
+                {
+                    transform: "scale(0) rotate(180deg)",
+                    opacity: 0
+                }
+            ],
+
+            {
+                duration: 600 + Math.random() * 900,
+
+                delay: Math.random() * 2300,
+
+                fill: "both"
+            }
+
+        );
+
+        effect.finished
+            .catch(() => {})
+            .finally(() => star.remove());
+
+    }
+
+    // ======================================
+    // 4. CHỜ CÂY LẮC 3 GIÂY
+    // ======================================
+
+    await wait(3000);
+
+    tree.classList.remove("is-shaking");
+
+    stage.classList.remove("tree-active");
+
+    stage.classList.add("tree-revealing");
+
+    if (!stage.isConnected) return;
+
+    // ======================================
+    // 5. CHỌN BAO LÌ XÌ RƠI
+    // ======================================
+
+    const randomIndex = Math.floor(
+        Math.random() * gifts.length
+    );
+
+    const winner = gifts[randomIndex];
+
+    winner.classList.add("tree-winner");
+
+    winner.style.transformOrigin = "center";
+
+    // Phát sáng trước khi rơi
+
+    await wait(600);
+
+    if (!stage.isConnected) return;
+
+    winner.classList.add("is-falling");
+
+    const stageRect =
+        stage.getBoundingClientRect();
+
+    const giftRect =
+        winner.getBoundingClientRect();
+
+    const x = stageRect.left +
+        stageRect.width / 2 -
+        giftRect.left -
+        giftRect.width / 2;
+
+    const y = stageRect.top +
+        stageRect.height * 0.80 -
+        giftRect.top -
+        giftRect.height / 2;
+
+    // ======================================
+    // 6. BAO LÌ XÌ RƠI XUỐNG
+    // ======================================
+
+    const falling = winner.animate(
+
+        [
+            {
+                transform:
+                    "translate(0,0) rotate(0deg) scale(1)"
+            },
+
+            {
+                transform: `
+                    translate(
+                        ${x * 0.25}px,
+                        ${y * 0.10}px
+                    )
+                    rotate(-22deg)
+                    scale(1.2)
+                `,
+
+                offset: 0.3
+            },
+
+            {
+                transform: `
+                    translate(
+                        ${x * 0.7}px,
+                        ${y * 0.55}px
+                    )
+                    rotate(20deg)
+                    scale(1.6)
+                `,
+
+                offset: 0.7
+            },
+
+            {
+                transform: `
+                    translate(
+                        ${x}px,
+                        ${y}px
+                    )
+                    rotate(0deg)
+                    scale(2)
+                `
+            }
+        ],
+
+        {
+            duration: 1000,
+
+            easing: "ease-in",
+
+            fill: "forwards"
+        }
+
+    );
+
+    await falling.finished;
+
+    // ======================================
+    // 7. BAO LÌ XÌ NẢY NHẸ
+    // ======================================
+
+    const bounce = winner.animate(
+
+        [
+            {
+                transform: `
+                    translate(${x}px, ${y}px)
+                    scale(2)
+                `
+            },
+
+            {
+                transform: `
+                    translate(${x}px, ${y - 28}px)
+                    scale(2.2)
+                `
+            },
+
+            {
+                transform: `
+                    translate(${x}px, ${y}px)
+                    scale(2)
+                `
+            }
+        ],
+
+        {
+            duration: 400,
+
+            easing: "ease-in-out",
+
+            fill: "forwards"
+        }
+
+    );
+
+    await bounce.finished;
+
+    // ======================================
+    // 8. PHÓNG TO GIỮA MÀN HÌNH CÂY
+    // ======================================
+
+    const centerY =
+        stageRect.top +
+        stageRect.height / 2 -
+        giftRect.top -
+        giftRect.height / 2;
+
+    const zoom = winner.animate(
+
+        [
+            {
+                transform: `
+                    translate(${x}px, ${y}px)
+                    scale(2)
+                `
+            },
+
+            {
+                transform: `
+                    translate(${x}px, ${centerY}px)
+                    scale(5)
+                `,
+
+                filter: "brightness(1.2)"
+            }
+        ],
+
+        {
+            duration: 700,
+
+            easing: "cubic-bezier(.2,.8,.2,1)",
+
+            fill: "forwards"
+        }
+
+    );
+
+    await zoom.finished;
+
+    // ======================================
+    // 9. PHÁO SÁNG XUNG QUANH BAO
+    // ======================================
+
+    for (let i = 0; i < 32; i++) {
+
+        const spark = document.createElement("div");
+
+        spark.className = "tree-sparkle-2027";
+
+        spark.textContent = "✦";
+
+        spark.style.left = "50%";
+
+        spark.style.top = "50%";
+
+        stage.appendChild(spark);
+
+        const angle = Math.random() * Math.PI * 2;
+
+        const distance =
+            stage.clientWidth *
+            (0.15 + Math.random() * 0.25);
+
+        const dx = Math.cos(angle) * distance;
+
+        const dy = Math.sin(angle) * distance;
+
+        const burst = spark.animate(
+
+            [
+                {
+                    transform:
+                        "translate(0,0) scale(1)",
+
+                    opacity: 1
+                },
+
+                {
+                    transform: `
+                        translate(${dx}px, ${dy}px)
+                        scale(0)
+                        rotate(360deg)
+                    `,
+
+                    opacity: 0
+                }
+            ],
+
+            {
+                duration: 600 + Math.random() * 500,
+
+                easing: "ease-out",
+
+                fill: "forwards"
+            }
+
+        );
+
+        burst.finished
+            .catch(() => {})
+            .finally(() => spark.remove());
+
+    }
+
+    await wait(900);
+
+}

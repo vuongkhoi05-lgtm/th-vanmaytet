@@ -5494,3 +5494,293 @@ footer small {
     }
 
 }
+/* ========================================
+   HIỆU ỨNG LẮC CÂY TÀI LỘC NÂNG CAO
+======================================== */
+
+.tet-tree-body {
+    transform-origin: 50% 87%;
+    will-change: transform;
+}
+
+/* Cây chuyển động nhẹ khi chờ */
+
+.tet-tree-body:not(.is-shaking) {
+    animation: treeIdle2027 4s ease-in-out infinite;
+}
+
+@keyframes treeIdle2027 {
+
+    0%, 100% {
+        transform: rotate(0deg);
+    }
+
+    25% {
+        transform: rotate(-1deg);
+    }
+
+    75% {
+        transform: rotate(1deg);
+    }
+
+}
+
+/* Lắc cây mạnh dần */
+
+.tet-tree-body.is-shaking {
+    animation: treeShake2027 3s ease-in-out both !important;
+}
+
+@keyframes treeShake2027 {
+
+    0% {
+        transform: rotate(0deg);
+    }
+
+    5% {
+        transform: rotate(-3deg);
+    }
+
+    10% {
+        transform: rotate(4deg);
+    }
+
+    15% {
+        transform: rotate(-6deg);
+    }
+
+    20% {
+        transform: rotate(7deg);
+    }
+
+    25% {
+        transform: rotate(-8deg);
+    }
+
+    30% {
+        transform: rotate(8deg);
+    }
+
+    35% {
+        transform: rotate(-9deg);
+    }
+
+    40% {
+        transform: rotate(9deg);
+    }
+
+    45% {
+        transform: rotate(-8deg);
+    }
+
+    50% {
+        transform: rotate(8deg);
+    }
+
+    55% {
+        transform: rotate(-7deg);
+    }
+
+    60% {
+        transform: rotate(7deg);
+    }
+
+    65% {
+        transform: rotate(-6deg);
+    }
+
+    70% {
+        transform: rotate(5deg);
+    }
+
+    75% {
+        transform: rotate(-4deg);
+    }
+
+    80% {
+        transform: rotate(3deg);
+    }
+
+    85% {
+        transform: rotate(-2deg);
+    }
+
+    90% {
+        transform: rotate(1.5deg);
+    }
+
+    95% {
+        transform: rotate(-0.8deg);
+    }
+
+    100% {
+        transform: rotate(0deg);
+    }
+
+}
+
+/* Bao lì xì rung theo cây */
+
+.tet-tree-body.is-shaking .tet-hanging-gift {
+
+    animation:
+        giftShake2027
+        0.32s
+        ease-in-out
+        infinite !important;
+
+    animation-delay: var(--delay) !important;
+
+    transform-origin: 50% -30%;
+
+}
+
+@keyframes giftShake2027 {
+
+    0%, 100% {
+        transform: rotate(-24deg);
+    }
+
+    50% {
+        transform: rotate(24deg);
+    }
+
+}
+
+/* Ánh sáng tỏa ra */
+
+.tet-tree-stage.tree-active .tet-tree-glow {
+
+    animation:
+        treeGlow2027
+        0.6s
+        ease-in-out
+        infinite alternate;
+
+}
+
+@keyframes treeGlow2027 {
+
+    from {
+        opacity: 0.6;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1.15);
+
+        background: radial-gradient(
+            ellipse,
+            #ffd70070,
+            #ff980035,
+            transparent 70%
+        );
+    }
+
+}
+
+/* Bao lì xì trúng thưởng */
+
+.tet-hanging-gift.tree-winner {
+
+    z-index: 50;
+
+    animation: none !important;
+
+}
+
+.tree-winner .tet-gift-paper {
+
+    animation:
+        winnerGlow2027
+        0.35s
+        ease-in-out
+        infinite alternate;
+
+}
+
+@keyframes winnerGlow2027 {
+
+    from {
+        box-shadow:
+            0 0 10px #ffdf38,
+            0 0 20px #ffb300;
+    }
+
+    to {
+        box-shadow:
+            0 0 20px #ffffff,
+            0 0 40px #ffdf38,
+            0 0 65px #ff9900;
+
+        filter: brightness(1.4);
+    }
+
+}
+
+/* Hạt sáng */
+
+.tree-sparkle-2027 {
+
+    position: absolute;
+
+    color: #fff59d;
+
+    font-size: 18px;
+
+    text-shadow:
+        0 0 8px #ffdf00,
+        0 0 15px #ff9900;
+
+    pointer-events: none;
+
+    z-index: 15;
+
+}
+
+/* Cánh hoa mai */
+
+.tree-petal-2027 {
+
+    position: absolute;
+
+    width: 9px;
+
+    height: 13px;
+
+    border-radius: 80% 15% 80% 15%;
+
+    background: linear-gradient(
+        135deg,
+        #fff59d,
+        #ffcd27,
+        #ff9800
+    );
+
+    pointer-events: none;
+
+    z-index: 10;
+
+}
+
+/* Dừng chuyển động khi bao đang rơi */
+
+.tet-tree-stage.tree-revealing .tet-tree-body {
+    animation: none !important;
+    transform: rotate(0deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tet-tree-body,
+    .tet-tree-body.is-shaking,
+    .tet-tree-body:not(.is-shaking),
+    .tet-hanging-gift,
+    .tet-tree-glow {
+
+        animation: none !important;
+
+    }
+
+}
