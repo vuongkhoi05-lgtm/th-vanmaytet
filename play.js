@@ -3309,3 +3309,107 @@ async function animateTetLuckyTree(container) {
     await wait(900);
 
     }
+    // ==========================================
+// SỬA NÚT MỞ CÂY TÀI LỘC QR
+// ==========================================
+
+function openQRTreeGame() {
+
+    if (isPlaying) return;
+
+    if (hasPlayed) {
+
+        showLockedGames();
+
+        return;
+
+    }
+
+    try {
+
+        activeGame = "tree";
+
+        activeChoice = null;
+
+        showScreen("gameScreen");
+
+        $("activeGameIcon").textContent = "🌳";
+
+        $("activeGameTitle").textContent =
+            "Cây tài lộc";
+
+        $("activeGameDescription").textContent =
+            "Lắc cây mai để nhận lì xì đầu xuân!";
+
+        const visual = $("guestGameVisual");
+
+        const choices = $("guestGameChoices");
+
+        const button = $("guestPlayBtn");
+
+        visual.innerHTML = "";
+
+        choices.innerHTML = "";
+
+        visual.hidden = false;
+
+        button.hidden = false;
+
+        button.disabled = false;
+
+        button.textContent = "🌳 LẮC CÂY";
+
+        button.classList.add("tet-shake-button");
+
+        $("backToGamesBtn").disabled = false;
+
+        $("guestGameStatus").textContent =
+            "🌸 Nhấn lắc cây để nhận tài lộc!";
+
+        games.tree.count = 0;
+
+        if (typeof renderTetLuckyTree !== "function") {
+
+            throw new Error(
+                "Thiếu hàm renderTetLuckyTree trong play.js"
+            );
+
+        }
+
+        renderTetLuckyTree(visual);
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+
+        console.error("Lỗi cây tài lộc:", error);
+
+        $("guestGameStatus").textContent =
+            "⚠️ " + error.message;
+
+        $("guestPlayBtn").disabled = true;
+
+    }
+
+}
+
+// Bắt sự kiện riêng cho nút Cây tài lộc
+
+document.addEventListener("click", function (event) {
+
+    const button = event.target.closest(
+        '.game-play-btn[data-game="tree"]'
+    );
+
+    if (!button || button.disabled) return;
+
+    event.preventDefault();
+
+    event.stopImmediatePropagation();
+
+    openQRTreeGame();
+
+}, true);
