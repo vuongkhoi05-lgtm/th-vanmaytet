@@ -6015,9 +6015,153 @@ async function mainAccountPlay(
     // ========================================
     // TỰ ĐỘNG TÍNH PHẦN TRĂM
     // ========================================
+  // ==========================================
+// TÍNH TỶ LỆ GIẢI THƯỞNG MÁY QUAY QR
+// ==========================================
 
-    function updateSlotStatistics() {
+function updateQRSlotRates() {
 
+    const body = document.getElementById(
+        "qrSlotRateRows"
+    );
+
+    if (!body) return;
+
+    body.replaceChildren();
+
+    const excludedPrizes = [
+
+        "slot_plus_1",
+
+        "slot_plus_2",
+
+        "slot_wish",
+
+        "slot_x2"
+
+    ];
+
+    let totalWeight = 0;
+
+    let activeCount = 0;
+
+    const weights = items.map(item => {
+
+        const weight = Number(item.weight);
+
+        if (
+            excludedPrizes.includes(item.code) ||
+            !Number.isFinite(weight) ||
+            weight <= 0
+        ) {
+            return 0;
+        }
+
+        totalWeight += weight;
+
+        activeCount++;
+
+        return weight;
+
+    });
+
+    items.forEach((item, index) => {
+
+        const weight = weights[index];
+
+        const percent = totalWeight > 0
+
+            ? weight / totalWeight * 100
+
+            : 0;
+
+        const combination =
+            slotCombinations[index];
+
+        const icons = [...combination]
+
+            .map(number =>
+                slotIcons[Number(number)]
+            )
+
+            .join(" ");
+
+        const row = document.createElement("tr");
+
+        if (weight === 0) {
+            row.classList.add("qr-rate-off");
+        }
+
+        row.innerHTML = `
+
+            <td>${index + 1}</td>
+
+            <td class="slot-setting-icons">
+                ${icons}
+            </td>
+
+            <td class="qr-prize-name"></td>
+
+            <td class="slot-money">
+                ${Number(item.amount)
+                    .toLocaleString("vi-VN")}đ
+            </td>
+
+            <td>
+                ${weight}
+            </td>
+
+            <td class="${
+                weight > 0
+                    ? "qr-rate-active"
+                    : "qr-rate-disabled"
+            }">
+
+                ${
+                    excludedPrizes.includes(item.code)
+                        ? "Không áp dụng"
+                        : percent.toFixed(3) + "%"
+                }
+
+            </td>
+
+        `;
+
+        row.querySelector(".qr-prize-name")
+            .textContent = item.name;
+
+        body.appendChild(row);
+
+    });
+
+    document.getElementById(
+        "qrSlotActive"
+    ).textContent = activeCount;
+
+    document.getElementById(
+        "qrSlotWeight"
+    ).textContent = totalWeight.toFixed(2);
+
+    document.getElementById(
+        "qrSlotPercent"
+    ).textContent = totalWeight > 0
+        ? "100%"
+        : "0%";
+
+    document.getElementById(
+        "qrSlotRateMessage"
+    ).textContent = totalWeight > 0
+
+        ? "Tỷ lệ QR được tính theo các giải hợp lệ. Nhấn lưu tỷ lệ để áp dụng thay đổi."
+
+        : "⚠️ Chưa có tỷ lệ giải thưởng QR hợp lệ.";
+
+}
+function updateSlotStatistics() {
+
+    updateQRSlotRates();
+
+    // Giữ nguyên toàn bộ code cũ bên dưới
         const weights = items.map(item => {
 
             const weight = Number(item.weight);

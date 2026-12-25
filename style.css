@@ -5127,3 +5127,53 @@ footer small {
         font-size: 22px;
     }
 }
+.qr-slot-rate-panel {
+    margin-top: 40px;
+    padding: 24px;
+    border: 1px solid #daa64b;
+    border-radius: 22px;
+    background: linear-gradient(
+        145deg,
+        #8e001c,
+        #45000e
+    );
+}
+
+.qr-slot-rate-panel h2 {
+    text-align: center;
+    color: #ffda65;
+    margin-bottom: 25px;
+    font-size: 25px;
+}
+
+.qr-rate-active {
+    color: #65ffac !important;
+    font-weight: 800;
+}
+
+.qr-rate-disabled {
+    color: #ff9696 !important;
+    font-weight: 700;
+}
+
+.qr-rate-off {
+    opacity: 0.55;
+}
+
+#qrSlotRateMessage {
+    color: #ffdf8b;
+    text-align: center;
+    margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+
+    .qr-slot-rate-panel {
+        padding: 12px;
+    }
+
+    .qr-slot-rate-panel h2 {
+        font-size: 20px;
+    }
+
+}

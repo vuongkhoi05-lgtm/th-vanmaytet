@@ -801,7 +801,60 @@
 
     <p id="slotSettingMessage"
        aria-live="polite"></p>
+ <!-- TỶ LỆ MÁY QUAY QR -->
 
+<div class="qr-slot-rate-panel">
+
+    <h2>📱 Tỷ lệ máy quay QR</h2>
+
+    <div class="slot-statistics">
+
+        <div class="slot-stat">
+            <span>Tổng tổ hợp</span>
+            <strong>24</strong>
+        </div>
+
+        <div class="slot-stat">
+            <span>Đang hoạt động</span>
+            <strong id="qrSlotActive">0</strong>
+        </div>
+
+        <div class="slot-stat">
+            <span>Tổng trọng số</span>
+            <strong id="qrSlotWeight">0</strong>
+        </div>
+
+        <div class="slot-stat">
+            <span>Tổng xác suất</span>
+            <strong id="qrSlotPercent">0%</strong>
+        </div>
+
+    </div>
+
+    <div class="slot-table-wrapper">
+
+        <table class="slot-setting-table">
+
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Tổ hợp</th>
+                    <th>Phần thưởng</th>
+                    <th>Số tiền</th>
+                    <th>Trọng số</th>
+                    <th>Tỷ lệ QR</th>
+                </tr>
+            </thead>
+
+            <tbody id="qrSlotRateRows"></tbody>
+
+        </table>
+
+    </div>
+
+    <p id="qrSlotRateMessage"></p>
+
+</div>
 </div>
             <p id="settingsMessage" class="message" aria-live="polite"></p>
 
