@@ -5177,3 +5177,320 @@ footer small {
     }
 
 }
+/* =========================================
+   CÂY TÀI LỘC TẾT 2027
+========================================= */
+
+.tet-tree-stage {
+    position: relative;
+    width: min(100%, 520px);
+    aspect-ratio: 1 / 1.08;
+    margin: 10px auto;
+    isolation: isolate;
+    overflow: visible;
+    container-type: inline-size;
+}
+
+.tet-tree-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        ellipse,
+        #ffb30035,
+        #ff820015 48%,
+        transparent 72%
+    );
+    pointer-events: none;
+}
+
+.tet-tree-body {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 88%;
+}
+
+.tet-tree-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* Chậu cây */
+
+.tet-tree-pot {
+    position: absolute;
+    width: 29%;
+    height: 12%;
+    bottom: 3%;
+    left: 35.5%;
+    background: linear-gradient(
+        90deg,
+        #750010,
+        #df2031,
+        #a60016,
+        #69000c
+    );
+
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        86% 100%,
+        14% 100%
+    );
+
+    display: grid;
+    place-items: center;
+    color: #ffdf73;
+    font-size: 5cqw;
+    font-weight: 900;
+    letter-spacing: 3px;
+    z-index: 4;
+}
+
+.tet-pot-top {
+    position: absolute;
+    width: 32%;
+    height: 4%;
+    bottom: 14%;
+    left: 34%;
+    border-radius: 8px;
+    background: linear-gradient(
+        #ffe990,
+        #e7a126,
+        #96570c
+    );
+    z-index: 5;
+}
+
+.tet-tree-shadow {
+    position: absolute;
+    bottom: 0;
+    left: 25%;
+    width: 50%;
+    height: 6%;
+    background: #21000066;
+    filter: blur(9px);
+    border-radius: 50%;
+}
+
+/* Bao lì xì */
+
+.tet-hanging-gift {
+    position: absolute;
+    width: 6.4%;
+    aspect-ratio: 0.68;
+    transform-origin: 50% -30%;
+    animation: tetGiftSwing 2.5s ease-in-out infinite;
+    animation-delay: var(--delay);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.tet-gift-paper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        145deg,
+        #ff6442,
+        #e30020 55%,
+        #a50013
+    );
+    border: 1px solid #ffcc58;
+    border-radius: 12%;
+    box-sizing: border-box;
+    box-shadow:
+        inset 0 0 5px #ff8138,
+        0 3px 5px #36000070;
+}
+
+.tet-gift-paper::before {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 35%;
+    top: 0;
+    left: 0;
+    border-radius: 10% 10% 50% 50%;
+    background: linear-gradient(
+        #ff8350,
+        #d90517
+    );
+    border-bottom: 1px solid #ffcc64;
+}
+
+.tet-gift-string {
+    position: absolute;
+    width: 1px;
+    height: 32%;
+    bottom: 100%;
+    left: 50%;
+    background: #ffdf77;
+}
+
+.tet-gift-seal {
+    position: absolute;
+    width: 70%;
+    aspect-ratio: 1;
+    top: 19%;
+    left: 15%;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #970014;
+    color: #ffe38a;
+    border: 1px solid #ffdb68;
+    font-family: serif;
+    font-size: 3.1cqw;
+    font-weight: 900;
+    box-sizing: border-box;
+}
+
+.tet-gift-paper::after {
+    content: "✦";
+    position: absolute;
+    bottom: 3%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: #ffe68b;
+    font-size: 2.3cqw;
+}
+
+/* Đung đưa nhẹ */
+
+@keyframes tetGiftSwing {
+    0%, 100% {
+        transform: rotate(-5deg);
+    }
+    50% {
+        transform: rotate(5deg);
+    }
+}
+
+/* Lắc cây */
+
+.tet-tree-body.is-shaking {
+    animation: tetShakeTree 0.18s ease-in-out 10;
+}
+
+@keyframes tetShakeTree {
+    0%, 100% {
+        transform: rotate(0deg);
+    }
+    25% {
+        transform: rotate(-4deg);
+    }
+    75% {
+        transform: rotate(4deg);
+    }
+}
+
+.is-shaking .tet-hanging-gift {
+    animation: tetGiftShake 0.22s infinite;
+}
+
+@keyframes tetGiftShake {
+    0%, 100% {
+        transform: rotate(-18deg);
+    }
+    50% {
+        transform: rotate(18deg);
+    }
+}
+
+/* Bao được chọn */
+
+.tet-hanging-gift.is-falling {
+    animation: none;
+    z-index: 20;
+}
+
+.tet-hanging-gift.is-falling .tet-gift-string {
+    display: none;
+}
+
+.tet-hanging-gift.is-falling .tet-gift-paper {
+    box-shadow:
+        0 0 10px #ffef72,
+        0 0 30px #ffb300;
+}
+
+/* Cánh hoa rơi */
+
+.tet-falling-petal {
+    position: absolute;
+    width: 2.2%;
+    aspect-ratio: 0.7;
+    border-radius: 80% 10% 80% 10%;
+    background: linear-gradient(
+        #fff896,
+        #ffb300
+    );
+    z-index: 6;
+    pointer-events: none;
+}
+
+/* Nút lắc cây */
+
+#playGameBtn.tet-shake-button,
+#guestPlayBtn.tet-shake-button {
+    background: linear-gradient(
+        120deg,
+        #fff3a0,
+        #ffcf36,
+        #ffab00
+    );
+    color: #820012;
+    border: 2px solid #ffe783;
+    border-radius: 16px;
+    font-weight: 900;
+    font-size: 18px;
+    padding: 16px 36px;
+    box-shadow: 0 5px 20px #f7ad0035;
+    cursor: pointer;
+}
+
+#playGameBtn.tet-shake-button:disabled,
+#guestPlayBtn.tet-shake-button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+#gameVisual:has(.tet-tree-stage),
+#guestGameVisual:has(.tet-tree-stage) {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+}
+
+@media (max-width: 600px) {
+
+    .tet-tree-stage {
+        width: 100%;
+        margin: 5px auto;
+    }
+
+    .tet-gift-paper {
+        border-width: 0.8px;
+    }
+
+    .tet-gift-seal {
+        border-width: 0.8px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tet-tree-body,
+    .tet-hanging-gift {
+        animation: none !important;
+    }
+
+}

@@ -99,12 +99,12 @@ const games = {
     },
 
     tree: {
-        name: "Cây tài lộc",
-        icon: "🌳",
-        description: "Hái một bao lì xì trên cây.",
-        button: "🌳 HÁI LỘC",
-        count: 12
-    }
+    name: "Cây tài lộc",
+    icon: "🌳",
+    description: "Lắc cây mai để nhận lì xì đầu xuân!",
+    button: "🌳 LẮC CÂY",
+    count: 0
+}
 
 };
 
@@ -537,6 +537,10 @@ function openGame(gameType) {
 
 function renderGameVisual(gameType) {
 
+    $("guestPlayBtn").classList.remove(
+    "tet-shake-button"
+); 
+
     const visual = $("guestGameVisual");
 
     const choices = $("guestGameChoices");
@@ -599,100 +603,26 @@ function renderGameVisual(gameType) {
 
     break;
 
-      case "slot":
+   case "tree":
 
-    visual.innerHTML = `
+    choices.replaceChildren();
 
-        <div class="qr-slot-machine" id="qrSlotMachine">
+    renderTetLuckyTree(visual);
 
-            <div class="qr-slot-header">
-                ✦ TÀI LỘC 2027 ✦
-            </div>
+    $("guestPlayBtn").textContent =
+        "🌳 LẮC CÂY";
 
-            <div class="qr-slot-lights">
-                ${Array.from(
-                    { length: 12 },
-                    () => `<i></i>`
-                ).join("")}
-            </div>
+    $("guestPlayBtn").disabled =
+        Boolean(hasPlayed || isPlaying);
 
-            <div class="qr-slot-body">
+    $("guestPlayBtn").classList.add(
+        "tet-shake-button"
+    );
 
-                <div class="qr-slot-window">
-
-                    <div class="qr-slot-reel">
-                        <div class="qr-slot-strip">
-                            <span>🧧</span>
-                        </div>
-                    </div>
-
-                    <div class="qr-slot-reel">
-                        <div class="qr-slot-strip">
-                            <span>🍊</span>
-                        </div>
-                    </div>
-
-                    <div class="qr-slot-reel">
-                        <div class="qr-slot-strip">
-                            <span>💰</span>
-                        </div>
-                    </div>
-
-                </div>
-
-                <button
-                    type="button"
-                    class="qr-slot-lever"
-                    id="qrSlotLever"
-                    aria-label="Kéo cần quay">
-
-                    <span class="qr-lever-ball"></span>
-                    <span class="qr-lever-stick"></span>
-                    <span class="qr-lever-base"></span>
-
-                </button>
-
-            </div>
-
-            <div class="qr-slot-footer">
-                ★ ★ ★
-            </div>
-
-        </div>
-
-    `;
-
-    $("qrSlotLever").onclick = function () {
-
-        if (isPlaying || hasPlayed) return;
-
-        $("guestPlayBtn").click();
-
-    };
+    $("guestGameStatus").textContent =
+        "🌸 Nhấn lắc cây để nhận lộc đầu năm!";
 
     break;
-
-        case "tree":
-
-            visual.innerHTML = `
-                <div class="guest-tree">🌳</div>
-                <h3 class="tree-title">
-                    HÁI LỘC ĐẦU XUÂN
-                </h3>
-            `;
-
-            renderChoices(
-                "tree",
-                12,
-                "🧧",
-                "Lộc"
-            );
-
-            break;
-
-    }
-
-}
 
 // =====================================================
 // 9. TẠO VÒNG QUAY 24 Ô
@@ -2879,3 +2809,239 @@ function animateLixiOpen(result) {
     });
 
 }
+// ==========================================
+// HIỆU ỨNG LẮC CÂY RƠI LÌ XÌ
+// ==========================================
+
+async function animateTetLuckyTree(container) {
+
+    const stage = container.querySelector(
+        ".tet-tree-stage"
+    );
+
+    if (!stage) return;
+
+    const tree = stage.querySelector(
+        ".tet-tree-body"
+    );
+
+    const gifts = [
+        ...stage.querySelectorAll(
+            ".tet-hanging-gift"
+        )
+    ];
+
+    if (!gifts.length) return;
+
+    const wait = ms =>
+        new Promise(resolve => setTimeout(resolve, ms));
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    if (reducedMotion || !stage.animate) return;
+
+    // Lắc cây
+
+    tree.classList.add("is-shaking");
+
+    // Tạo 35 cánh hoa rơi
+
+    for (let i = 0; i < 35; i++) {
+
+        const petal = document.createElement("div");
+
+        petal.className = "tet-falling-petal";
+
+        petal.style.left =
+            10 + Math.random() * 80 + "%";
+
+        petal.style.top =
+            10 + Math.random() * 40 + "%";
+
+        stage.appendChild(petal);
+
+        const animation = petal.animate(
+
+            [
+                {
+                    transform:
+                        "translate(0,0) rotate(0deg)",
+
+                    opacity: 1
+                },
+
+                {
+                    transform: `
+                        translate(
+                            ${Math.random() * 100 - 50}px,
+                            ${stage.clientHeight * 0.55}px
+                        )
+                        rotate(520deg)
+                    `,
+
+                    opacity: 0
+                }
+            ],
+
+            {
+                duration: 1300 + Math.random() * 1300,
+
+                delay: Math.random() * 700,
+
+                easing: "ease-in",
+
+                fill: "both"
+            }
+
+        );
+
+        animation.finished
+            .catch(() => {})
+            .finally(() => petal.remove());
+
+    }
+
+    await wait(1800);
+
+    tree.classList.remove("is-shaking");
+
+    if (!stage.isConnected) return;
+
+    // Ngẫu nhiên chọn bao để biểu diễn
+
+    const gift = gifts[
+        Math.floor(Math.random() * gifts.length)
+    ];
+
+    gift.classList.add("is-falling");
+
+    const stageRect = stage.getBoundingClientRect();
+
+    const giftRect = gift.getBoundingClientRect();
+
+    const moveX =
+        stageRect.left +
+        stageRect.width / 2 -
+        giftRect.left -
+        giftRect.width / 2;
+
+    const moveY =
+        stageRect.top +
+        stageRect.height * 0.78 -
+        giftRect.top -
+        giftRect.height / 2;
+
+    gift.style.transformOrigin = "center";
+
+    // Bao lì xì rơi xuống
+
+    const falling = gift.animate(
+
+        [
+            {
+                transform:
+                    "translate(0,0) rotate(0deg) scale(1)"
+            },
+
+            {
+                transform: `
+                    translate(
+                        ${moveX * 0.4}px,
+                        ${moveY * 0.3}px
+                    )
+                    rotate(-24deg)
+                    scale(1.3)
+                `,
+
+                offset: 0.45
+            },
+
+            {
+                transform: `
+                    translate(
+                        ${moveX}px,
+                        ${moveY}px
+                    )
+                    rotate(8deg)
+                    scale(2)
+                `,
+
+                offset: 0.85
+            },
+
+            {
+                transform: `
+                    translate(
+                        ${moveX}px,
+                        ${moveY - 12}px
+                    )
+                    rotate(0deg)
+                    scale(2.3)
+                `
+            }
+        ],
+
+        {
+            duration: 1000,
+
+            easing: "ease-in",
+
+            fill: "forwards"
+        }
+
+    );
+
+    await falling.finished;
+
+    // Phóng to bao lì xì
+
+    const finalY =
+        stageRect.top +
+        stageRect.height * 0.48 -
+        giftRect.top -
+        giftRect.height / 2;
+
+    const zoom = gift.animate(
+
+        [
+            {
+                transform: `
+                    translate(
+                        ${moveX}px,
+                        ${moveY - 12}px
+                    )
+                    scale(2.3)
+                `
+            },
+
+            {
+                transform: `
+                    translate(
+                        ${moveX}px,
+                        ${finalY}px
+                    )
+                    scale(4.5)
+                `,
+
+                filter: "brightness(1.3)"
+            }
+        ],
+
+        {
+            duration: 650,
+
+            easing: "ease-out",
+
+            fill: "forwards"
+        }
+
+    );
+
+    await zoom.finished;
+
+    await wait(650);
+
+}
+    }}
