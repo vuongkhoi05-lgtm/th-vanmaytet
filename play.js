@@ -623,7 +623,7 @@ function renderGameVisual(gameType) {
         "🌸 Nhấn lắc cây để nhận lộc đầu năm!";
 
     break;
-
+    }}
 // =====================================================
 // 9. TẠO VÒNG QUAY 24 Ô
 // =====================================================
@@ -3289,4 +3289,4 @@ async function animateTetLuckyTree(container) {
 
     await wait(900);
 
-    }}}
+    }
