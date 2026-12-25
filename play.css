@@ -3579,3 +3579,397 @@ button:disabled {
         border-top-width: 30px;
     }
 }
+/* ==========================================
+   MÁY QUAY TÀI LỘC QR
+========================================== */
+
+.qr-slot-machine {
+
+    --reel-height: clamp(70px, 20vw, 110px);
+
+    position: relative;
+
+    width: min(92%, 440px);
+
+    margin: 25px auto;
+
+    padding: 15px 26px 14px 12px;
+
+    box-sizing: border-box;
+
+    border-radius: 24px;
+
+    border: 3px solid #ffd46b;
+
+    background: linear-gradient(
+        150deg,
+        #ff4141,
+        #b30020,
+        #690012
+    );
+
+    box-shadow:
+        inset 0 3px 5px #ffffff40,
+        0 8px 0 #58000d,
+        0 12px 26px #00000055;
+
+}
+
+.qr-slot-header {
+
+    font-size: clamp(16px, 4vw, 23px);
+
+    text-align: center;
+
+    font-weight: 900;
+
+    color: #ffe686;
+
+    letter-spacing: 2px;
+
+    margin-bottom: 12px;
+
+    text-shadow: 0 3px 4px #700000;
+
+}
+
+/* Đèn trang trí */
+
+.qr-slot-lights {
+
+    display: flex;
+
+    justify-content: space-around;
+
+    margin-bottom: 12px;
+
+}
+
+.qr-slot-lights i {
+
+    width: 8px;
+
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: #fff4a3;
+
+    box-shadow: 0 0 9px #ffdc54;
+
+}
+
+.qr-slot-running .qr-slot-lights i {
+
+    animation: qrSlotLight 0.4s infinite alternate;
+
+}
+
+.qr-slot-lights i:nth-child(even) {
+
+    animation-delay: 0.2s;
+
+}
+
+@keyframes qrSlotLight {
+
+    from {
+        opacity: 0.3;
+    }
+
+    to {
+        opacity: 1;
+        box-shadow: 0 0 16px #fff484;
+    }
+
+}
+
+/* Khung máy */
+
+.qr-slot-body {
+
+    position: relative;
+
+}
+
+.qr-slot-window {
+
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    gap: 6px;
+
+    padding: 7px;
+
+    background: #42000c;
+
+    border-radius: 16px;
+
+    border: 2px solid #be812d;
+
+    box-shadow: inset 0 4px 10px #00000088;
+
+}
+
+/* Ba ô biểu tượng */
+
+.qr-slot-reel {
+
+    height: var(--reel-height);
+
+    overflow: hidden;
+
+    border-radius: 10px;
+
+    background: linear-gradient(
+        180deg,
+        #c28a3f,
+        #fff1bf 20%,
+        #fff9df 50%,
+        #fff1bf 80%,
+        #c28a3f
+    );
+
+    box-shadow: inset 0 3px 8px #00000035;
+
+}
+
+.qr-slot-strip {
+
+    display: flex;
+
+    flex-direction: column;
+
+    will-change: transform;
+
+}
+
+.qr-slot-strip > span {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex: 0 0 var(--reel-height);
+
+    height: var(--reel-height);
+
+    font-size: clamp(34px, 11vw, 65px);
+
+    line-height: 1;
+
+}
+
+/* Cần gạt */
+
+.qr-slot-machine .qr-slot-lever {
+
+    position: absolute;
+
+    right: -41px;
+
+    top: 0;
+
+    width: 44px;
+
+    height: 100%;
+
+    padding: 0;
+
+    margin: 0;
+
+    background: transparent;
+
+    border: none;
+
+    box-shadow: none;
+
+    cursor: pointer;
+
+    transform-origin: center 85%;
+
+    z-index: 5;
+
+}
+
+.qr-lever-ball {
+
+    position: absolute;
+
+    left: 6px;
+
+    top: 0;
+
+    width: 32px;
+
+    height: 32px;
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle at 30% 25%,
+        #ffb9a0,
+        #ff3434 40%,
+        #a40000 85%
+    );
+
+    box-shadow:
+        inset -3px -4px 6px #690000,
+        0 3px 8px #00000066;
+
+    z-index: 3;
+
+}
+
+.qr-lever-stick {
+
+    position: absolute;
+
+    left: 17px;
+
+    top: 20px;
+
+    bottom: 10px;
+
+    width: 10px;
+
+    border-radius: 6px;
+
+    background: linear-gradient(
+        90deg,
+        #975816,
+        #ffe091,
+        #995c21
+    );
+
+}
+
+.qr-lever-base {
+
+    position: absolute;
+
+    bottom: 0;
+
+    left: 9px;
+
+    width: 26px;
+
+    height: 23px;
+
+    border-radius: 8px;
+
+    background: #b88231;
+
+    border: 2px solid #ffda79;
+
+}
+
+.qr-slot-running .qr-slot-lever {
+
+    animation: qrPullLever 0.7s ease-in-out;
+
+}
+
+@keyframes qrPullLever {
+
+    0% {
+        transform: perspective(200px) rotateX(0deg);
+    }
+
+    50% {
+        transform: perspective(200px) rotateX(75deg);
+    }
+
+    100% {
+        transform: perspective(200px) rotateX(0deg);
+    }
+
+}
+
+/* Hiệu ứng dừng từng ô */
+
+.qr-reel-stopped {
+
+    animation: qrReelStop 0.3s ease-out;
+
+}
+
+@keyframes qrReelStop {
+
+    0% {
+        transform: translateY(-5px);
+    }
+
+    50% {
+        transform: translateY(3px);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+
+}
+
+/* Hiệu ứng nhận kết quả */
+
+.qr-slot-win .qr-slot-window {
+
+    animation: qrSlotGlow 0.5s alternate 3;
+
+}
+
+@keyframes qrSlotGlow {
+
+    from {
+        box-shadow: 0 0 5px #ffce38;
+    }
+
+    to {
+        box-shadow: 0 0 28px #ffdf57;
+    }
+
+}
+
+.qr-slot-footer {
+
+    margin-top: 12px;
+
+    text-align: center;
+
+    color: #ffdc6a;
+
+    font-size: 20px;
+
+    letter-spacing: 8px;
+
+}
+
+@media (max-width: 480px) {
+
+    .qr-slot-machine {
+        width: 94%;
+        padding: 12px 24px 10px 8px;
+    }
+
+    .qr-slot-window {
+        gap: 4px;
+        padding: 5px;
+    }
+
+    .qr-slot-header {
+        font-size: 16px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .qr-slot-machine *,
+    .qr-slot-machine {
+        animation: none !important;
+    }
+
+}

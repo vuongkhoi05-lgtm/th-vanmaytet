@@ -599,33 +599,78 @@ function renderGameVisual(gameType) {
 
     break;
 
-        case "slot":
+      case "slot":
 
-            visual.innerHTML = `
-                <div class="guest-slot-machine">
+    visual.innerHTML = `
 
-                    <div class="slot-title">
-                        TÀI LỘC 2027
+        <div class="qr-slot-machine" id="qrSlotMachine">
+
+            <div class="qr-slot-header">
+                ✦ TÀI LỘC 2027 ✦
+            </div>
+
+            <div class="qr-slot-lights">
+                ${Array.from(
+                    { length: 12 },
+                    () => `<i></i>`
+                ).join("")}
+            </div>
+
+            <div class="qr-slot-body">
+
+                <div class="qr-slot-window">
+
+                    <div class="qr-slot-reel">
+                        <div class="qr-slot-strip">
+                            <span>🧧</span>
+                        </div>
                     </div>
 
-                    <div class="slot-reels">
-
-                        <div class="guest-reel">🧧</div>
-
-                        <div class="guest-reel">💰</div>
-
-                        <div class="guest-reel">🎁</div>
-
+                    <div class="qr-slot-reel">
+                        <div class="qr-slot-strip">
+                            <span>🍊</span>
+                        </div>
                     </div>
 
-                    <div class="slot-bottom">
-                        ★ ★ ★
+                    <div class="qr-slot-reel">
+                        <div class="qr-slot-strip">
+                            <span>💰</span>
+                        </div>
                     </div>
 
                 </div>
-            `;
 
-            break;
+                <button
+                    type="button"
+                    class="qr-slot-lever"
+                    id="qrSlotLever"
+                    aria-label="Kéo cần quay">
+
+                    <span class="qr-lever-ball"></span>
+                    <span class="qr-lever-stick"></span>
+                    <span class="qr-lever-base"></span>
+
+                </button>
+
+            </div>
+
+            <div class="qr-slot-footer">
+                ★ ★ ★
+            </div>
+
+        </div>
+
+    `;
+
+    $("qrSlotLever").onclick = function () {
+
+        if (isPlaying || hasPlayed) return;
+
+        $("guestPlayBtn").click();
+
+    };
+
+    break;
 
         case "tree":
 
@@ -1146,12 +1191,11 @@ async function animateGame(type, result) {
             await animateSelectedChoice("⭐");
 
             break;
+case "slot":
 
-        case "slot":
+    await animateSlot(result);
 
-            await animateSlot();
-
-            break;
+    break;
 
         case "tree":
 
@@ -1770,59 +1814,201 @@ function showGuestDiceReward(result) {
 // END - XÚC XẮC 3D QR
 // =====================================================
 
-// =====================================================
-// 17. HIỆU ỨNG MÁY QUAY TÀI LỘC
-// =====================================================
+// =========================================
+// MÁY QUAY TÀI LỘC QR - 24 TỔ HỢP
+// =========================================
 
-async function animateSlot() {
+async function animateSlot(result) {
 
     const icons = [
+        "🌼",
+        "🧧",
+        "🍊",
+        "🏮",
+        "🪙",
+        "💰"
+    ];
 
-        "🧧", "💰", "🎁",
-        "🌸", "⭐", "🍀"
+    const combinations = [
+
+        "012", "123", "234",
+
+        "345", "450", "501",
+
+        "001", "112", "223",
+
+        "334", "445", "550",
+
+        "010", "121", "232",
+
+        "343", "454", "505",
+
+        "000", "111", "222",
+
+        "333", "444", "555"
 
     ];
+
+    const machine = $("qrSlotMachine");
+
+    const lever = $("qrSlotLever");
 
     const reels = [
-        ...document.querySelectorAll(".guest-reel")
+        ...document.querySelectorAll(".qr-slot-strip")
     ];
 
-    reels.forEach(reel => {
+    if (!machine || reels.length !== 3) return;
 
-        reel.classList.add("spinning");
+    const comboId = Number(result?.slot_combo);
 
-    });
+    const combination = combinations[comboId - 1];
 
-    for (let i = 0; i < 30; i++) {
+    if (!combination) {
 
-        reels.forEach((reel, index) => {
+        console.warn(
+            "Supabase chưa trả về slot_combo."
+        );
 
-            if (i < 20 + index * 4) {
-
-                reel.textContent = icons[
-                    Math.floor(
-                        Math.random() * icons.length
-                    )
-                ];
-
-            }
-
-        });
-
-        await sleep(90);
+        return;
 
     }
 
-    reels.forEach(reel => {
+    machine.classList.add("qr-slot-running");
 
-        reel.classList.remove("spinning");
+    lever.disabled = true;
 
-    });
+    $("guestGameStatus").textContent =
+        "🎰 Máy quay đang tìm tài lộc...";
 
-    await sleep(500);
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    async function spinReel(reel, index) {
+
+        const finalIcon = icons[
+            Number(combination[index])
+        ];
+
+        const oldIcon =
+            reel.firstElementChild.textContent;
+
+        if (reducedMotion ||
+            typeof reel.animate !== "function") {
+
+            reel.firstElementChild.textContent =
+                finalIcon;
+
+            return;
+
+        }
+
+        const symbols = [oldIcon];
+
+        const count = 24 + index * 8;
+
+        for (let i = 0; i < count; i++) {
+
+            symbols.push(
+                icons[(i + index) % icons.length]
+            );
+
+        }
+
+        symbols.push(finalIcon);
+
+        reel.replaceChildren(
+            ...symbols.map(icon => {
+
+                const span = document.createElement("span");
+
+                span.textContent = icon;
+
+                return span;
+
+            })
+        );
+
+        const height =
+            reel.firstElementChild.offsetHeight;
+
+        const distance =
+            height * (symbols.length - 1);
+
+        const animation = reel.animate(
+
+            [
+                {
+                    transform: "translateY(0)"
+                },
+
+                {
+                    transform:
+                        `translateY(-${distance}px)`
+                }
+            ],
+
+            {
+                duration: 1800 + index * 600,
+
+                easing:
+                    "cubic-bezier(.15,.65,.15,1)",
+
+                fill: "forwards"
+            }
+
+        );
+
+        try {
+
+            await animation.finished;
+
+        } finally {
+
+            reel.replaceChildren(
+                reel.lastElementChild
+            );
+
+            animation.cancel();
+
+        }
+
+        reel.parentElement.classList.add(
+            "qr-reel-stopped"
+        );
+
+    }
+
+    try {
+
+        await Promise.allSettled(
+
+            reels.map((reel, index) =>
+                spinReel(reel, index)
+            )
+
+        );
+
+        machine.classList.add("qr-slot-win");
+
+        $("guestGameStatus").textContent =
+            "🎁 " + result.prize_name;
+
+        await new Promise(
+            resolve => setTimeout(resolve, 1200)
+        );
+
+    } finally {
+
+        machine.classList.remove(
+            "qr-slot-running"
+        );
+
+        lever.disabled = hasPlayed;
+
+    }
 
 }
-
 // =====================================================
 // 18. THẺ CÀO THẬT BẰNG CANVAS
 // =====================================================
