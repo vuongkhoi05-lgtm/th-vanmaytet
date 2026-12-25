@@ -5658,3 +5658,661 @@ async function mainAccountPlay(
     });
 
 })();
+// Máy quay tài lộc trên trang tài khoản
+(() => {
+    const renderCu = renderGameVisual;
+    const choiCu = playSelectedGame;
+
+    const bieuTuong = ["🌼", "🧧", "🍊", "🏮", "🪙", "💰"];
+
+    // Thứ tự khớp với slot_combo từ 1 đến 24 trong Supabase.
+    const boKetQua = [
+        "012", "123", "234", "345", "450", "501",
+        "001", "112", "223", "334", "445", "550",
+        "010", "121", "232", "343", "454", "505",
+        "000", "111", "222", "333", "444", "555"
+    ];
+
+    let dangQuay = false;
+
+    renderGameVisual = function (loai) {
+        if (loai !== "slot") return renderCu(loai);
+
+        document.getElementById("gameChoices").replaceChildren();
+        document.getElementById("gameVisual").innerHTML = `
+            <div class="may-tai-loc">
+                <div class="khung-cuon" aria-hidden="true">
+                    ${[1, 2, 5].map(i => `
+                        <div class="o-cuon">
+                            <div class="dai-cuon"><span>${bieuTuong[i]}</span></div>
+                        </div>
+                    `).join("")}
+                </div>
+                <button class="can-quay" type="button" aria-label="Kéo cần quay">
+                    <span></span>
+                </button>
+            </div>
+        `;
+
+        const nut = document.getElementById("playGameBtn");
+        nut.disabled = false;
+        nut.textContent = "🎰 QUAY NGAY";
+        document.querySelector(".can-quay").onclick = () => nut.click();
+    };
+
+    async function dungCuon(dai, viTri, thuTu) {
+        const hinhCu = dai.firstElementChild.textContent;
+        const hinhMoi = bieuTuong[Number(viTri)];
+        const giamChuyenDong = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        if (giamChuyenDong || typeof dai.animate !== "function") {
+            dai.firstElementChild.textContent = hinhMoi;
+            return;
+        }
+
+        const dayHinh = [hinhCu];
+        for (let i = 0; i < 12 + thuTu * 4; i++) {
+            dayHinh.push(bieuTuong[(i + thuTu) % bieuTuong.length]);
+        }
+        dayHinh.push(hinhMoi);
+
+        dai.replaceChildren(...dayHinh.map(hinh => {
+            const o = document.createElement("span");
+            o.textContent = hinh;
+            return o;
+        }));
+
+        const doCao = dai.firstElementChild.getBoundingClientRect().height;
+        const khoangCuon = doCao * (dayHinh.length - 1);
+        const hieuUng = dai.animate(
+            [
+                { transform: "translateY(0)" },
+                { transform: `translateY(-${khoangCuon}px)` }
+            ],
+            {
+                duration: 950 + thuTu * 320,
+                easing: "cubic-bezier(.18,.55,.2,1)",
+                fill: "forwards"
+            }
+        );
+
+        try {
+            await hieuUng.finished;
+        } finally {
+            dai.replaceChildren(dai.lastElementChild);
+            hieuUng.cancel();
+        }
+    }
+
+    playSelectedGame = async function (...args) {
+        if (selectedGame !== "slot") return choiCu.apply(this, args);
+        if (dangQuay || drawing || !canPlayMainGame()) return;
+
+        const may = document.querySelector(".may-tai-loc");
+        if (!may) return;
+
+        const nut = document.getElementById("playGameBtn");
+        const can = may.querySelector(".can-quay");
+        const trangThai = document.getElementById("gameStatus");
+        const taiKhoan = currentUser?.id;
+        const conTrongGame = () =>
+            may.isConnected && selectedGame === "slot" &&
+            currentUser?.id === taiKhoan;
+
+        dangQuay = drawing = true;
+        nut.disabled = can.disabled = true;
+        may.classList.add("dang-quay");
+        trangThai.textContent = "Đang quay…";
+
+        try {
+            // Chỉ gọi một lần. Máy chủ chọn giải và ghi lịch sử.
+            const { data, error } = await mainAccountPlay("slot");
+            if (error) throw error;
+            if (!conTrongGame()) return;
+
+            const bo = boKetQua[Number(data.slot_combo) - 1];
+            if (bo) {
+                await Promise.allSettled(
+                    [...may.querySelectorAll(".dai-cuon")].map(
+                        (dai, i) => dungCuon(dai, bo[i], i)
+                    )
+                );
+            }
+
+            if (!conTrongGame()) return;
+            trangThai.textContent = data.message || data.prize_name;
+
+            // Dùng popup hiện có để giải tiền, cộng lượt và X2
+            // đều đi qua đúng quy trình nhận thưởng của tài khoản.
+            showResult(data);
+        } catch (loi) {
+            if (conTrongGame()) {
+                trangThai.textContent = loi.message || "Chưa lấy được kết quả.";
+            }
+        } finally {
+            dangQuay = drawing = false;
+            if (conTrongGame()) {
+                may.classList.remove("dang-quay");
+                nut.disabled = can.disabled = false;
+                nut.textContent = "🎰 QUAY LẠI";
+            }
+        }
+    };
+})();
+// ============================================
+// CÀI ĐẶT 24 TỔ HỢP MÁY QUAY TÀI LỘC
+// ============================================
+
+(() => {
+
+    const get = id => document.getElementById(id);
+
+    const slotIcons = [
+        "🌼", "🧧", "🍊", "🏮", "🪙", "💰"
+    ];
+
+    const slotCombinations = [
+        "012", "123", "234",
+        "345", "450", "501",
+        "001", "112", "223",
+        "334", "445", "550",
+        "010", "121", "232",
+        "343", "454", "505",
+        "000", "111", "222",
+        "333", "444", "555"
+    ];
+
+    // 13 loại phần thưởng
+
+    const rewards = {
+
+        p8: ["Chúc bạn may mắn lần sau", 0],
+
+        p1: ["Lì xì 1.000đ", 1000],
+
+        p2: ["Lì xì 5.000đ", 5000],
+
+        p3: ["Lì xì 10.000đ", 10000],
+
+        p4: ["Lì xì 20.000đ", 20000],
+
+        p5: ["Lì xì 50.000đ", 50000],
+
+        p6: ["Lì xì 100.000đ", 100000],
+
+        p7: ["Lì xì 200.000đ", 200000],
+
+        p9: ["Lì xì 500.000đ", 500000],
+
+        slot_plus_1: [
+            "Thêm 1 lượt mở quà", 0
+        ],
+
+        slot_plus_2: [
+            "Thêm 2 lượt mở quà", 0
+        ],
+
+        slot_wish: [
+            "Thêm 1 lượt mở quà + lời chúc Tết", 0
+        ],
+
+        slot_x2: [
+            "X2 tiền lượt kế tiếp", 0
+        ]
+
+    };
+
+    // Cơ cấu giải mẫu, tổng trọng số 100
+
+    const defaultRates = [
+
+        ["p8", 6],
+        ["p8", 6],
+        ["p8", 6],
+
+        ["p1", 6],
+        ["p1", 6],
+        ["p1", 6],
+
+        ["p2", 5],
+        ["p2", 5],
+        ["p2", 5],
+
+        ["slot_plus_1", 5],
+        ["slot_plus_1", 5],
+
+        ["slot_wish", 5],
+
+        ["p3", 4],
+        ["p3", 4],
+        ["p3", 4],
+
+        ["p4", 4],
+        ["p4", 4],
+
+        ["slot_plus_2", 4],
+
+        ["slot_x2", 3],
+
+        ["p5", 2.5],
+
+        ["p6", 2],
+
+        ["p7", 1.5],
+
+        ["p7", 0.9],
+
+        ["p9", 0.1]
+
+    ];
+
+    let items = [];
+    let revision = null;
+    let owner = null;
+    let preset13 = false;
+    let requestNumber = 0;
+    let busy = false;
+
+    function message(text) {
+        get("slotSettingMessage").textContent = text;
+    }
+
+    function setBusy(value) {
+
+        busy = value;
+
+        get("slotSettingsPanel")
+            .querySelectorAll("button, input")
+            .forEach(element => {
+                element.disabled = value;
+            });
+
+        if (!value && revision === null) {
+            get("slotSaveBtn").disabled = true;
+            get("slotDefaultBtn").disabled = true;
+            get("slotEqualBtn").disabled = true;
+        }
+    }
+
+    function formatMoney(amount) {
+
+        return Number(amount).toLocaleString("vi-VN") + "đ";
+
+    }
+
+    // ========================================
+    // HIỂN THỊ 24 TỔ HỢP
+    // ========================================
+
+    function renderSlotSettings() {
+
+        const body = get("slotSettingRows");
+
+        body.replaceChildren();
+
+        items.forEach((item, index) => {
+
+            const row = document.createElement("tr");
+
+            const combination = slotCombinations[index];
+
+            const symbols = [...combination]
+                .map(number => slotIcons[Number(number)])
+                .join(" ");
+
+            row.innerHTML = `
+                <td>${index + 1}</td>
+
+                <td class="slot-setting-icons">
+                    ${symbols}
+                </td>
+
+                <td class="slot-prize-name"></td>
+
+                <td class="slot-money"></td>
+
+                <td>
+                    <input
+                        type="number"
+                        min="0"
+                        max="1000000"
+                        step="any"
+                        class="slot-weight"
+                        aria-label="Trọng số bộ ${index + 1}">
+                </td>
+
+                <td class="slot-percent">0%</td>
+            `;
+
+            row.querySelector(".slot-prize-name")
+                .textContent = item.name;
+
+            row.querySelector(".slot-money")
+                .textContent = formatMoney(item.amount);
+
+            const input = row.querySelector(".slot-weight");
+
+            input.value = item.weight;
+
+            input.addEventListener("input", () => {
+
+                item.weight = input.valueAsNumber;
+
+                updateSlotStatistics();
+
+            });
+
+            body.appendChild(row);
+
+        });
+
+        updateSlotStatistics();
+
+    }
+
+    // ========================================
+    // TỰ ĐỘNG TÍNH PHẦN TRĂM
+    // ========================================
+
+    function updateSlotStatistics() {
+
+        const weights = items.map(item => {
+
+            const weight = Number(item.weight);
+
+            return Number.isFinite(weight) && weight > 0
+                ? weight
+                : 0;
+
+        });
+
+        const total = weights.reduce(
+            (sum, weight) => sum + weight,
+            0
+        );
+
+        const active = weights.filter(
+            weight => weight > 0
+        ).length;
+
+        get("slotActiveCount").textContent = active;
+
+        get("slotTotalWeight").textContent =
+            total.toLocaleString("vi-VN", {
+                maximumFractionDigits: 6
+            });
+
+        get("slotTotalPercent").textContent =
+            total > 0 ? "100%" : "0%";
+
+        const percentCells = get("slotSettingRows")
+            .querySelectorAll(".slot-percent");
+
+        percentCells.forEach((cell, index) => {
+
+            const percent = total > 0
+                ? weights[index] / total * 100
+                : 0;
+
+            cell.textContent = percent.toFixed(3) + "%";
+
+            cell.style.color = percent > 0
+                ? "#62ffad"
+                : "#ff938f";
+
+        });
+
+    }
+
+    // ========================================
+    // TẢI VÀ LƯU TỶ LỆ SUPABASE
+    // ========================================
+
+    async function syncSlotSettings(save = false) {
+
+        const userId = currentUser?.id;
+
+        if (!userId) {
+            message("Vui lòng đăng nhập.");
+            return;
+        }
+
+        if (save && (
+            busy ||
+            owner !== userId ||
+            revision === null
+        )) {
+            return;
+        }
+
+        let payload = null;
+
+        if (save) {
+
+            const invalid = items.some(item =>
+                !Number.isFinite(item.weight) ||
+                item.weight < 0 ||
+                item.weight > 1000000
+            );
+
+            if (items.length !== 24 || invalid) {
+                message("Kiểm tra lại trọng số của 24 tổ hợp.");
+                return;
+            }
+
+            if (!items.some(item => item.weight > 0)) {
+                message("Cần ít nhất một trọng số lớn hơn 0.");
+                return;
+            }
+
+            payload = items.map(item => ({
+                id: item.id,
+                name: item.name,
+                amount: Number(item.amount),
+                weight: Number(item.weight)
+            }));
+
+            if (preset13) {
+                payload[0].preset = "13";
+            }
+
+        } else {
+
+            owner = userId;
+            revision = null;
+            items = [];
+            preset13 = false;
+
+            renderSlotSettings();
+
+        }
+
+        const request = ++requestNumber;
+
+        setBusy(true);
+
+        message(save
+            ? "Đang lưu tỷ lệ..."
+            : "Đang tải tỷ lệ..."
+        );
+
+        try {
+
+            const { data, error } = await db.rpc(
+                "slot_settings",
+                {
+                    p_items: payload,
+                    p_rev: save ? revision : null
+                }
+            );
+
+            if (
+                request !== requestNumber ||
+                currentUser?.id !== userId
+            ) return;
+
+            if (error) throw error;
+
+            if (!Array.isArray(data?.items) ||
+                data.items.length !== 24) {
+
+                throw new Error(
+                    "Supabase chưa trả về đủ 24 tổ hợp."
+                );
+
+            }
+
+            items = data.items.map(item => ({
+                ...item,
+                weight: Number(item.weight)
+            }));
+
+            revision = data.rev;
+            preset13 = Boolean(data.preset13);
+            owner = userId;
+
+            renderSlotSettings();
+
+            message(save
+                ? "✅ Đã lưu tỷ lệ thành công!"
+                : "Đã tải tỷ lệ của tài khoản."
+            );
+
+        } catch (error) {
+
+            if (
+                request === requestNumber &&
+                currentUser?.id === userId
+            ) {
+                message("❌ " + error.message);
+            }
+
+        } finally {
+
+            if (request === requestNumber) {
+                setBusy(false);
+            }
+
+        }
+
+    }
+
+    // ========================================
+    // NÚT DÙNG 13 GIẢI MẪU
+    // ========================================
+
+    get("slotDefaultBtn").onclick = () => {
+
+        if (busy || revision === null) return;
+
+        items = defaultRates.map(([code, weight], index) => ({
+
+            id: index + 1,
+
+            code: code,
+
+            name: rewards[code][0],
+
+            amount: rewards[code][1],
+
+            weight: weight
+
+        }));
+
+        preset13 = true;
+
+        renderSlotSettings();
+
+        message(
+            "Đã chọn 13 giải mẫu. Nhấn Lưu tỷ lệ để áp dụng."
+        );
+
+    };
+
+    // ========================================
+    // CHIA ĐỀU 24 TỔ HỢP
+    // ========================================
+
+    get("slotEqualBtn").onclick = () => {
+
+        if (busy || revision === null) return;
+
+        items.forEach(item => {
+            item.weight = 1;
+        });
+
+        renderSlotSettings();
+
+        message("Mỗi tổ hợp có xác suất khoảng 4,167%.");
+
+    };
+
+    get("slotReloadBtn").onclick = () => {
+        syncSlotSettings();
+    };
+
+    get("slotSaveBtn").onclick = () => {
+        syncSlotSettings(true);
+    };
+
+    // ========================================
+    // KẾT NỐI VỚI TRANG TỶ LỆ GIẢI CŨ
+    // ========================================
+
+    const previousLoadSettings = loadSettings;
+
+    loadSettings = async function (...args) {
+
+        const game = get("settingsGameSelect").value;
+
+        const isSlot = game === "slot";
+
+        get("slotSettingsPanel").hidden = !isSlot;
+
+        if (!isSlot) {
+
+            requestNumber++;
+            busy = false;
+
+            return previousLoadSettings.apply(this, args);
+
+        }
+
+        get("normalSettingsPanel").hidden = true;
+        get("diceSettingsPanel").hidden = true;
+        get("settingsMessage").textContent = "";
+
+        await syncSlotSettings();
+
+    };
+
+    // Xóa dữ liệu hiển thị khi đổi tài khoản
+
+    db.auth.onAuthStateChange((event, session) => {
+
+        if (
+            event === "SIGNED_OUT" ||
+            (owner && session?.user?.id !== owner)
+        ) {
+
+            requestNumber++;
+
+            items = [];
+            revision = null;
+            owner = null;
+            preset13 = false;
+            busy = false;
+
+            get("slotSettingsPanel").hidden = true;
+
+            renderSlotSettings();
+
+            message("");
+
+        }
+
+    });
+
+})();

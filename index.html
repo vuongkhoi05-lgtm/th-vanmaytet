@@ -722,7 +722,87 @@
             </div>
 
             <!-- ================= END DICE SETTINGS ================= -->
+            <!-- CÀI ĐẶT MÁY QUAY TÀI LỘC -->
+<div id="slotSettingsPanel" hidden>
 
+    <h2 class="slot-setting-title">
+        🎰 Cơ cấu giải máy quay tài lộc
+    </h2>
+
+    <div class="slot-statistics">
+
+        <div class="slot-stat">
+            <span>Tổng tổ hợp</span>
+            <strong>24</strong>
+        </div>
+
+        <div class="slot-stat">
+            <span>Đang hoạt động</span>
+            <strong id="slotActiveCount">0</strong>
+        </div>
+
+        <div class="slot-stat">
+            <span>Tổng trọng số</span>
+            <strong id="slotTotalWeight">0</strong>
+        </div>
+
+        <div class="slot-stat">
+            <span>Tổng xác suất</span>
+            <strong id="slotTotalPercent">0%</strong>
+        </div>
+
+    </div>
+
+    <div class="slot-setting-actions">
+
+        <button type="button" id="slotDefaultBtn">
+            🎁 Dùng 13 giải mẫu
+        </button>
+
+        <button type="button" id="slotEqualBtn">
+            ⚖️ Chia đều tỷ lệ
+        </button>
+
+        <button type="button" id="slotReloadBtn">
+            🔄 Tải lại
+        </button>
+
+    </div>
+
+    <div class="slot-table-wrapper">
+
+        <table class="slot-setting-table">
+
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Tổ hợp</th>
+                    <th>Phần thưởng</th>
+                    <th>Số tiền</th>
+                    <th>Trọng số</th>
+                    <th>Xác suất</th>
+                </tr>
+            </thead>
+
+            <tbody id="slotSettingRows"></tbody>
+
+        </table>
+
+    </div>
+
+    <button
+        type="button"
+        id="slotSaveBtn"
+        class="slot-save-button">
+
+        💾 LƯU TỶ LỆ MÁY QUAY
+
+    </button>
+
+    <p id="slotSettingMessage"
+       aria-live="polite"></p>
+
+</div>
             <p id="settingsMessage" class="message" aria-live="polite"></p>
 
         </div>
