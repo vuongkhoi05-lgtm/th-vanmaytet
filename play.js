@@ -3413,3 +3413,402 @@ document.addEventListener("click", function (event) {
     openQRTreeGame();
 
 }, true);
+// ==========================================
+// TẠO CÂY TÀI LỘC QR - TẾT 2027
+// 24 BAO LÌ XÌ + HOA MAI VÀNG
+// ==========================================
+
+function renderTetLuckyTree(container) {
+
+    if (!container) return;
+
+    // Vị trí 24 bao lì xì trên cây
+
+    const gifts = [
+
+        [37, 13],
+        [48, 9],
+        [59, 13],
+
+        [24, 23],
+        [35, 25],
+        [48, 21],
+        [61, 25],
+        [72, 23],
+
+        [12, 36],
+        [24, 38],
+        [36, 37],
+        [48, 34],
+        [60, 37],
+        [72, 38],
+        [83, 36],
+
+        [17, 51],
+        [30, 50],
+        [43, 48],
+        [56, 50],
+        [69, 51],
+        [80, 50],
+
+        [28, 63],
+        [47, 62],
+        [66, 63]
+
+    ];
+
+    // Các cụm hoa và lá cây
+
+    const clusters = [
+
+        [250, 65, 80, 48],
+
+        [170, 125, 95, 60],
+        [330, 125, 95, 60],
+
+        [100, 195, 80, 60],
+        [210, 190, 100, 75],
+        [355, 200, 110, 70],
+
+        [145, 270, 115, 65],
+        [270, 260, 100, 70],
+        [390, 265, 75, 60],
+
+        [190, 320, 75, 45],
+        [310, 320, 80, 45]
+
+    ];
+
+    let flowers = "";
+
+    let leaves = "";
+
+    let seed = 2027;
+
+    function randomTree() {
+
+        seed = (seed * 16807) % 2147483647;
+
+        return seed / 2147483647;
+
+    }
+
+    // ======================================
+    // TẠO LÁ CÂY
+    // ======================================
+
+    clusters.forEach(([cx, cy, rx, ry]) => {
+
+        for (let i = 0; i < 32; i++) {
+
+            const angle =
+                randomTree() * Math.PI * 2;
+
+            const distance =
+                Math.sqrt(randomTree());
+
+            const x = cx +
+                Math.cos(angle) * rx * distance;
+
+            const y = cy +
+                Math.sin(angle) * ry * distance;
+
+            const rotation =
+                randomTree() * 180;
+
+            const colors = [
+
+                "#28743f",
+                "#429447",
+                "#5da443",
+                "#21723d",
+                "#8db940",
+                "#367f32"
+
+            ];
+
+            const color = colors[
+                Math.floor(randomTree() * colors.length)
+            ];
+
+            leaves += `
+
+                <ellipse
+                    cx="${x}"
+                    cy="${y}"
+                    rx="13"
+                    ry="5.5"
+                    fill="${color}"
+                    transform="rotate(
+                        ${rotation} ${x} ${y}
+                    )"
+                />
+
+            `;
+
+        }
+
+        // ==================================
+        // TẠO HOA MAI 5 CÁNH
+        // ==================================
+
+        for (let i = 0; i < 19; i++) {
+
+            const angle =
+                randomTree() * Math.PI * 2;
+
+            const distance =
+                Math.sqrt(randomTree());
+
+            const x = cx +
+                Math.cos(angle) * rx * distance;
+
+            const y = cy +
+                Math.sin(angle) * ry * distance;
+
+            const size =
+                0.55 + randomTree() * 0.65;
+
+            flowers += `
+
+                <g transform="
+                    translate(${x} ${y})
+                    scale(${size})
+                    rotate(${randomTree() * 90})
+                ">
+
+                    ${Array.from(
+                        { length: 5 },
+
+                        (_, index) => `
+
+                            <ellipse
+                                cx="0"
+                                cy="-6"
+                                rx="4.7"
+                                ry="6.5"
+                                fill="#ffda38"
+                                stroke="#ffae16"
+                                stroke-width="0.6"
+                                transform="rotate(${index * 72})"
+                            />
+
+                        `
+                    ).join("")}
+
+                    <circle
+                        cx="0"
+                        cy="0"
+                        r="3.2"
+                        fill="#eb7611"
+                    />
+
+                    <circle
+                        cx="0"
+                        cy="0"
+                        r="1.3"
+                        fill="#fff8bd"
+                    />
+
+                </g>
+
+            `;
+
+        }
+
+    });
+
+    // ======================================
+    // HIỂN THỊ CÂY TÀI LỘC
+    // ======================================
+
+    container.innerHTML = `
+
+        <div class="tet-tree-stage">
+
+            <div class="tet-tree-glow"></div>
+
+            <div class="tet-tree-shadow"></div>
+
+            <div class="tet-tree-body">
+
+                <svg
+                    class="tet-tree-svg"
+                    viewBox="0 0 500 540"
+                    aria-hidden="true">
+
+                    <defs>
+
+                        <linearGradient id="tetTrunk">
+
+                            <stop
+                                offset="0%"
+                                stop-color="#48200d"
+                            />
+
+                            <stop
+                                offset="45%"
+                                stop-color="#a65b25"
+                            />
+
+                            <stop
+                                offset="100%"
+                                stop-color="#55230d"
+                            />
+
+                        </linearGradient>
+
+                    </defs>
+
+                    <!-- THÂN CÂY -->
+
+                    <path
+
+                        d="
+                            M213 470
+                            Q250 413 225 345
+                            Q199 285 251 225
+                            Q267 190 245 115
+                            Q283 168 275 235
+                            Q247 300 270 351
+                            Q292 416 289 470
+                            Z
+                        "
+
+                        fill="url(#tetTrunk)"
+
+                    />
+
+                    <!-- CÀNH CÂY -->
+
+                    <g
+                        fill="none"
+                        stroke="#75401d"
+                        stroke-linecap="round">
+
+                        <path
+                            d="M245 355 Q195 305 95 276 Q60 255 55 210"
+                            stroke-width="15"
+                        />
+
+                        <path
+                            d="M246 347 Q337 300 425 259 Q456 239 451 199"
+                            stroke-width="15"
+                        />
+
+                        <path
+                            d="M240 288 Q143 240 93 172"
+                            stroke-width="13"
+                        />
+
+                        <path
+                            d="M253 258 Q352 225 404 153"
+                            stroke-width="13"
+                        />
+
+                        <path
+                            d="M249 230 Q191 175 144 113"
+                            stroke-width="10"
+                        />
+
+                        <path
+                            d="M264 216 Q321 168 343 99"
+                            stroke-width="10"
+                        />
+
+                        <path
+                            d="M252 194 Q228 107 249 39"
+                            stroke-width="9"
+                        />
+
+                        <path
+                            d="M132 290 Q108 244 148 184"
+                            stroke-width="7"
+                        />
+
+                        <path
+                            d="M341 306 Q376 271 360 184"
+                            stroke-width="7"
+                        />
+
+                        ${gifts.map(([x, y]) => `
+
+                            <path
+
+                                d="
+                                    M250 275
+                                    Q${(x + 3.2) * 5}
+                                    ${y * 5.4 + 40}
+                                    ${(x + 3.2) * 5}
+                                    ${y * 5.4 - 15}
+                                "
+
+                                stroke-width="3"
+
+                            />
+
+                        `).join("")}
+
+                    </g>
+
+                    <!-- LÁ CÂY -->
+
+                    ${leaves}
+
+                    <!-- HOA MAI -->
+
+                    ${flowers}
+
+                </svg>
+
+                <!-- 24 BAO LÌ XÌ -->
+
+                ${gifts.map(([x, y], index) => `
+
+                    <div
+
+                        class="tet-hanging-gift"
+
+                        data-gift="${index + 1}"
+
+                        style="
+                            left:${x}%;
+                            top:${y}%;
+                            --delay:-${index * 0.17}s;
+                        "
+
+                    >
+
+                        <div class="tet-gift-string"></div>
+
+                        <div class="tet-gift-paper">
+
+                            <div class="tet-gift-seal">
+
+                                福
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                `).join("")}
+
+            </div>
+
+            <!-- CHẬU CÂY -->
+
+            <div class="tet-tree-pot">
+
+                LỘC
+
+            </div>
+
+            <div class="tet-pot-top"></div>
+
+        </div>
+
+    `;
+
+}
